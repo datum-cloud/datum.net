@@ -1,0 +1,34 @@
+tests/server.test.mjs
+  s_f4736fabf00325::t_38e6b5a1d0bdad 137-188
+server.mjs
+  s_f4736fabf00325::t_f5baf1c32baaf8 18-65
+  s_f4736fabf00325::t_52a2f03f46002b 403-406
+  s_f4736fabf00325::t_42d2bdab44b857 707-708
+  s_f4736fabf00325::t_2972ed1f9de0b8 778-780
+  s_f4736fabf00325::t_cd3b07a77fe4b7 798-801,803-811
+  s_f4736fabf00325::t_d73221058e873c 482
+  s_f4736fabf00325::t_28f179a06c16d9 723
+  s_f4736fabf00325::t_55a59cb181e2a9 7
+  s_f4736fabf00325::t_45804c72960702 447
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1ee3aba52052f8b4deab76008edbee68bc233fe6",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_f4736fabf00325": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b1fcf4f-045f-4260-8167-d740fb439839",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

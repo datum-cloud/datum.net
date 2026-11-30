@@ -1,0 +1,24 @@
+.github/workflows/quality-checks.yml
+  s_f4736fabf00325::t_e9f82163b1a2b3 110-117
+tests/securityGuards.test.ts
+  s_f4736fabf00325::t_ee0d264511c62d 50-56
+  s_f4736fabf00325::t_6d0ca5a6c1071c 12,16-18
+package.json
+  s_f4736fabf00325::t_fd8404bb70f0ec 32-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b43fb6b11bc839bc4e32f18179b1f2d58931d620",
+  "prompts": {},
+  "sessions": {
+    "s_f4736fabf00325": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b1fcf4f-045f-4260-8167-d740fb439839",
+        "model": "unknown"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

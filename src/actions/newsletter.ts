@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { K8sClient } from '@libs/k8s-client';
 import { createContact, type Contact, type ContactSpec } from '@/src/types/k8s-resources';
 import { generateRandomString } from '@libs/string';
+import { verifyRecaptcha } from '@libs/recaptcha';
 import {
   createTokenSource,
   parseCredentials,
@@ -69,7 +70,11 @@ interface SignupInput {
   email: string;
   givenName: string;
   familyName: string;
+  recaptchaToken?: string;
 }
+
+/** reCAPTCHA v3 action name; must match the one NewsletterModal requests. */
+const NEWSLETTER_RECAPTCHA_ACTION = 'newsletter_signup';
 
 const NewsletterSignup = defineAction({
   input: z.object({
@@ -78,8 +83,21 @@ const NewsletterSignup = defineAction({
     email: z.email().max(254),
     givenName: z.string().trim().min(1).max(100),
     familyName: z.string().trim().min(1).max(100),
+    recaptchaToken: z.string().max(4096).optional(),
   }),
   handler: async (input: SignupInput): Promise<number> => {
+    // Same gate as EmailLeadToHelpScout: each signup spends the site's Milo
+    // credentials, so require a human-scored reCAPTCHA v3 token first.
+    const mode = process.env.MODE || import.meta.env.MODE;
+    const isHuman =
+      mode === 'local' ||
+      (!!input.recaptchaToken &&
+        (await verifyRecaptcha(input.recaptchaToken, NEWSLETTER_RECAPTCHA_ACTION)));
+    if (!isHuman) {
+      console.warn('Newsletter signup: reCAPTCHA verification failed');
+      return 403;
+    }
+
     const emailName = input.email.split('@')[0].toLowerCase().replace(/\./g, '-');
     const uniqueId = `newsletter-${emailName}-${generateRandomString(6)}`;
 

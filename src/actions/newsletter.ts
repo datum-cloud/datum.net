@@ -73,9 +73,11 @@ interface SignupInput {
 
 const NewsletterSignup = defineAction({
   input: z.object({
-    email: z.string(),
-    givenName: z.string(),
-    familyName: z.string(),
+    // Every call creates a Contact in Milo with the site's service account, so
+    // bound what an anonymous caller can store there.
+    email: z.email().max(254),
+    givenName: z.string().trim().min(1).max(100),
+    familyName: z.string().trim().min(1).max(100),
   }),
   handler: async (input: SignupInput): Promise<number> => {
     const emailName = input.email.split('@')[0].toLowerCase().replace(/\./g, '-');

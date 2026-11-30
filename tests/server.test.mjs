@@ -134,3 +134,55 @@ test('HTML responses advertise the OpenAPI spec via a service-desc Link header',
   const res = await fetch(`${BASE_URL}/`);
   assert.match(res.headers.get('link') ?? '', /openapi\.json.*rel="service-desc"/);
 });
+
+// --- Security guards (Nov 2026 findings) -----------------------------------
+// fetch() normalizes `..` and `//` out of URLs, so these cases send the raw
+// request-target with node:http, exactly as a hostile client would.
+
+import { request as rawHttpRequest } from 'node:http';
+
+function rawRequest(path, headers = {}) {
+  return new Promise((resolve, reject) => {
+    const req = rawHttpRequest({ host: 'localhost', port: PORT, path, headers }, (res) => {
+      let body = '';
+      res.setEncoding('utf-8');
+      res.on('data', (chunk) => (body += chunk));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+test('markdown negotiation cannot read .md files outside dist/client via ../', async () => {
+  // /../../README resolves to the repository README.md, two levels above dist/client.
+  const res = await rawRequest('/../../README', { Accept: 'text/markdown' });
+  assert.notEqual(res.status, 200, 'README.md outside the static root must not be served');
+  assert.doesNotMatch(res.body, /datum/i);
+});
+
+test('trailing-slash redirect never points off-site for a //host/ path', async () => {
+  for (const path of ['//evil.example/', '/\\evil.example/']) {
+    const res = await rawRequest(path);
+    assert.equal(res.status, 301, path);
+    const location = res.headers.location ?? '';
+    assert.ok(location.startsWith('/') && !location.startsWith('//'), `${path} -> ${location}`);
+    assert.ok(!location.startsWith('/\\'), `${path} -> ${location}`);
+  }
+});
+
+test('a Range with start > end does not crash the server', async () => {
+  // Before the guard, sirv passed {start: 2, end: 1} to fs.createReadStream,
+  // which throws synchronously and took the whole process down.
+  const res = await rawRequest('/favicon.ico', { Range: 'bytes=2-1' });
+  assert.equal(res.status, 200, 'an unsatisfiable range is ignored and the file served whole');
+
+  const health = await fetch(`${BASE_URL}/healthz`);
+  assert.equal(health.status, 200, 'server must still be up after the malformed Range');
+});
+
+test('a valid Range is still honoured', async () => {
+  const res = await rawRequest('/favicon.ico', { Range: 'bytes=0-9' });
+  assert.equal(res.status, 206);
+  assert.equal(res.headers['content-range']?.startsWith('bytes 0-9/'), true);
+});

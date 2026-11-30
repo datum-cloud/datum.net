@@ -1,0 +1,27 @@
+src/pages/api/recaptcha-site-key.ts
+  s_f4736fabf00325::t_2f321518d7ee00 1-26
+src/actions/newsletter.ts
+  s_f4736fabf00325::t_c3a72ce438641a 7
+  s_f4736fabf00325::t_be8b5333c20dae 73,76-77
+  s_f4736fabf00325::t_b94a8e9b8e9c17 86,89-100
+  s_f4736fabf00325::t_e1f4a361c6cf39 78
+src/components/forms/NewsletterModal.astro
+  s_f4736fabf00325::t_a744a751f1e71d 266-269,274
+  s_f4736fabf00325::t_27e34c7a3a1a07 240-257
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba563e012d8f681f5abc783ee76a9a2c2bae44ab",
+  "prompts": {},
+  "sessions": {
+    "s_f4736fabf00325": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b1fcf4f-045f-4260-8167-d740fb439839",
+        "model": "unknown"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

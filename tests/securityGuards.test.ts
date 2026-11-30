@@ -9,11 +9,13 @@ import assert from 'node:assert/strict';
 import { readBodyWithLimit } from '../src/libs/readBodyWithLimit.ts';
 import { isSafeSlugSegment } from '../src/libs/strapi/slug.ts';
 
-function streamingRequest(chunks: string[]): Request {
+function streamingRequest(chunks: Array<string | Uint8Array>): Request {
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
-      for (const chunk of chunks) controller.enqueue(encoder.encode(chunk));
+      for (const chunk of chunks) {
+        controller.enqueue(typeof chunk === 'string' ? encoder.encode(chunk) : chunk);
+      }
       controller.close();
     },
   });
@@ -45,8 +47,13 @@ test('readBodyWithLimit stops a chunked body without Content-Length once it pass
   assert.deepEqual(await readBodyWithLimit(request, 1024), { ok: false, status: 413 });
 });
 
-test('readBodyWithLimit decodes multi-byte UTF-8 split across chunks', async () => {
-  const request = streamingRequest(['{"name":"Jos', 'é"}']);
+test('readBodyWithLimit decodes a multi-byte UTF-8 character split across chunks', async () => {
+  // 'é' is two bytes (0xC3 0xA9). Cut between them so a per-chunk decode
+  // would produce U+FFFD; the body must only be decoded once all bytes arrive.
+  const bytes = new TextEncoder().encode('{"name":"José"}');
+  const splitAt = bytes.indexOf(0xc3) + 1;
+  assert.equal(bytes[splitAt], 0xa9, 'split must fall inside the é sequence');
+  const request = streamingRequest([bytes.slice(0, splitAt), bytes.slice(splitAt)]);
   assert.deepEqual(await readBodyWithLimit(request, 1024), { ok: true, body: '{"name":"José"}' });
 });
 

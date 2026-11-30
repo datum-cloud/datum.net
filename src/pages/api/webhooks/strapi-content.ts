@@ -15,6 +15,9 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
+import { timingSafeEqual } from 'node:crypto';
+import { payloadTooLargeResponse, readBodyWithLimit } from '@libs/readBodyWithLimit';
+import { isSafeSlugSegment } from '@libs/strapi/slug';
 import { createWebhookHandler } from '@datum-cloud/strapi-revalidate';
 import type { WebhookEvent } from '@datum-cloud/strapi-revalidate';
 import { cache, config, deleteFallbackCache } from '@libs/strapi/_runtime';
@@ -63,6 +66,30 @@ function getWebhookHeader(request: Request, name: string): string | null {
   return request.headers.get(lower) ?? request.headers.get(name);
 }
 
+/**
+ * Secret the caller presented, read in the same header order as the package's
+ * `readSecret`, so the pre-check below accepts exactly what the package accepts.
+ */
+function readPresentedSecret(request: Request): string | null {
+  const authorization = getWebhookHeader(request, 'authorization');
+  const bearer = authorization ? /^Bearer\s+(.+)$/i.exec(authorization) : null;
+  if (bearer) return bearer[1].trim();
+  return (
+    request.headers.get('x-strapi-signature') ??
+    request.headers.get('strapi-webhook-secret') ??
+    request.headers.get('x-webhook-secret')
+  );
+}
+
+/** Constant-time check of the presented secret, done from headers before the body is read. */
+function hasValidSecret(request: Request, secret: string): boolean {
+  const presented = readPresentedSecret(request);
+  if (!presented) return false;
+  const expected = Buffer.from(secret, 'utf-8');
+  const received = Buffer.from(presented, 'utf-8');
+  return expected.length === received.length && timingSafeEqual(expected, received);
+}
+
 /** Log inbound webhook details when `STRAPI_DEBUG=true` (secrets redacted). */
 function logWebhookRequest(request: Request, rawBody: string): void {
   if (!config.debug) return;
@@ -104,6 +131,13 @@ async function assertPrimaryCache(key: string, label: string): Promise<void> {
 
 async function warmAfterRevalidate(event: WebhookEvent): Promise<void> {
   const isDelete = DELETE_EVENTS.has(event.event);
+
+  // The slug becomes a file-cache key (FileCacheDriver joins keys into paths),
+  // so a slug with `/`, `\` or `..` could unlink or write files outside the
+  // cache directory. Same rule the /api/cache/strapi route already applies.
+  if (event.slug && !isSafeSlugSegment(event.slug)) {
+    throw new Error(`Rejected unsafe slug "${event.slug}"`);
+  }
 
   switch (event.model) {
     case 'article': {
@@ -185,8 +219,19 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
+  // Authenticate from headers before touching the body, so an anonymous caller
+  // cannot make the server buffer (or, in debug mode, parse and log) a large payload.
+  if (!hasValidSecret(request, config.webhook.secret)) {
+    return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
   // Read body once — Request streams are single-use, and we log the payload in debug mode.
-  const rawBody = await request.text();
+  const bodyResult = await readBodyWithLimit(request);
+  if (!bodyResult.ok) return payloadTooLargeResponse();
+  const rawBody = bodyResult.body;
   logWebhookRequest(request, rawBody);
 
   // Adapt Astro's `Request` to the package's lowest-common-denominator shape.

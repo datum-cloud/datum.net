@@ -12,6 +12,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { verifyGitHubWebhookSignature } from '@libs/githubWebhookAuth';
+import { payloadTooLargeResponse, readBodyWithLimit } from '@libs/readBodyWithLimit';
 import { forceRegenerateGitHubRoadmaps } from '@libs/githubRoadmap';
 
 const EXPECTED_REPO = 'datum-cloud/enhancements';
@@ -35,7 +36,18 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
-  const rawBody = await request.text();
+  // The HMAC needs the body, but a request with no signature header can be
+  // refused before anything is read, and the read itself is capped.
+  if (!request.headers.get('x-hub-signature-256')) {
+    return new Response(JSON.stringify({ ok: false, error: 'Invalid signature' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const bodyResult = await readBodyWithLimit(request);
+  if (!bodyResult.ok) return payloadTooLargeResponse();
+  const rawBody = bodyResult.body;
 
   if (!verifyGitHubWebhookSignature(request, rawBody)) {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid signature' }), {

@@ -107,6 +107,14 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: 1
 
+      - name: Run Unit Tests
+        run: pnpm run test:unit
+
+      # Runs server.mjs against the dist/ built above, so the static-file,
+      # redirect and Range protections are exercised on every PR.
+      - name: Run Server Tests
+        run: pnpm run test:server
+
   status-check:
     needs: [install, quality, build]
     name: Final Status Check

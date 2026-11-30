@@ -4,7 +4,7 @@ import { request as httpsRequest } from 'https';
 import { handler } from './dist/server/entry.mjs';
 import sirv from 'sirv';
 import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { dirname, join, sep } from 'path';
 import { createReadStream, existsSync, statSync } from 'fs';
 import { createGzip, createBrotliCompress, constants as zlibConstants } from 'zlib';
 
@@ -14,6 +14,54 @@ const __dirname = dirname(__filename);
 const PORT = process.env.PORT || 4321;
 const HOST = process.env.HOST || '0.0.0.0';
 const CLIENT_DIR = join(__dirname, 'dist', 'client');
+
+/**
+ * Resolve a raw request path inside CLIENT_DIR. Node does not normalize
+ * req.url, so a literal `../` would otherwise let path.join climb out of the
+ * static root. Returns null when the resolved path escapes CLIENT_DIR.
+ * @param {string} urlPath
+ * @returns {string | null}
+ */
+function resolveInClientDir(urlPath) {
+  const filePath = join(CLIENT_DIR, urlPath);
+  return filePath === CLIENT_DIR || filePath.startsWith(CLIENT_DIR + sep) ? filePath : null;
+}
+
+/**
+ * Pipe a file to the response, ending with 500 instead of crashing the
+ * process if the read fails (e.g. the path turns out to be a directory).
+ * @param {string} filePath
+ * @param {import('http').ServerResponse} res
+ */
+function pipeFile(filePath, res) {
+  createReadStream(filePath)
+    .on('error', (err) => {
+      console.error(`Failed to read ${filePath}:`, err);
+      if (!res.headersSent) res.writeHead(500);
+      res.end();
+    })
+    .pipe(res);
+}
+
+// sirv passes Range start/end straight to fs.createReadStream, which throws
+// synchronously when start > end (e.g. `Range: bytes=2-1`) and kills the
+// process. Only a single, well-formed range with start <= end is passed on;
+// anything else is dropped so the file is served whole (RFC 9110 lets a
+// server ignore Range).
+const SINGLE_BYTE_RANGE = /^bytes=(\d*)-(\d*)$/;
+
+/**
+ * @param {string | undefined} range
+ * @returns {boolean}
+ */
+function isSafeRange(range) {
+  const match = SINGLE_BYTE_RANGE.exec(range ?? '');
+  if (!match) return false;
+  const [, start, end] = match;
+  if (start === '' && end === '') return false;
+  if (start !== '' && end !== '' && Number(start) > Number(end)) return false;
+  return true;
+}
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -352,7 +400,10 @@ function serveCompressed(req, res, next) {
   }
 
   const acceptEncoding = req.headers['accept-encoding'] || '';
-  const filePath = join(CLIENT_DIR, url);
+  const filePath = resolveInClientDir(url);
+  if (!filePath) {
+    return next();
+  }
 
   // Use the original file's stat for a consistent ETag across encodings
   const originalStat = existsSync(filePath) ? statSync(filePath) : null;
@@ -393,7 +444,7 @@ function serveCompressed(req, res, next) {
       if (req.method === 'HEAD') {
         res.end();
       } else {
-        createReadStream(brPath).pipe(res);
+        pipeFile(brPath, res);
       }
       return;
     }
@@ -428,7 +479,7 @@ function serveCompressed(req, res, next) {
       if (req.method === 'HEAD') {
         res.end();
       } else {
-        createReadStream(gzPath).pipe(res);
+        pipeFile(gzPath, res);
       }
       return;
     }
@@ -653,8 +704,8 @@ const server = createServer((req, res) => {
     req.headers.accept?.includes('text/markdown')
   ) {
     const mdUrl = url.endsWith('/') ? url + 'index.md' : url + '.md';
-    const mdPath = join(CLIENT_DIR, mdUrl);
-    if (existsSync(mdPath)) {
+    const mdPath = resolveInClientDir(mdUrl);
+    if (mdPath && existsSync(mdPath)) {
       const stat = statSync(mdPath);
       res.writeHead(200, {
         'Content-Type': 'text/markdown; charset=utf-8',
@@ -669,7 +720,7 @@ const server = createServer((req, res) => {
       if (req.method === 'HEAD') {
         res.end();
       } else {
-        createReadStream(mdPath).pipe(res);
+        pipeFile(mdPath, res);
       }
       return;
     }
@@ -724,7 +775,9 @@ const server = createServer((req, res) => {
   // Remove trailing slash (mirrors astro trailingSlash: 'never')
   const hasExt = /\.[^/]+$/.test(url);
   if (!hasExt && url !== '/' && url.endsWith('/')) {
-    const trimmed = url.replace(/\/+$/, '');
+    // Collapse leading slashes/backslashes: `//evil.example/` would otherwise
+    // become `Location: //evil.example`, a protocol-relative off-site redirect.
+    const trimmed = '/' + url.replace(/\/+$/, '').replace(/^[/\\]+/, '');
     const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
     res.writeHead(301, {
       Location: trimmed + qs,
@@ -742,10 +795,20 @@ const server = createServer((req, res) => {
   }
 
   // Middleware order: compressed files → static files → Astro SSR handler
+  if (req.headers.range !== undefined && !isSafeRange(req.headers.range)) {
+    delete req.headers.range;
+  }
+
   serveCompressed(req, res, () => {
-    staticServer(req, res, () => {
-      handleSSR(req, res);
-    });
+    try {
+      staticServer(req, res, () => {
+        handleSSR(req, res);
+      });
+    } catch (err) {
+      console.error('Static file handler failed:', err);
+      if (!res.headersSent) res.writeHead(500);
+      res.end();
+    }
   });
 });
 

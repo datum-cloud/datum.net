@@ -237,6 +237,24 @@ import Icon from '@components/Icon.astro';
       });
     }
 
+    // The modal ships in prerendered pages, where the build has no reCAPTCHA
+    // key, so the public site key is fetched at runtime on submit. Loaded
+    // lazily so reCAPTCHA stays off the critical path. An empty token makes
+    // the server refuse the signup, which shows the generic error.
+    async getRecaptchaToken(): Promise<string> {
+      try {
+        const res = await fetch('/api/recaptcha-site-key');
+        if (!res.ok) return '';
+        const { siteKey } = (await res.json()) as { siteKey?: string };
+        if (!siteKey) return '';
+        const { getRecaptchaToken } = await import('@libs/recaptchaClient');
+        return await getRecaptchaToken(siteKey, 'newsletter_signup');
+      } catch (error) {
+        console.error('[newsletter] could not get reCAPTCHA token:', error);
+        return '';
+      }
+    }
+
     async submitForm() {
       // Set loading state
       this.isSubmitting = true;
@@ -245,11 +263,15 @@ import Icon from '@components/Icon.astro';
 
       try {
         // Load astro:actions only on submit so it stays off the critical path.
-        const { actions } = await import('astro:actions');
+        const [{ actions }, recaptchaToken] = await Promise.all([
+          import('astro:actions'),
+          this.getRecaptchaToken(),
+        ]);
         const result = await actions.NewsletterSignup({
           email: this.form.email.value,
           givenName: this.form.givenName.value,
           familyName: this.form.familyName.value,
+          recaptchaToken,
         });
 
         if (!result.data || result.data != 200) {

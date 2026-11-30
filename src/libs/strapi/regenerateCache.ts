@@ -15,6 +15,7 @@
  */
 
 import { cache, deletePrimaryCacheByPrefix } from './_runtime';
+import { isSafeSlugSegment } from './slug';
 import { fetchStrapiArticles, fetchStrapiArticleBySlug } from './articles';
 import {
   fetchStrapiAuthors,
@@ -57,12 +58,6 @@ export const STRAPI_FORCE_REGENERATE_KEYS = [
 ] as const;
 
 const FIXED_FORCE_KEYS = new Set<string>(STRAPI_FORCE_REGENERATE_KEYS);
-
-function isSafeSlugSegment(slug: string): boolean {
-  if (!slug || slug.includes('/') || slug.includes('\\') || slug.includes('*')) return false;
-  if (slug === '.' || slug === '..') return false;
-  return true;
-}
 
 function isArticleCacheKey(name: string): boolean {
   if (!name.startsWith(ARTICLE_CACHE_PREFIX)) return false;
@@ -271,6 +266,12 @@ export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult
   );
 
   for (const article of articles) {
+    // Slugs come from Strapi and become file-cache paths; skip any that could
+    // escape the cache directory instead of trusting the CMS schema.
+    if (!isSafeSlugSegment(article.slug)) {
+      errors.push(`Skipped article with unsafe slug "${article.slug}"`);
+      continue;
+    }
     const key = `${ARTICLE_CACHE_PREFIX}${article.slug}`;
     await tryWarm(key, () => fetchStrapiArticleBySlug(article.slug));
   }
@@ -279,6 +280,10 @@ export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult
   const authors = await fetchStrapiAuthors();
   for (const author of authors) {
     if (!authorIdsWithArticles.has(author.documentId) || !author.slug) continue;
+    if (!isSafeSlugSegment(author.slug)) {
+      errors.push(`Skipped author with unsafe slug "${author.slug}"`);
+      continue;
+    }
     const slugKey = `${AUTHOR_SLUG_CACHE_PREFIX}${author.slug}`;
     await tryWarm(slugKey, () => fetchStrapiAuthorBySlug(author.slug as string));
   }

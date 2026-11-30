@@ -1,0 +1,19 @@
+src/actions/newsletter.ts
+  s_f4736fabf00325::t_7748bef0d1d963 76-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "40fa7f8047f938518d3030c612f8525ed3268fa8",
+  "prompts": {},
+  "sessions": {
+    "s_f4736fabf00325": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b1fcf4f-045f-4260-8167-d740fb439839",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

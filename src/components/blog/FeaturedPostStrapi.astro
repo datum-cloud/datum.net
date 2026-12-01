@@ -1,6 +1,7 @@
 ---
 // src/components/blog/FeaturedPostStrapi.astro
 import { Image } from 'astro:assets';
+import { cmsImageSrcSet, cmsImageUrl, cmsMediaFilename } from '@libs/cms/media';
 import { formatISODate } from '@utils/dateUtils';
 import type { NormalizedStrapiArticle } from '@/src/types/strapi';
 
@@ -17,6 +18,10 @@ const {
 // Use pre-calculated reading time from normalized article
 const readingTimeMinutes = post.data.readingTimeMinutes || 1;
 const readingTimeText = `${readingTimeMinutes} minute read`;
+
+// CMS images go through the same-origin /cms-media proxy (the server cannot fetch them from the
+// CMS's public address on Datum Compute); other images keep using Astro's optimiser.
+const cmsFile = cmsMediaFilename(post.data.thumbnail);
 ---
 
 <div class="blog-featured">
@@ -25,18 +30,32 @@ const readingTimeText = `${readingTimeMinutes} minute read`;
     {
       post.data.thumbnail && (
         <a href={`${baseUrl}/${post.id}`} title={post.data.title}>
-          <Image
-            src={post.data.thumbnail}
-            alt={post.data.title}
-            width={717}
-            height={454}
-            widths={[400, 717, 1200]}
-            sizes="(max-width: 768px) 400px, (max-width: 1200px) 717px, 1200px"
-            format="webp"
-            loading={priority ? 'eager' : 'lazy'}
-            decoding={priority ? 'sync' : 'async'}
-            fetchpriority={priority ? 'high' : 'auto'}
-          />
+          {cmsFile ? (
+            <img
+              src={cmsImageUrl(cmsFile, 717)}
+              srcset={cmsImageSrcSet(cmsFile, [400, 717, 1200])}
+              alt={post.data.title}
+              width={717}
+              height={454}
+              sizes="(max-width: 768px) 400px, (max-width: 1200px) 717px, 1200px"
+              loading={priority ? 'eager' : 'lazy'}
+              decoding={priority ? 'sync' : 'async'}
+              fetchpriority={priority ? 'high' : 'auto'}
+            />
+          ) : (
+            <Image
+              src={post.data.thumbnail}
+              alt={post.data.title}
+              width={717}
+              height={454}
+              widths={[400, 717, 1200]}
+              sizes="(max-width: 768px) 400px, (max-width: 1200px) 717px, 1200px"
+              format="webp"
+              loading={priority ? 'eager' : 'lazy'}
+              decoding={priority ? 'sync' : 'async'}
+              fetchpriority={priority ? 'high' : 'auto'}
+            />
+          )}
         </a>
       )
     }

@@ -151,7 +151,11 @@ const port = parseInt(process.env.PORT || env.PORT || '4321');
 /** Hostname of the Payload CMS, for remote image optimisation (blog covers and avatars). */
 const DEFAULT_CMS_IMAGE_HOST = 'ability-modem-cqzs9.datumproxy.net';
 function resolveCmsImageHost() {
-  const raw = process.env.PAYLOAD_URL || env.PAYLOAD_URL;
+  const raw =
+    process.env.PAYLOAD_PUBLIC_URL ||
+    env.PAYLOAD_PUBLIC_URL ||
+    process.env.PAYLOAD_URL ||
+    env.PAYLOAD_URL;
   if (!raw) return DEFAULT_CMS_IMAGE_HOST;
   try {
     return new URL(raw).hostname;

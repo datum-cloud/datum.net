@@ -5,6 +5,7 @@
 
 import { Image } from 'astro:assets';
 import Icon from '@components/Icon.astro';
+import { cmsImageSrcSet, cmsImageUrl, cmsMediaFilename } from '@libs/cms/media';
 import claudeSvg from '@assets/icons/ai/claude.svg?raw';
 import chatgptSvg from '@assets/icons/ai/chatgpt.svg?raw';
 import googleSvg from '@assets/icons/ai/google.svg?raw';
@@ -37,6 +38,9 @@ const {
   authorAvatar,
   authorBgColor,
 } = Astro.props as Props;
+
+// CMS avatars go through the same-origin /cms-media proxy; other avatars keep Astro's optimiser.
+const authorAvatarCmsFile = cmsMediaFilename(authorAvatar);
 
 const askPrompt = encodeURIComponent(
   `Read ${pageUrl} so I can ask questions about "${title}" and Datum.`
@@ -80,7 +84,16 @@ const AuthorTag = authorHref ? 'a' : 'div';
             class="blog-article-author-avatar"
             style={authorBgColor ? `background-color: ${authorBgColor}` : undefined}
           >
-            {authorAvatar ? (
+            {authorAvatar && authorAvatarCmsFile ? (
+              <img
+                src={cmsImageUrl(authorAvatarCmsFile, 136)}
+                srcset={cmsImageSrcSet(authorAvatarCmsFile, [68, 136])}
+                alt=""
+                width={68}
+                height={68}
+                class="h-full w-full object-cover"
+              />
+            ) : authorAvatar ? (
               <Image
                 src={authorAvatar}
                 alt=""

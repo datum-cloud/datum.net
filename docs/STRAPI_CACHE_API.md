@@ -6,12 +6,16 @@ Caching, GraphQL transport, and webhook handling are owned by [`@datum-cloud/str
 
 > **Blog articles now come from the Payload CMS, not Strapi.** Authors, team, cards and `twins-posts` are still Strapi. The article fetchers live in [`src/libs/cms/`](../src/libs/cms/) and keep the same cache keys (`strapi-articles`, `strapi-article-<slug>`), so the cache admin endpoints below work unchanged for articles. Article changes arrive on [`POST /api/webhooks/payload-content`](../src/pages/api/webhooks/payload-content.ts) (HMAC-signed, see below); the Strapi webhook no longer handles articles.
 >
-> | Variable          | Purpose                                                                          |
-> | ----------------- | -------------------------------------------------------------------------------- |
-> | `PAYLOAD_URL`     | CMS origin (server only; also used to make CMS media URLs absolute)              |
-> | `PAYLOAD_API_KEY` | Read-only CMS API client key, sent as `Authorization: api-clients API-Key <key>` |
+> | Variable             | Purpose                                                                                                                                                                                                      |
+> | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+> | `PAYLOAD_URL`        | CMS origin the server calls. On Datum Compute use the CMS instance's private name (`http://<workload>-default-us-central-1-0.instances.datum.internal:3000`): instances cannot reach Datum's own public edge |
+> | `PAYLOAD_PUBLIC_URL` | Browser-reachable CMS origin (media links, OG tags, markdown images); defaults to `PAYLOAD_URL`                                                                                                              |
+> | `PAYLOAD_API_KEY`    | Read-only CMS API client key, sent as `Authorization: api-clients API-Key <key>`                                                                                                                             |
+> | `PAYLOAD_TIMEOUT`    | Per-request timeout in seconds (default 20)                                                                                                                                                                  |
 >
-> Both live in the deploy Secret next to the `STRAPI_*` values (`deploy-datum.yml` refuses to deploy when they are missing). `image.domains` in `astro.config.mjs` must list the CMS host (it is fixed at build time; update the default when the CMS gets its own hostname).
+> CMS cover images and avatars are served through the same-origin proxy `/cms-media/<file>?w=<width>` (`src/pages/cms-media/[filename].ts`): it fetches over `PAYLOAD_URL`, resizes with sharp (widths limited to a fixed list), and exists because Astro's `<Image>` fetches remote images from the server, which cannot reach the CMS's public address from inside Datum Compute.
+>
+> See [CMS_NETWORKING.md](./CMS_NETWORKING.md) for why the server must use the private address. Both live in the deploy Secret next to the `STRAPI_*` values (`deploy-datum.yml` refuses to deploy when they are missing). `image.domains` in `astro.config.mjs` must list the CMS host (it is fixed at build time; update the default when the CMS gets its own hostname).
 >
 > **Payload webhook** (`POST /api/webhooks/payload-content`): headers `X-Datum-Timestamp` (unix seconds) and `X-Datum-Signature: sha256=<hex HMAC-SHA256("<timestamp>.<raw body>")>` keyed with `STRAPI_WEBHOOK_SECRET`; timestamps more than 5 minutes off are rejected. Body `{event, collection, id, slug}` with `collection` of `posts`, `authors` or `categories`. `401` bad/missing signature, `400` invalid body or slug, `503` no secret configured, `502` cache refresh failed (the CMS retries 5xx once). Try it with `STRAPI_WEBHOOK_SECRET=... ./tests/test-cms-webhook.sh`.
 >

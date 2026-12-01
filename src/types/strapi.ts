@@ -4,7 +4,7 @@
  * from the Payload CMS, see src/libs/cms/mapper.ts).
  */
 
-import { getCmsBaseUrl } from '../libs/cms/config';
+import { getCmsPublicUrl } from '../libs/cms/config';
 
 export interface StrapiImageFormat {
   url: string;
@@ -209,7 +209,7 @@ export function resolveMarkdownStrapiUrls(markdown: string): string {
   // Replace ](/uploads/ with ](STRAPI_URL/uploads/ (covers both [link](url) and ![img](url))
   let resolved = markdown.replace(/\]\(\/uploads\//g, `](${STRAPI_MEDIA_BASE_URL}/uploads/`);
   // Payload CMS media (blog articles): ](/api/media/file/<name>) -> ](PAYLOAD_URL/api/media/file/...)
-  const cmsBase = getCmsBaseUrl();
+  const cmsBase = getCmsPublicUrl();
   if (cmsBase) {
     resolved = resolved.replace(/\]\(\/api\/media\/file\//g, `](${cmsBase}/api/media/file/`);
   }

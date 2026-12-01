@@ -27,7 +27,7 @@ Instance names are `<workload>-<network>-<location>-<index>`; workload-level nam
 ## Consequences in this codebase
 
 - CMS covers and avatars are served through the same-origin proxy `src/pages/cms-media/[filename].ts` (`/cms-media/<file>?w=<width>`), because Astro's `<Image>` fetches remote images from the server, which would hit the hairpin. Widths are limited to a fixed list.
-- The CMS webhook must also use the private path: set `DATUM_NET_WEBHOOK_URL` on the CMS to `http://<this app's instance>.instances.datum.internal:4321/api/webhooks/payload-content`. No Basic Auth applies there. Whether the CMS (a unikernel) resolves that name is still to be verified.
+- The CMS webhook must also use the private path: set `DATUM_NET_WEBHOOK_URL` on the CMS to `http://<this app's instance>.instances.datum.internal:4321/api/webhooks/payload-content`. No Basic Auth applies there. Verified on the preview: the CMS (a unikernel) resolves the private name and its webhook reaches this app.
 - `Strapi unavailable — checking persistent fallback cache` in the log is also printed when Strapi returns zero rows (numeric pagination slugs such as `2`), so it is not proof of an outage.
 
 ## Probing from inside an instance

@@ -55,7 +55,16 @@ export async function payloadGet<T>(
     }
     return (await response.json()) as T;
   } catch (err) {
-    console.warn(`[cms] GET ${path} failed:`, err instanceof Error ? err.message : err);
+    // `fetch failed` hides the real reason in `cause` (ENOTFOUND, ETIMEDOUT, certificate errors...).
+    const cause =
+      err instanceof Error
+        ? (err.cause as { code?: string; message?: string } | undefined)
+        : undefined;
+    console.warn(
+      `[cms] GET ${path} failed:`,
+      err instanceof Error ? err.message : err,
+      cause?.code ?? cause?.message ?? ''
+    );
     return null;
   }
 }

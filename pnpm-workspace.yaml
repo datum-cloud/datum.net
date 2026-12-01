@@ -41,7 +41,7 @@ overrides:
   markdownlint-cli>js-yaml: ^5.4.3
   markdownlint-cli>smol-toml: ^1.9.1
   postcss-selector-parser: ^7.1.8
-  sharp: ^0.35.5
+  sharp: ^0.35.6
   svgo: ^4.1.0
   mermaid>katex: 0.18.10
   micromark-extension-math>katex: 0.18.10

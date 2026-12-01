@@ -5,7 +5,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
-import { fetchStrapiArticles } from '@libs/strapi';
+import { fetchArticles } from '@libs/cms/articles';
 import type { StrapiArticle } from '@libs/strapi';
 import { markdownSeoHeaders, renderEntryMarkdown } from '@utils/pageMarkdown';
 import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
@@ -19,7 +19,7 @@ function formatDate(d?: string): string {
 export const GET: APIRoute = async () => {
   try {
     const page = await getEntry('pages', 'blog');
-    const articles = (await fetchStrapiArticles()) as StrapiArticle[];
+    const articles = (await fetchArticles()) as StrapiArticle[];
 
     const sorted = [...articles].sort((a, b) => {
       const da = a.originalPublishedAt ? new Date(a.originalPublishedAt).getTime() : 0;

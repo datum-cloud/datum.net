@@ -7,7 +7,8 @@ import Layout from '@layouts/Layout.astro';
 import Hero from '@components/Hero.astro';
 import Footer from '@components/Footer.astro';
 import GlobalSection from '@components/GlobalSection.astro';
-import { fetchStrapiAuthors, fetchStrapiArticles, getStrapiMediaUrl } from '@libs/strapi';
+import { fetchStrapiAuthors, getStrapiMediaUrl } from '@libs/strapi';
+import { fetchArticles } from '@libs/cms/articles';
 import type { StrapiAuthorFull } from '@libs/strapi';
 const icon = 'user';
 const title = 'Authors';
@@ -15,7 +16,7 @@ const description = 'Blog authors';
 const subtitle = 'Authors';
 
 const authors = await fetchStrapiAuthors();
-const articles = await fetchStrapiArticles();
+const articles = await fetchArticles();
 
 // Only show authors that have at least one article
 const authorNamesWithPosts = new Set(

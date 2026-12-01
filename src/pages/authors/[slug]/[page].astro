@@ -10,9 +10,9 @@ import GlobalSection from '@components/GlobalSection.astro';
 import {
   fetchStrapiAuthorBySlug,
   fetchStrapiAuthorByDocumentId,
-  fetchStrapiArticles,
   getStrapiMediaUrl,
 } from '@libs/strapi';
+import { fetchArticles } from '@libs/cms/articles';
 import { normalizeArticle } from '@/src/types/strapi';
 import BlogItemStrapi from '@components/blog/BlogItemStrapi.astro';
 import BlogPagination from '@components/blog/BlogPagination.astro';
@@ -32,7 +32,7 @@ if (author.isTeam !== true) {
   return Astro.redirect('/404');
 }
 
-const allArticles = await fetchStrapiArticles();
+const allArticles = await fetchArticles();
 const authorArticles = allArticles.filter((a) => a.author?.name === author.name);
 const sortedArticles = authorArticles.sort((a, b) => {
   const dateA = a.originalPublishedAt ? new Date(a.originalPublishedAt).getTime() : 0;

@@ -148,6 +148,19 @@ function wellKnownDevPlugin() {
 const siteUrl = process.env.SITE_URL || import.meta.env.SITE_URL || 'https://www.datum.net';
 const port = parseInt(process.env.PORT || env.PORT || '4321');
 
+/** Hostname of the Payload CMS, for remote image optimisation (blog covers and avatars). */
+const DEFAULT_CMS_IMAGE_HOST = 'ability-modem-cqzs9.datumproxy.net';
+function resolveCmsImageHost() {
+  const raw = process.env.PAYLOAD_URL || env.PAYLOAD_URL;
+  if (!raw) return DEFAULT_CMS_IMAGE_HOST;
+  try {
+    return new URL(raw).hostname;
+  } catch {
+    return DEFAULT_CMS_IMAGE_HOST;
+  }
+}
+const cmsImageHost = resolveCmsImageHost();
+
 export default defineConfig({
   site: siteUrl || `http://localhost:${port}`,
   trailingSlash: 'never',
@@ -176,7 +189,13 @@ export default defineConfig({
   },
   image: {
     layout: 'constrained',
-    domains: ['grateful-excitement-dfe9d47bad.media.strapiapp.com', 'images.lumacdn.com'],
+    // `image.domains` is fixed at build time, so the CMS host cannot come from the runtime Secret.
+    // Override with PAYLOAD_URL at build time, and update the default when the CMS gets its own hostname.
+    domains: [
+      'grateful-excitement-dfe9d47bad.media.strapiapp.com',
+      'images.lumacdn.com',
+      cmsImageHost,
+    ],
   },
   integrations: [
     mdx(),

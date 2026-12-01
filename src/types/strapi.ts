@@ -1,7 +1,10 @@
 // src/types/strapi.ts
 /**
- * Type definitions for Strapi content types
+ * Type definitions for Strapi content types (also the shape blog articles are mapped to
+ * from the Payload CMS, see src/libs/cms/mapper.ts).
  */
+
+import { getCmsBaseUrl } from '../libs/cms/config';
 
 export interface StrapiImageFormat {
   url: string;
@@ -197,14 +200,20 @@ export function getStrapiMediaUrl(url: string | undefined): string | undefined {
 }
 
 /**
- * Resolve relative /uploads/ URLs in markdown to absolute Strapi URLs.
+ * Resolve relative /uploads/ (Strapi) and /api/media/file/ (Payload) URLs in markdown to absolute URLs.
  * Transforms both links [text](/uploads/...) and images ![alt](/uploads/...) so
  * assets served by Strapi load correctly.
  */
 export function resolveMarkdownStrapiUrls(markdown: string): string {
   if (!markdown) return markdown;
   // Replace ](/uploads/ with ](STRAPI_URL/uploads/ (covers both [link](url) and ![img](url))
-  return markdown.replace(/\]\(\/uploads\//g, `](${STRAPI_MEDIA_BASE_URL}/uploads/`);
+  let resolved = markdown.replace(/\]\(\/uploads\//g, `](${STRAPI_MEDIA_BASE_URL}/uploads/`);
+  // Payload CMS media (blog articles): ](/api/media/file/<name>) -> ](PAYLOAD_URL/api/media/file/...)
+  const cmsBase = getCmsBaseUrl();
+  if (cmsBase) {
+    resolved = resolved.replace(/\]\(\/api\/media\/file\//g, `](${cmsBase}/api/media/file/`);
+  }
+  return resolved;
 }
 
 /**

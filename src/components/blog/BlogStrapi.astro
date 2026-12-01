@@ -1,6 +1,6 @@
 ---
 // src/components/blog/BlogStrapi.astro
-import { fetchStrapiArticles } from '@libs/strapi';
+import { fetchArticles } from '@libs/cms/articles';
 import { normalizeArticle } from '@/src/types/strapi';
 import type { StrapiArticle, NormalizedStrapiArticle } from '@libs/strapi';
 import FeaturedPostStrapi from './FeaturedPostStrapi.astro';
@@ -15,9 +15,9 @@ interface Props {
 const { page = 1 } = Astro.props as Props;
 
 // Fetch articles from Strapi (cached list, without rich-text blocks)
-const rawArticles: StrapiArticle[] = await fetchStrapiArticles();
+const rawArticles: StrapiArticle[] = await fetchArticles();
 
-// Normalize articles (already sorted by newest first in fetchStrapiArticles)
+// Normalize articles (already sorted by newest first in fetchArticles)
 let articles: NormalizedStrapiArticle[] = [];
 if (rawArticles.length > 0) {
   articles = rawArticles.map(normalizeArticle);

@@ -1,5 +1,5 @@
 import rss from '@astrojs/rss';
-import { fetchStrapiArticles } from '@libs/strapi';
+import { fetchArticles } from '@libs/cms/articles';
 import { getCollectionEntry } from '@utils/collectionUtils';
 
 export async function GET(context) {
@@ -8,7 +8,7 @@ export async function GET(context) {
   const description =
     index.data.description || index.data.meta?.description || 'Latest news from Datum';
 
-  const strapiArticles = await fetchStrapiArticles();
+  const strapiArticles = await fetchArticles();
 
   const sortedArticles = strapiArticles.sort((a, b) => {
     const dateA = a.originalPublishedAt ? new Date(a.originalPublishedAt).getTime() : 0;

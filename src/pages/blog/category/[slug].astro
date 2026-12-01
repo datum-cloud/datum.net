@@ -8,7 +8,7 @@ import Hero from '@components/Hero.astro';
 import Footer from '@components/Footer.astro';
 import ModuleConnector from '@components/home/ModuleConnector.astro';
 import SectionLine from '@components/SectionLine.astro';
-import { fetchStrapiArticlesByCategory } from '@libs/strapi';
+import { fetchArticlesByCategory } from '@libs/cms/articles';
 import { normalizeArticle } from '@/src/types/strapi';
 import BlogItemStrapi from '@components/blog/BlogItemStrapi.astro';
 import BlogPagination from '@components/blog/BlogPagination.astro';
@@ -16,7 +16,7 @@ import config from '@data/siteConfig.json';
 
 const { slug } = Astro.params;
 
-const rawArticles = await fetchStrapiArticlesByCategory(slug as string);
+const rawArticles = await fetchArticlesByCategory(slug as string);
 
 const categoryName = rawArticles[0]?.category?.name || (slug as string);
 

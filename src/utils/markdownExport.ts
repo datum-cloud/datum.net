@@ -12,7 +12,7 @@
 //      drift out of sync the way a hand-typed public/*.md file could.
 //   2. Auto-derived catch-all [...mdslug].md.ts driven by markdownRegistry.
 
-import { ensureStrapiArticleDetail } from '@libs/strapi';
+import { ensureArticleDetail } from '@libs/cms/articles';
 import { hasMarkdownForPath } from '@utils/markdownRegistry';
 import { isNumericBlogSlug } from '@utils/blogPagination';
 
@@ -46,7 +46,7 @@ export async function resolveMarkdownUrl(pathname: string): Promise<string | nul
     const slug = path.slice('/blog/'.length);
     if (!slug) return null;
     if (isNumericBlogSlug(slug)) {
-      const article = await ensureStrapiArticleDetail(slug);
+      const article = await ensureArticleDetail(slug);
       if (!article) return null;
     }
     return `${path}.md`;

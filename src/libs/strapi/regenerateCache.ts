@@ -16,7 +16,7 @@
 
 import { cache, deletePrimaryCacheByPrefix } from './_runtime';
 import { isSafeSlugSegment } from './slug';
-import { fetchStrapiArticles, fetchStrapiArticleBySlug } from './articles';
+import { fetchArticles, fetchArticleBySlug } from '../cms/articles';
 import {
   fetchStrapiAuthors,
   fetchStrapiAuthorBySlug,
@@ -147,7 +147,7 @@ export async function forceRegenerateStrapiCache(
     try {
       switch (name) {
         case ARTICLES_CACHE_KEY:
-          await fetchStrapiArticles();
+          await fetchArticles();
           regenerated.push(name);
           break;
         case AUTHORS_CACHE_KEY:
@@ -177,7 +177,7 @@ export async function forceRegenerateStrapiCache(
         default: {
           if (isArticleCacheKey(name)) {
             const slug = name.slice(ARTICLE_CACHE_PREFIX.length).trim();
-            const article = await fetchStrapiArticleBySlug(slug);
+            const article = await fetchArticleBySlug(slug);
             if (!article) {
               errors.push(`${name}: Article not found or Strapi unavailable`);
             } else {
@@ -227,7 +227,7 @@ export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult
     }
   };
 
-  await tryWarm(ARTICLES_CACHE_KEY, fetchStrapiArticles);
+  await tryWarm(ARTICLES_CACHE_KEY, fetchArticles);
   await tryWarm(AUTHORS_CACHE_KEY, fetchStrapiAuthors);
   await tryWarm(TEAM_MEMBERS_CACHE_KEY, getStrapiTeamMembers);
   await tryWarm(CARD_MEMBERS_CACHE_KEY, getStrapiCardMembers);
@@ -260,7 +260,7 @@ export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult
   }
 
   // Per-article cache (depends on the article list)
-  const articles: StrapiArticle[] = await fetchStrapiArticles();
+  const articles: StrapiArticle[] = await fetchArticles();
   const authorIdsWithArticles = new Set(
     articles.map((a) => a.author?.documentId).filter((id): id is string => Boolean(id))
   );
@@ -273,7 +273,7 @@ export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult
       continue;
     }
     const key = `${ARTICLE_CACHE_PREFIX}${article.slug}`;
-    await tryWarm(key, () => fetchStrapiArticleBySlug(article.slug));
+    await tryWarm(key, () => fetchArticleBySlug(article.slug));
   }
 
   // Per-author cache, restricted to authors who have at least one article

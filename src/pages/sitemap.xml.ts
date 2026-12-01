@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { fetchStrapiArticleSitemapRows } from '@libs/strapi/articles';
+import { fetchArticleSitemapRows } from '@libs/cms/articles';
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -73,7 +73,7 @@ function buildXml(entries: SitemapEntry[]): string {
 // ---------------------------------------------------------------------------
 async function fetchBlogEntries(): Promise<SitemapEntry[]> {
   try {
-    const articles = await fetchStrapiArticleSitemapRows();
+    const articles = await fetchArticleSitemapRows();
     return articles
       .filter((a) => a.slug && isNaN(parseInt(a.slug, 10)))
       .map((a) => ({

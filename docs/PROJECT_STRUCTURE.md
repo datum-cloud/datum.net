@@ -84,7 +84,7 @@ Reusable UI components organized by feature:
 
 **Blog** (`blog/`)
 
-- `BlogItemStrapi.astro` - Individual blog post card (Strapi-backed)
+- `BlogItemStrapi.astro` - Individual blog post card (CMS-backed)
 - `BlogPagination.astro` - Blog pagination
 - `BlogStrapi.astro` / `BlogStrapiSkeleton.astro` - Blog listing with loading skeleton
 - `FeaturedPostStrapi.astro` - Featured blog post
@@ -235,9 +235,9 @@ Reusable utility libraries:
 - `postgres.ts` - Postgres client
 - `safeRedirect.ts` - Restricts redirect targets to same-origin paths
 - `string.ts` - String helpers
+- `cms/` - Payload CMS client for the blog (`client.ts` REST client, `mapper.ts` post -> article shape, `articles.ts` cached fetchers, `webhook.ts` signature check, `config.ts`)
 - `strapi/` - Strapi CMS client
   - `_runtime.ts` - Shared runtime helpers
-  - `articles.ts` - Blog article queries
   - `authors.ts` - Author queries
   - `drivers/` - Cache driver backends (`redis.ts`, `resilient.ts`)
   - `graphqlPagination.ts` - GraphQL pagination helper
@@ -254,6 +254,7 @@ File-based routes. Notable routes beyond the obvious top-level pages:
 - `api/` - API routes
   - `api/cache/index.ts` / `api/cache/[name].ts` / `api/cache/strapi.ts` - Cache inventory (**GET**), single-key JSON (**GET** `/api/cache/:name`), Strapi regenerate (**POST**); see [STRAPI_CACHE_API.md](./STRAPI_CACHE_API.md)
   - `api/webhooks/strapi-content.ts` - Strapi content-change webhook
+  - `api/webhooks/payload-content.ts` - Payload CMS content-change webhook (blog articles, HMAC-signed)
 - `blog/`, `authors/`, `roadmap/`, `download/` - Dynamic listing/detail pages, each with a matching `*.md.ts` markdown-export route
 - `dev/` - `build.astro`, `info.astro` - Build status/info pages
 - `demo.astro` - Book-a-demo page (renders `components/forms/BookDemo.astro`)

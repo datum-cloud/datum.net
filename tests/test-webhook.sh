@@ -22,8 +22,8 @@ echo -e "${YELLOW}Testing Strapi Webhook Endpoint${NC}"
 echo "URL: $WEBHOOK_URL"
 echo ""
 
-# Test 1: Article update
-echo -e "${YELLOW}Test 1: Article Update${NC}"
+# Test 1: Article update (ignored by this route since articles come from Payload; see tests/test-cms-webhook.sh)
+echo -e "${YELLOW}Test 1: Article Update (accepted but ignored; articles now use payload-content)${NC}"
 RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST "$WEBHOOK_URL" \
   -H "Content-Type: application/json" \
   -H "X-Webhook-Secret: $WEBHOOK_SECRET" \

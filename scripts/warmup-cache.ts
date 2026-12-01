@@ -51,22 +51,24 @@ async function warmup(): Promise<void> {
     console.warn('[warmup-cache] GitHub backlog failed:', err instanceof Error ? err.message : err);
   }
 
-  // Strapi: articles, authors, team
+  // Payload CMS: blog articles (needs PAYLOAD_URL / PAYLOAD_API_KEY; skipped quietly when absent)
   try {
-    const {
-      fetchStrapiArticles,
-      fetchStrapiArticleBySlug,
-      fetchStrapiAuthors,
-      getStrapiTeamMembers,
-    } = await import('../src/libs/strapi/index');
+    const { fetchArticles, fetchArticleBySlug } = await import('../src/libs/cms/articles');
 
-    const articles = await fetchStrapiArticles();
-    console.log(`[warmup-cache] Strapi: ${articles.length} articles`);
+    const articles = await fetchArticles();
+    console.log(`[warmup-cache] CMS: ${articles.length} articles`);
 
     for (const a of articles) {
-      await fetchStrapiArticleBySlug(a.slug);
+      await fetchArticleBySlug(a.slug);
     }
-    console.log(`[warmup-cache] Strapi: cached ${articles.length} article details`);
+    console.log(`[warmup-cache] CMS: cached ${articles.length} article details`);
+  } catch (err) {
+    console.warn('[warmup-cache] CMS failed:', err instanceof Error ? err.message : err);
+  }
+
+  // Strapi: authors, team
+  try {
+    const { fetchStrapiAuthors, getStrapiTeamMembers } = await import('../src/libs/strapi/index');
 
     await fetchStrapiAuthors();
     await getStrapiTeamMembers();

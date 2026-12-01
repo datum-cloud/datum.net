@@ -14,12 +14,8 @@ import ArticleImageFit from '@components/blog/ArticleImageFit.astro';
 import ModuleConnector from '@components/home/ModuleConnector.astro';
 import SectionLine from '@components/SectionLine.astro';
 import { Breadcrumbs } from 'astro-breadcrumbs';
-import {
-  getStrapiMediaUrl,
-  resolveMarkdownStrapiUrls,
-  fetchStrapiArticles,
-  ensureStrapiArticleDetail,
-} from '@libs/strapi';
+import { getStrapiMediaUrl, resolveMarkdownStrapiUrls } from '@libs/strapi';
+import { fetchArticles, ensureArticleDetail } from '@libs/cms/articles';
 import type { StrapiBlock } from '@libs/strapi';
 import { formatShortDate, estimateReadingTime } from '@utils/dateUtils';
 import { getAuthorBgColorFromStrapi } from '@utils/authorUtils';
@@ -49,14 +45,14 @@ if (isNumericBlogSlug(slugStr) && slugStr === '1') {
 }
 
 let isPageNumber = false;
-let article: Awaited<ReturnType<typeof ensureStrapiArticleDetail>> = null;
+let article: Awaited<ReturnType<typeof ensureArticleDetail>> = null;
 let blogPage: Awaited<ReturnType<typeof getCollectionEntry>> | null = null;
 
 if (listingPageFromSlug !== null) {
-  article = await ensureStrapiArticleDetail(slugStr);
+  article = await ensureArticleDetail(slugStr);
   if (!article) {
     isPageNumber = true;
-    const allArticles = await fetchStrapiArticles();
+    const allArticles = await fetchArticles();
     const totalPages = Math.ceil(allArticles.length / config.pageSize);
     if (listingPageFromSlug > totalPages) {
       return Astro.redirect('/404');
@@ -64,7 +60,7 @@ if (listingPageFromSlug !== null) {
     blogPage = await getCollectionEntry('pages', 'blog');
   }
 } else {
-  article = await ensureStrapiArticleDetail(slugStr);
+  article = await ensureArticleDetail(slugStr);
   if (!article) {
     return Astro.redirect('/404');
   }
@@ -113,7 +109,7 @@ const categoryName = article?.category?.name || '';
 // Parallelize independent data fetches to avoid sequential waterfall
 const [authorBgColor, allArticles] = await Promise.all([
   authorName ? getAuthorBgColorFromStrapi(authorName) : Promise.resolve(undefined),
-  isPageNumber ? Promise.resolve([]) : fetchStrapiArticles(),
+  isPageNumber ? Promise.resolve([]) : fetchArticles(),
 ]);
 
 // Sort by publication date (newest first)

@@ -21,7 +21,6 @@ import { isSafeSlugSegment } from '@libs/strapi/slug';
 import { createWebhookHandler } from '@datum-cloud/strapi-revalidate';
 import type { WebhookEvent } from '@datum-cloud/strapi-revalidate';
 import { cache, config, deleteFallbackCache } from '@libs/strapi/_runtime';
-import { fetchStrapiArticles, fetchStrapiArticleBySlug } from '@libs/strapi/articles';
 import { fetchStrapiTwinsPosts, TWINS_POSTS_CACHE_KEY } from '@libs/strapi/twinsPosts';
 import {
   fetchStrapiAuthors,
@@ -29,14 +28,13 @@ import {
   getStrapiCardMembers,
 } from '@libs/strapi/authors';
 
-/** Primary cache keys — must stay aligned with the Strapi fetcher modules. */
-const ARTICLES_CACHE_KEY = 'strapi-articles';
-const ARTICLE_CACHE_PREFIX = 'strapi-article-';
-/** Pre-migration fallback key for article detail, still read as a backstop by articles.ts. */
-const LEGACY_ARTICLE_FALLBACK_PREFIX = 'article-';
+/**
+ * Primary cache keys — must stay aligned with the Strapi fetcher modules.
+ * Blog articles now come from Payload and are refreshed by `payload-content.ts`.
+ */
 const AUTHORS_CACHE_KEY = 'strapi-authors';
 const AUTHOR_SLUG_CACHE_PREFIX = 'strapi-author-slug-';
-/** Strapi events that mean "the entry no longer exists" — skip the per-slug warm. */
+/** Strapi events that mean "the entry no longer exists". */
 const DELETE_EVENTS = new Set(['entry.delete', 'entry.unpublish']);
 
 const WEBHOOK_AUTH_HEADERS = [
@@ -140,35 +138,6 @@ async function warmAfterRevalidate(event: WebhookEvent): Promise<void> {
   }
 
   switch (event.model) {
-    case 'article': {
-      const tasks: Promise<void>[] = [
-        fetchStrapiArticles().then(() => assertPrimaryCache(ARTICLES_CACHE_KEY, 'articles list')),
-      ];
-
-      if (event.slug) {
-        const slug = event.slug;
-        if (isDelete) {
-          // entry.delete/entry.unpublish is an authoritative "this is really gone" signal.
-          // The fetch layer can't tell "Strapi returned zero rows" apart from "Strapi is
-          // unreachable" and falls back to stale fallback data in both cases — without this,
-          // the deleted/unpublished article would keep being served from fallback forever.
-          tasks.push(deleteFallbackCache(`${ARTICLE_CACHE_PREFIX}${slug}`));
-          tasks.push(deleteFallbackCache(`${LEGACY_ARTICLE_FALLBACK_PREFIX}${slug}`));
-        } else {
-          tasks.push(
-            fetchStrapiArticleBySlug(slug).then(async (article) => {
-              if (!article) {
-                throw new Error(`Cache warm failed: could not load article "${slug}"`);
-              }
-              await assertPrimaryCache(`${ARTICLE_CACHE_PREFIX}${slug}`, `article "${slug}"`);
-            })
-          );
-        }
-      }
-
-      await Promise.all(tasks);
-      break;
-    }
     case 'author': {
       // Order matters: refresh the source list first so derived caches are
       // computed from fresh data when getStrapiTeamMembers/getStrapiCardMembers run.

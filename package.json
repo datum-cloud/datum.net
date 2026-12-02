@@ -65,7 +65,7 @@
     "ioredis": "^6.0.0",
     "marked": "^18.3.0",
     "mermaid": "^11.17.2",
-    "postgres": "^3.4.9",
+    "postgres": "^3.4.10",
     "rehype-expressive-code": "^0.44.4",
     "rehype-raw": "^7.0.0",
     "rehype-sanitize": "^6.0.0",

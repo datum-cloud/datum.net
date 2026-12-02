@@ -146,15 +146,19 @@
   }
 
   .platform-resource-list {
-    @apply border-silver-keyline bg-silver-keyline flex flex-col gap-px border md:row-span-7 md:grid md:grid-rows-subgrid;
+    /* gap-y-0: the subgrid would otherwise inherit .platform-resources' row gap. */
+    @apply border-silver-keyline flex flex-col gap-y-0 border bg-white md:row-span-7 md:grid md:grid-rows-subgrid;
   }
 
+  /* Row dividers are real borders, not a 1px gap over a coloured background:
+     browsers clamp borders to at least one device pixel, whereas a fractional
+     gap can round to 0 when the page is zoomed out (e.g. 90%). */
   .platform-resource-heading {
-    @apply datum-text-base text-midnight-fjord bg-white p-5 font-semibold lg:p-7;
+    @apply datum-text-base text-midnight-fjord border-silver-keyline border-b bg-white p-5 font-semibold lg:p-7;
   }
 
   .platform-resource-item {
-    @apply relative flex items-center gap-5 bg-white p-5 lg:gap-7 lg:p-7;
+    @apply border-silver-keyline relative flex items-center gap-5 bg-white p-5 not-last:border-b lg:gap-7 lg:p-7;
   }
 
   .platform-resource-item:has(.platform-resource-link) {

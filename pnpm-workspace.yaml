@@ -37,7 +37,7 @@ overrides:
   http-cache-semantics: ^4.3.0
   minimatch@9: ^11.0.9
   minimatch@10: ^11.0.9
-  glob@10: ^14.0.6
+  glob@10: ^14.0.7
   markdownlint-cli>js-yaml: ^5.4.3
   markdownlint-cli>smol-toml: ^1.9.1
   postcss-selector-parser: ^7.1.8

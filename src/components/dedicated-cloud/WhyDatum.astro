@@ -27,11 +27,11 @@ const whyDatumTitleRest = whyDatum.title.slice(WHY_DATUM_TITLE_HIGHLIGHT.length)
       </div>
 
       <div
-        class="border-silver-mist bg-silver-mist grid grid-cols-1 gap-px border sm:grid-cols-2 lg:grid-cols-4"
+        class="border-silver-mist grid grid-cols-1 border-t border-l sm:grid-cols-2 lg:grid-cols-4"
       >
         {
           whyDatum.items.map((item) => (
-            <div class="bg-platinum flex flex-col items-start gap-7 p-8">
+            <div class="bg-platinum border-silver-mist flex flex-col items-start gap-7 border-r border-b p-8">
               <div class="bg-aurora-moss-deep flex size-10 shrink-0 items-center justify-center rounded-sm">
                 <Icon name="check" size="sm" class="text-pine-forge---links stroke-2.5" />
               </div>

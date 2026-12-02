@@ -145,6 +145,17 @@
     @apply max-width-section-nopad relative grid grid-cols-1 items-start gap-10 md:grid-cols-2 md:items-stretch lg:gap-x-16;
   }
 
+  /* The keylines hanging off the list corners stop at the list edge instead of
+     overlapping its border; two 1px lines on the same pixel render doubled
+     (and darker) at fractional zoom levels. */
+  .platform-resources .section-line--extended {
+    @apply h-10;
+  }
+
+  .platform-resources .section-line-h--extended {
+    @apply w-10;
+  }
+
   .platform-resource-list {
     /* gap-y-0: the subgrid would otherwise inherit .platform-resources' row gap. */
     @apply border-silver-keyline flex flex-col gap-y-0 border bg-white md:row-span-7 md:grid md:grid-rows-subgrid;

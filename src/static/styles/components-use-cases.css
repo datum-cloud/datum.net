@@ -1,15 +1,17 @@
 @layer components {
   /* ---------------------------------------------------------------------
      Shared — centred eyebrow + heading, and the bordered card grids
-     (Figma nodes 18442:84073 / 18442:84134). The grid background shows
-     through the 1px gaps as the dividers.
+     (Figma nodes 18442:84073 / 18442:84134). Dividers are real borders (grid
+     top/left + card right/bottom), not a 1px gap over a coloured background:
+     borders are clamped to one device pixel, a fractional gap can round to 0
+     when the page is zoomed out.
      --------------------------------------------------------------------- */
   .use-cases-heading {
     @apply flex flex-col items-center gap-5 text-center md:gap-7;
   }
 
   .use-cases-grid {
-    @apply border-silver-mist bg-silver-mist grid w-full grid-cols-1 gap-px border;
+    @apply border-silver-mist grid w-full grid-cols-1 border-t border-l;
   }
 
   .use-cases-grid--four {
@@ -21,7 +23,7 @@
   }
 
   .use-cases-card {
-    @apply flex flex-col items-start gap-7 bg-white p-8 lg:p-10;
+    @apply border-silver-mist flex flex-col items-start gap-7 border-r border-b bg-white p-8 lg:p-10;
   }
 
   .bg-platinum .use-cases-card {

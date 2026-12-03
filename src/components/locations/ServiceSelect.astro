@@ -1,6 +1,6 @@
 ---
 // src/components/locations/ServiceSelect.astro
-// Service picker for /locations (Figma 139:35208) and the region pages (Figma 149:65066).
+// Service picker for /locations (Figma 139:35208).
 // Reads and writes `service` (a service id, or null for all) on the Alpine scope around it.
 import Icon from '@components/Icon.astro';
 import type { NetworkService } from '@libs/networkLocations';
@@ -9,18 +9,16 @@ export interface Props {
   services: NetworkService[];
   /** Id of the text that describes the picker, if any. */
   describedBy?: string;
-  /** "map": icon + name, "Select a service" when none. "region": "Service: <name>", "All" when none. */
-  variant: 'map' | 'region';
   id: string;
 }
 
-const { services, variant, id, describedBy } = Astro.props;
+const { services, id, describedBy } = Astro.props;
 const triggerId = `${id}-trigger`;
 const menuId = `${id}-menu`;
 ---
 
 <div
-  class:list={['service-select', `service-select--${variant}`]}
+  class="service-select"
   x-data="{ open: false }"
   x-on:keydown.escape="if (open) { open = false; $refs.trigger.focus(); }"
   x-on:focusout="if (!$el.contains($event.relatedTarget)) open = false"
@@ -35,41 +33,19 @@ const menuId = `${id}-menu`;
     aria-controls={menuId}
     aria-describedby={describedBy}
   >
+    <span class="service-select--value" x-show="!service">Select a service</span>
     {
-      variant === 'map' ? (
-        <>
-          <span class="service-select--value" x-show="!service">
-            Select a service
-          </span>
-          {services.map((s) => (
-            <span
-              class="service-select--value"
-              x-show={`service === '${s.id}'`}
-              x-cloak
-              style="display: none"
-            >
-              <Icon name={s.icon} size="md" />
-              {s.label}
-            </span>
-          ))}
-        </>
-      ) : (
-        <>
-          <span class="service-select--value" x-show="!service">
-            Service: All
-          </span>
-          {services.map((s) => (
-            <span
-              class="service-select--value"
-              x-show={`service === '${s.id}'`}
-              x-cloak
-              style="display: none"
-            >
-              Service: {s.label}
-            </span>
-          ))}
-        </>
-      )
+      services.map((s) => (
+        <span
+          class="service-select--value"
+          x-show={`service === '${s.id}'`}
+          x-cloak
+          style="display: none"
+        >
+          <Icon name={s.icon} size="md" />
+          {s.label}
+        </span>
+      ))
     }
     <span class="service-select--chevron" x-bind:class="{ 'is-open': open }" aria-hidden="true">
       <Icon name="chevron-down" size="md" />

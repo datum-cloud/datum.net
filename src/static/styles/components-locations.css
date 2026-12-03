@@ -225,15 +225,7 @@
   .service-select--trigger {
     @apply border-midnight-fjord text-midnight-fjord flex cursor-pointer items-center justify-center gap-4 rounded-md border bg-transparent;
     @apply text-base leading-6 font-semibold;
-    @apply transition-shadow hover:shadow-(--shadow-glow-aurora);
-  }
-
-  .service-select--map .service-select--trigger {
-    @apply px-5 py-3.5;
-  }
-
-  .service-select--region .service-select--trigger {
-    @apply h-13 px-6 shadow-(--shadow-glow-aurora);
+    @apply px-5 py-3.5 transition-shadow hover:shadow-(--shadow-glow-aurora);
   }
 
   .service-select--value {
@@ -250,10 +242,6 @@
 
   .service-select--menu {
     @apply border-midnight-fjord/15 absolute top-full left-1/2 z-40 mt-2 min-w-full -translate-x-1/2 rounded-md border bg-white py-1 text-left shadow-lg;
-  }
-
-  .service-select--region .service-select--menu {
-    @apply right-0 left-auto translate-x-0;
   }
 
   .service-select--option {

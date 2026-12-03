@@ -10,7 +10,6 @@ import Footer from '@components/Footer.astro';
 import Icon from '@components/Icon.astro';
 import ModuleConnector from '@components/home/ModuleConnector.astro';
 import AvailabilityBadge from '@components/locations/AvailabilityBadge.astro';
-import ServiceSelect from '@components/locations/ServiceSelect.astro';
 import { REGIONS, regionBySlug } from '@libs/networkLocations';
 import { getNetworkLocations } from '@libs/networkLocationsApi';
 
@@ -22,9 +21,13 @@ if (!region) {
 const { locations, services } = await getNetworkLocations();
 const cities = locations.filter((loc) => loc.group === region.key);
 
-// /locations links here with ?service=<id> when a service is picked there.
+// /locations links here with ?service=<id> when a service is picked there. That service
+// comes first, after the city; the other columns show "-".
 const requested = Astro.url.searchParams.get('service');
-const initialService = services.some((s) => s.id === requested) ? requested : null;
+const picked = services.find((s) => s.id === requested);
+const columns = picked ? [picked, ...services.filter((s) => s !== picked)] : services;
+const isOther = (id: string): boolean => picked !== undefined && id !== picked.id;
+const serviceQuery = picked ? `?service=${encodeURIComponent(picked.id)}` : '';
 
 Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=300');
 
@@ -49,15 +52,7 @@ const jsonLd = {
 
 <Layout bodyClass="page-locations" meta={meta} jsonLd={jsonLd}>
   <section class="datum-container">
-    <section
-      class="region-page"
-      x-data={`{ service: ${JSON.stringify(initialService)} }`}
-      x-init="$watch('service', (id) => {
-        const url = new URL(window.location.href);
-        if (id) url.searchParams.set('service', id); else url.searchParams.delete('service');
-        history.replaceState(null, '', url);
-      })"
-    >
+    <section class="region-page">
       <div class="region-page--header">
         <div class="region-page--heading">
           <a href="/locations" class="region-page--back">
@@ -107,8 +102,7 @@ const jsonLd = {
                           'service-select--option',
                           { 'is-current': r.slug === region.slug },
                         ]}
-                        href={`/locations/${r.slug}`}
-                        x-bind:href={`'/locations/${r.slug}' + (service ? '?service=' + encodeURIComponent(service) : '')`}
+                        href={`/locations/${r.slug}${serviceQuery}`}
                         aria-current={r.slug === region.slug ? 'page' : undefined}
                       >
                         {r.name} ({r.key})
@@ -120,23 +114,25 @@ const jsonLd = {
             </div>
           </div>
         </div>
-        <ServiceSelect services={services} variant="region" id="region-service" />
       </div>
 
       <div class="region-table--wrap">
-        <table class="region-table" x-bind:class="{ 'is-filtered': service }">
+        <table class:list={['region-table', { 'is-filtered': picked }]}>
           <caption class="sr-only">Datum services available in each {region.name} location</caption>
           <thead>
             <tr>
               <th scope="col"><span class="sr-only">Location</span></th>
               {
-                services.map((s) => (
-                  <th scope="col" x-bind:class={`{ 'is-other': service && service !== '${s.id}' }`}>
-                    <span x-show={`!service || service === '${s.id}'`}>{s.label}</span>
-                    <span x-show={`service && service !== '${s.id}'`} x-cloak>
-                      <span aria-hidden="true">-</span>
-                      <span class="sr-only">{s.label} (not shown)</span>
-                    </span>
+                columns.map((s) => (
+                  <th scope="col" class:list={{ 'is-other': isOther(s.id) }}>
+                    {isOther(s.id) ? (
+                      <>
+                        <span aria-hidden="true">-</span>
+                        <span class="sr-only">{s.label} (not shown)</span>
+                      </>
+                    ) : (
+                      s.label
+                    )}
                   </th>
                 ))
               }
@@ -150,23 +146,24 @@ const jsonLd = {
                     <span class="region-table--city">{city.city}</span>
                     <span class="region-table--code">{city.regionCode}</span>
                   </th>
-                  {services.map((s) => {
+                  {columns.map((s) => {
+                    if (isOther(s.id)) {
+                      return (
+                        <td class="is-other">
+                          <span class="region-table--empty" aria-hidden="true">
+                            -
+                          </span>
+                        </td>
+                      );
+                    }
                     const available = city.services.includes(s.id);
                     return (
-                      <td x-bind:class={`{ 'is-other': service && service !== '${s.id}' }`}>
-                        <span x-show={`!service || service === '${s.id}'`}>
+                      <td>
+                        <span>
                           <AvailabilityBadge
                             available={available}
                             label={`${s.label} ${available ? 'available' : 'not available'} in ${city.city}`}
                           />
-                        </span>
-                        <span
-                          class="region-table--empty"
-                          x-show={`service && service !== '${s.id}'`}
-                          x-cloak
-                          aria-hidden="true"
-                        >
-                          -
                         </span>
                       </td>
                     );

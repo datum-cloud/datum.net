@@ -28,10 +28,11 @@ test.describe('Network locations: service picker', () => {
     await na.click();
 
     await expect(page).toHaveURL(/\/locations\/na\?service=dns-networking-miloapis-com$/);
-    await expect(page.locator('#region-service-trigger')).toContainText('Service: DNS');
+    // The picked service is the first column, right after the city.
+    await expect(page.locator('.region-table thead th[scope="col"]').nth(1)).toHaveText('DNS');
   });
 
-  test('the region page shows the full matrix, or one column when a service is picked', async ({
+  test('the region page shows the full matrix, or the picked service first and alone', async ({
     page,
   }) => {
     await page.goto('/locations/eu');
@@ -39,19 +40,24 @@ test.describe('Network locations: service picker', () => {
 
     const headers = page.locator('.region-table thead th[scope="col"]');
     const serviceCount = (await headers.count()) - 1;
-    expect(serviceCount).toBeGreaterThan(0);
+    expect(serviceCount).toBeGreaterThan(1);
     const rows = page.locator('.region-table tbody tr');
     const rowCount = await rows.count();
     expect(rowCount).toBeGreaterThan(0);
     await expect(page.locator('.region-table .availability-badge:visible')).toHaveCount(
       rowCount * serviceCount
     );
+    // Compute is not first in the default order, so moving it first is a real change.
+    await expect(headers.nth(1)).not.toHaveText('Compute');
 
-    await page.locator('#region-service-trigger').click();
-    await page.locator('.service-select--option', { hasText: 'Compute' }).click();
-
-    await expect(page).toHaveURL(/\?service=compute$/);
+    await page.goto('/locations/eu?service=compute');
+    // Same columns, Compute moved next to the city; only it carries verdicts.
+    await expect(headers).toHaveCount(serviceCount + 1);
+    await expect(headers.nth(1)).toHaveText('Compute');
     await expect(page.locator('.region-table .availability-badge:visible')).toHaveCount(rowCount);
+    for (let i = 0; i < rowCount; i++) {
+      await expect(rows.nth(i).locator('td').first().locator('.availability-badge')).toHaveCount(1);
+    }
   });
 
   test('an unknown region is a 404, not an empty table', async ({ page }) => {

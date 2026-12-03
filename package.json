@@ -30,8 +30,9 @@
     "test:changelog": "node --test tests/changelogMdx.test.ts tests/changelogView.test.ts",
     "test:newsletter": "node --test tests/datumServiceAccount.test.ts",
     "test:article": "node --test tests/articleHeadings.test.ts tests/markdownFigure.test.ts",
+    "test:markdown": "node --test tests/markdownFrontmatter.test.ts",
     "test:security": "node --test tests/securityGuards.test.ts",
-    "test:unit": "pnpm run test:changelog && pnpm run test:newsletter && pnpm run test:article && pnpm run test:security"
+    "test:unit": "pnpm run test:changelog && pnpm run test:newsletter && pnpm run test:article && pnpm run test:markdown && pnpm run test:security"
   },
   "dependencies": {
     "@alpinejs/collapse": "^3.17.5",

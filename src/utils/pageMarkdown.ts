@@ -5,6 +5,7 @@
 import type { APIRoute } from 'astro';
 import { getEntry, type CollectionKey } from 'astro:content';
 import { toAsciiMarkdown } from '@utils/markdownExport';
+import { buildFrontmatter } from '@utils/markdownFrontmatter';
 
 /**
  * Strip MDX-only syntax from a body string so the output is plain markdown:
@@ -66,25 +67,6 @@ interface RenderOptions {
 /** Shift markdown headings (# / ## / ###...) down by one level. */
 function demoteBodyHeadings(body: string): string {
   return body.replace(/^(#{1,5}) /gm, '$1# ');
-}
-
-interface FrontmatterFields {
-  title: string;
-  description: string;
-  canonical: string;
-}
-
-/** Quote a value as a YAML double-quoted scalar on a single line. */
-function yamlString(value: string): string {
-  return JSON.stringify(value.replace(/\s+/g, ' ').trim());
-}
-
-/** Build a `---` YAML frontmatter block, omitting empty fields. */
-function buildFrontmatter(fields: Readonly<FrontmatterFields>): string {
-  const lines = (Object.entries(fields) as [keyof FrontmatterFields, string][])
-    .filter(([, value]) => value)
-    .map(([key, value]) => `${key}: ${yamlString(value)}`);
-  return ['---', ...lines, '---'].join('\n');
 }
 
 /**

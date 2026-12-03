@@ -827,7 +827,8 @@
     }
 
     figcaption {
-      @apply datum-text-sm text-canyon-clay! italic;
+      /* Same look as .diagram-tabs-caption so every blog caption reads the same. */
+      @apply datum-text-sm text-midnight-fjord/60! mt-3;
     }
   }
 

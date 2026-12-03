@@ -68,6 +68,25 @@ function demoteBodyHeadings(body: string): string {
   return body.replace(/^(#{1,5}) /gm, '$1# ');
 }
 
+interface FrontmatterFields {
+  title: string;
+  description: string;
+  canonical: string;
+}
+
+/** Quote a value as a YAML double-quoted scalar on a single line. */
+function yamlString(value: string): string {
+  return JSON.stringify(value.replace(/\s+/g, ' ').trim());
+}
+
+/** Build a `---` YAML frontmatter block, omitting empty fields. */
+function buildFrontmatter(fields: Readonly<FrontmatterFields>): string {
+  const lines = (Object.entries(fields) as [keyof FrontmatterFields, string][])
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${key}: ${yamlString(value)}`);
+  return ['---', ...lines, '---'].join('\n');
+}
+
 /**
  * Build an ASCII markdown document from a content-collection entry. Pulls:
  *   - `title` -> # H1
@@ -86,6 +105,14 @@ export function renderEntryMarkdown(
   const sections: string[] = [];
 
   const title = opts.title ?? data.title ?? '';
+  const description: string = data.description || data.meta?.description || '';
+
+  // Frontmatter gives agents document metadata (title, description, canonical)
+  // without scraping the body. Only emitted when there is a canonical URL.
+  if (opts.sourceUrl) {
+    sections.push(buildFrontmatter({ title, description, canonical: opts.sourceUrl }), '');
+  }
+
   if (title) sections.push(`# ${title}`, '');
 
   if (data.subtitle && data.subtitle !== title) {

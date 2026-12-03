@@ -23,6 +23,18 @@
           "href": "https://www.datum.net/.well-known/api-catalog",
           "type": "application/linkset+json"
         }
+      ],
+      "item": [
+        {
+          "href": "https://www.datum.net/openapi.json",
+          "type": "application/json",
+          "title": "datum.net public API (OpenAPI)"
+        },
+        {
+          "href": "https://api.datum.net/openapi/v3",
+          "type": "application/json",
+          "title": "Datum Cloud platform API (OpenAPI)"
+        }
       ]
     },
     {

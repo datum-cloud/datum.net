@@ -57,7 +57,7 @@ const DEDICATED_ENDPOINTS = new Set<string>([
  * entry isn't always `/${entry.id}` — these overrides spell out the
  * URLs that diverge from the default `/${id}` mapping.
  */
-const PAGES_URL_OVERRIDES: Record<string, string> = {
+export const PAGES_URL_OVERRIDES: Record<string, string> = {
   'alt-cloud-meetups': '/events/alt-cloud-meetups',
   'community-huddles': '/events/community-huddles',
   career: '/careers',

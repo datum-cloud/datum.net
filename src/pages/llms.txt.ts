@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { site } from 'astro:config/client';
 import { extractDescription, buildUrl, stripHtml } from '@utils/llmsUtils';
+import { PAGES_URL_OVERRIDES } from '@utils/markdownRegistry';
 import { meta as dedicatedCloudMeta } from '@data/dedicatedCloud';
 import { meta as useCasesMeta } from '@data/useCases';
 import { inTheWild } from '@data/about';
@@ -64,7 +65,9 @@ export const GET: APIRoute = async () => {
         page.data.meta?.description ||
         page.data.description ||
         extractDescription(page.body, 'No description available');
-      const pageUrl = buildUrl(page.id);
+      // `slug` frontmatter changes an entry's id, so the id alone can point at a
+      // 404 (e.g. alt-cloud-meetups lives under /events/). Use the shared override map.
+      const pageUrl = buildUrl(PAGES_URL_OVERRIDES[page.id] ?? page.id);
       const pageTitle = stripHtml(page.data.title);
       llmsContent += `- [${pageTitle}](${pageUrl}) - ${description}\n`;
     }
@@ -99,6 +102,7 @@ export const GET: APIRoute = async () => {
     llmsContent += `\n## Optional\n\n`;
     llmsContent += `- Full site content at ${siteUrl}/llms-full.txt\n`;
     llmsContent += `- Full documentation content at ${siteUrl}/docs/llms-full.txt\n`;
+    llmsContent += `- [Blog index](${siteUrl}/blog/llms.txt) - every blog post with date and one-line description; each post is also available as Markdown at ${siteUrl}/blog/{slug}.md\n`;
     llmsContent += `- [Brand guidelines](${buildUrl('brand')}) - logos, color palette, typography, graphics, templates, and social assets\n`;
 
     // Return the response as plain text

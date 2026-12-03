@@ -110,6 +110,7 @@ const AGENT_LINK_HEADERS = [
   '</.well-known/oauth-authorization-server>; rel="oauth-authorization-server"',
   '</.well-known/mcp/server-card.json>; rel="describedby"',
   '</.well-known/ai-catalog.json>; rel="ai-catalog"',
+  '</.well-known/ard.json>; rel="ard"',
   '</auth.md>; rel="auth.md"',
 ].join(', ');
 

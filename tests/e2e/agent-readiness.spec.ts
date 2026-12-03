@@ -245,6 +245,23 @@ test.describe('MCP server manifest', () => {
     expect(catalog.entries[0].url).toBe('https://www.datum.net/mcp/server-card');
     expect(catalog.entries[0].type).toBe('application/mcp-server-card+json');
   });
+
+  test('.well-known/ard.json serves the same valid catalog with trust manifests', async ({
+    request,
+  }) => {
+    const ard = await (await request.get('/.well-known/ard.json')).json();
+    const legacy = await (await request.get('/.well-known/ai-catalog.json')).json();
+    expect(ard).toEqual(legacy);
+
+    for (const entry of ard.entries) {
+      expect(entry.identifier).toMatch(/^urn:air:/);
+      expect(entry.displayName).toBeTruthy();
+      expect(entry.type).toBeTruthy();
+      expect(Boolean(entry.url) !== Boolean(entry.data)).toBe(true);
+      // ARD §4.5.1: trust domain must match the urn:air publisher segment.
+      expect(entry.trustManifest.identity).toBe(`did:web:${entry.identifier.split(':')[2]}`);
+    }
+  });
 });
 
 test.describe('Organization schema completeness', () => {

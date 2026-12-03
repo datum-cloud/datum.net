@@ -27,6 +27,7 @@ const AGENT_LINK_HEADERS = [
   '</docs/>; rel="service-doc"',
   '</.well-known/openid-configuration>; rel="openid-configuration"',
   '</.well-known/mcp/server-card.json>; rel="describedby"',
+  '</.well-known/ard.json>; rel="ard"',
 ].join(', ');
 
 const isProtected = (path: string): boolean => {

@@ -1,0 +1,61 @@
+src/pages/.well-known/ai-catalog.json.ts
+  s_e6e97a7626818e::t_70005f572e1600 3,9
+src/data/aiCatalog.ts
+  s_e6e97a7626818e::t_70005f572e1600 1-62
+src/components/LayoutEmbedScripts.astro
+  s_e6e97a7626818e::t_70005f572e1600 166-196,198,201,209-251,255,258,266-270,274
+src/utils/markdownExport.ts
+  s_e6e97a7626818e::t_70005f572e1600 71
+src/utils/markdownFrontmatter.ts
+  s_e6e97a7626818e::t_70005f572e1600 1-27
+src/utils/asciiMarkdown.ts
+  s_e6e97a7626818e::t_70005f572e1600 1-23
+src/utils/markdownRegistry.ts
+  s_e6e97a7626818e::t_70005f572e1600 60
+tests/e2e/agent-readiness.spec.ts
+  s_e6e97a7626818e::t_70005f572e1600 248-264,412-560
+tests/markdownFrontmatter.test.ts
+  s_e6e97a7626818e::t_70005f572e1600 1-43
+src/middleware.ts
+  s_e6e97a7626818e::t_70005f572e1600 30
+src/utils/pageMarkdown.ts
+  s_e6e97a7626818e::t_70005f572e1600 8,90-97
+src/components/MarkdownLightbox.astro
+  s_e6e97a7626818e::t_70005f572e1600 178-180
+package.json
+  s_e6e97a7626818e::t_f03708edd7f7ae 36
+  s_e6e97a7626818e::t_70005f572e1600 33
+server.mjs
+  s_e6e97a7626818e::t_70005f572e1600 113
+public/.well-known/api-catalog
+  s_e6e97a7626818e::t_70005f572e1600 26-37
+src/pages/llms.txt.ts
+  s_e6e97a7626818e::t_70005f572e1600 5,68-70,105
+src/pages/.well-known/ard.json.ts
+  s_e6e97a7626818e::t_70005f572e1600 1-19
+src/data/mcpServerCard.ts
+  s_e6e97a7626818e::t_70005f572e1600 38,40,43
+src/pages/blog/llms.txt.ts
+  s_e6e97a7626818e::t_70005f572e1600 1-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d48d131be609db87d16304bafd80e853bca4ea40",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_e6e97a7626818e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "410fb62c-22ff-4a35-9949-632dac2e9fd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

@@ -5,6 +5,7 @@
 import type { APIRoute } from 'astro';
 import { getEntry, type CollectionKey } from 'astro:content';
 import { toAsciiMarkdown } from '@utils/markdownExport';
+import { buildFrontmatter } from '@utils/markdownFrontmatter';
 
 /**
  * Strip MDX-only syntax from a body string so the output is plain markdown:
@@ -86,6 +87,14 @@ export function renderEntryMarkdown(
   const sections: string[] = [];
 
   const title = opts.title ?? data.title ?? '';
+  const description: string = data.description || data.meta?.description || '';
+
+  // Frontmatter gives agents document metadata (title, description, canonical)
+  // without scraping the body. Only emitted when there is a canonical URL.
+  if (opts.sourceUrl) {
+    sections.push(buildFrontmatter({ title, description, canonical: opts.sourceUrl }), '');
+  }
+
   if (title) sections.push(`# ${title}`, '');
 
   if (data.subtitle && data.subtitle !== title) {

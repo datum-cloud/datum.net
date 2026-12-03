@@ -35,10 +35,12 @@ const DATUM_MCP_VERSION = '0.1.4';
 const baseServerCard = {
   name: 'io.github.datum-cloud/datum-mcp',
   title: 'Datum MCP Server',
+  // The server-card schema caps `description` at 100 characters.
   description:
-    'Official Datum Cloud MCP server — gives AI agents tools to list and manage organizations, projects, domains, HTTP proxies/routes, gateways, traffic protection policies, and DNS zones/records. OAuth 2.1 (PKCE) authenticated. Distributed today as a stdio binary; a hosted Streamable HTTP transport is planned but not yet live.',
+    'Official Datum Cloud MCP server: manage projects, domains, DNS and HTTP proxies. OAuth 2.1 (PKCE).',
   version: DATUM_MCP_VERSION,
   websiteUrl: 'https://www.datum.net/download/datum-mcp',
+  icons: [{ src: 'https://www.datum.net/favicon.svg', mimeType: 'image/svg+xml' }],
   packages: [
     {
       registryType: 'github',

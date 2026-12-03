@@ -175,7 +175,9 @@ import Icon from '@components/Icon.astro';
           headers: { Accept: 'text/plain,text/markdown,*/*' },
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
+        // The served markdown opens with a YAML frontmatter block for agents;
+        // keep it out of the human view (and the Copy button, which reads the cache).
+        const text = (await res.text()).replace(/^---\n[\s\S]*?\n---\n+/, '');
         this.fetchCache.set(href, text);
         if (this.currentHref === href) this.output.textContent = text;
       } catch (err: unknown) {

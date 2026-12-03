@@ -508,3 +508,53 @@ test.describe('WebMCP site tools', () => {
     expect(new URL(page.url()).pathname).toBe('/pricing');
   });
 });
+
+test.describe('orank round 2: discovery metadata', () => {
+  test('every llms.txt page link resolves on this origin', async ({ request }) => {
+    const body = await (await request.get('/llms.txt')).text();
+    const urls = [...body.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => new URL(m[1]));
+    const siteHost = urls[0].hostname;
+    // /docs/* is proxied to Mintlify by server.mjs only, so it 404s on the Astro dev server.
+    const paths = urls
+      .filter((url) => url.hostname === siteHost && !url.pathname.startsWith('/docs'))
+      .map((url) => url.pathname);
+
+    expect(paths.length).toBeGreaterThan(5);
+    for (const path of new Set(paths)) {
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.status(), path).toBeLessThan(400);
+    }
+  });
+
+  test('blog has its own llms.txt, linked from the root index', async ({ request }) => {
+    const root = await (await request.get('/llms.txt')).text();
+    expect(root).toContain('/blog/llms.txt');
+
+    const res = await request.get('/blog/llms.txt');
+    expect(res.status()).toBe(200);
+    expect(await res.text()).toMatch(/^# Datum Blog/);
+  });
+
+  test('MCP server card fits the schema: short description plus an icon', async ({ request }) => {
+    const card = await (await request.get('/.well-known/mcp/server-card.json')).json();
+    expect(card.description.length).toBeLessThanOrEqual(100);
+    expect(card.icons?.[0]?.src).toMatch(/^https:\/\//);
+  });
+
+  test('api-catalog lists its APIs as item entries (RFC 9727)', async ({ request }) => {
+    const catalog = await (await request.get('/.well-known/api-catalog')).json();
+    const items = catalog.linkset[0].item;
+    expect(items.map((i: { href: string }) => i.href)).toContain(
+      'https://www.datum.net/openapi.json'
+    );
+  });
+
+  test('served markdown opens with title, description and canonical frontmatter', async ({
+    request,
+  }) => {
+    const body = await (await request.get('/events.md')).text();
+    expect(body).toMatch(
+      /^---\ntitle: ".+"\n(description: ".+"\n)?canonical: "https:\/\/.+"\n---\n/
+    );
+  });
+});

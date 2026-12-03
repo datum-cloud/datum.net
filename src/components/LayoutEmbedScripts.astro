@@ -229,14 +229,25 @@ const { isProduction } = Astro.props as LayoutEmbedScriptsProps;
       },
       annotations: readOnly,
       execute: async function (args) {
-        var url = resolveSiteUrl(args.path || '/');
-        var clean = url.pathname.replace(/\/+$/, '');
-        var res = await fetch((clean === '' ? '/index' : clean) + '.md', {
+        var page = resolveSiteUrl(args.path || '/');
+        // Build the Markdown URL on the validated URL object. Passing a bare
+        // pathname to fetch() would let a leading "//" (e.g. from "/.//host/x")
+        // be read as a scheme-relative, off-site URL.
+        var clean = page.pathname.replace(/\/+$/, '');
+        var mdUrl = new URL(page.href);
+        mdUrl.pathname = (clean === '' ? '/index' : clean) + '.md';
+        mdUrl.search = '';
+        mdUrl.hash = '';
+        if (mdUrl.origin !== window.location.origin) {
+          throw new Error('path must stay on ' + window.location.origin);
+        }
+        var res = await fetch(mdUrl.href, {
+          mode: 'same-origin',
           headers: { Accept: 'text/markdown' },
         });
         if (!res.ok)
-          throw new Error('No Markdown version of ' + url.pathname + ' (HTTP ' + res.status + ')');
-        return { path: url.pathname, markdown: await res.text() };
+          throw new Error('No Markdown version of ' + page.pathname + ' (HTTP ' + res.status + ')');
+        return { path: page.pathname, markdown: await res.text() };
       },
       signal: controller.signal,
     });

@@ -478,6 +478,27 @@ test.describe('WebMCP site tools', () => {
     expect(result).toMatchObject({ ok: true, value: { path: '/pricing' } });
   });
 
+  test('get_page_content sends its Markdown request to this origin only', async ({ page }) => {
+    await registerTools(page);
+    const requested: string[] = [];
+    page.on('request', (request) => requested.push(request.url()));
+
+    // "/.//evil.example/x" resolves on this origin, but its pathname starts
+    // with "//", which a bare fetch(pathname) would send to evil.example.
+    // Query and fragment must also be dropped from the Markdown request.
+    await call(page, 'get_page_content', '/.//evil.example/x?token=1#frag');
+
+    const markdownRequests = requested.filter((url) => url.includes('.md'));
+    expect(markdownRequests.length).toBeGreaterThan(0);
+    for (const url of markdownRequests) {
+      const parsed = new URL(url);
+      expect(parsed.origin).toBe('http://localhost:4321');
+      expect(parsed.search).toBe('');
+      expect(parsed.pathname.endsWith('.md')).toBe(true);
+    }
+    expect(requested.some((url) => new URL(url).hostname === 'evil.example')).toBe(false);
+  });
+
   test('navigate still allows /pricing', async ({ page }) => {
     await registerTools(page);
     await Promise.all([

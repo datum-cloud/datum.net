@@ -409,3 +409,81 @@ test.describe('Developer resource discoverability', () => {
     expect(entry.digest).toBe(actualDigest);
   });
 });
+
+test.describe('WebMCP site tools', () => {
+  type Tool = { name: string; execute: (args: { path: string }) => Promise<unknown> };
+
+  // Chromium has no WebMCP implementation to call into, so install a minimal
+  // document.modelContext that records registered tools before the page runs.
+  const registerTools = async (page: import('@playwright/test').Page) => {
+    await page.addInitScript(() => {
+      const tools: Record<string, unknown> = {};
+      (window as unknown as { __tools: typeof tools }).__tools = tools;
+      Object.defineProperty(document, 'modelContext', {
+        configurable: true,
+        value: {
+          registerTool: (tool: { name: string }) => {
+            tools[tool.name] = tool;
+          },
+        },
+      });
+    });
+    await page.goto('/');
+  };
+
+  const call = (page: import('@playwright/test').Page, name: string, path: string) =>
+    page.evaluate(
+      async ({ name, path }) => {
+        const tool = (window as unknown as { __tools: Record<string, Tool> }).__tools[name];
+        try {
+          return { ok: true, value: await tool.execute({ path }) };
+        } catch (error) {
+          return { ok: false, error: String(error) };
+        }
+      },
+      { name, path }
+    );
+
+  const OFF_SITE_PATHS = [
+    'https://evil.example/',
+    '//evil.example/',
+    '/\\evil.example',
+    '\\\\evil.example',
+    '/\t/evil.example',
+    'javascript:alert(1)',
+  ];
+
+  test('registers read-only tools through document.modelContext', async ({ page }) => {
+    await registerTools(page);
+    const names = await page.evaluate(() =>
+      Object.keys((window as unknown as { __tools: object }).__tools)
+    );
+    expect(names).toEqual(expect.arrayContaining(['search_docs', 'get_page_content', 'navigate']));
+  });
+
+  for (const toolName of ['navigate', 'get_page_content']) {
+    test(`${toolName} rejects off-site destinations`, async ({ page }) => {
+      await registerTools(page);
+      for (const path of OFF_SITE_PATHS) {
+        const result = await call(page, toolName, path);
+        expect(result, path).toMatchObject({ ok: false });
+      }
+      expect(new URL(page.url()).origin).toBe('http://localhost:4321');
+    });
+  }
+
+  test('get_page_content still reads /pricing', async ({ page }) => {
+    await registerTools(page);
+    const result = await call(page, 'get_page_content', '/pricing');
+    expect(result).toMatchObject({ ok: true, value: { path: '/pricing' } });
+  });
+
+  test('navigate still allows /pricing', async ({ page }) => {
+    await registerTools(page);
+    await Promise.all([
+      page.waitForURL('**/pricing'),
+      call(page, 'navigate', '/pricing').catch(() => undefined),
+    ]);
+    expect(new URL(page.url()).pathname).toBe('/pricing');
+  });
+});

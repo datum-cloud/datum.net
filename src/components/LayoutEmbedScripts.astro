@@ -178,6 +178,23 @@ const { isProduction } = Astro.props as LayoutEmbedScriptsProps;
     var controller = new AbortController();
     var readOnly = { readOnlyHint: true };
 
+    // Resolve an agent-supplied path against the current origin exactly as the
+    // browser would (so "/\\evil.com", "//evil.com", "https:" URLs and tabs or
+    // newlines all normalize first), then require the result to stay on this
+    // origin. Returns the validated URL; callers must use it, not the raw input.
+    function resolveSiteUrl(input) {
+      var url;
+      try {
+        url = new URL(String(input), window.location.origin);
+      } catch {
+        throw new Error('path is not a valid URL');
+      }
+      if (url.origin !== window.location.origin) {
+        throw new Error('path must stay on ' + window.location.origin);
+      }
+      return url;
+    }
+
     modelContext.registerTool({
       name: 'search_docs',
       description:
@@ -212,17 +229,14 @@ const { isProduction } = Astro.props as LayoutEmbedScriptsProps;
       },
       annotations: readOnly,
       execute: async function (args) {
-        var path = String(args.path || '/');
-        if (path.charAt(0) !== '/' || path.charAt(1) === '/') {
-          throw new Error('path must be site-relative and start with a single "/"');
-        }
-        var clean = path.replace(/\/+$/, '');
+        var url = resolveSiteUrl(args.path || '/');
+        var clean = url.pathname.replace(/\/+$/, '');
         var res = await fetch((clean === '' ? '/index' : clean) + '.md', {
           headers: { Accept: 'text/markdown' },
         });
         if (!res.ok)
-          throw new Error('No Markdown version of ' + path + ' (HTTP ' + res.status + ')');
-        return { path: path, markdown: await res.text() };
+          throw new Error('No Markdown version of ' + url.pathname + ' (HTTP ' + res.status + ')');
+        return { path: url.pathname, markdown: await res.text() };
       },
       signal: controller.signal,
     });
@@ -240,12 +254,9 @@ const { isProduction } = Astro.props as LayoutEmbedScriptsProps;
       },
       annotations: readOnly,
       execute: async function (args) {
-        var path = String(args.path || '');
-        if (path.charAt(0) !== '/' || path.charAt(1) === '/') {
-          throw new Error('path must be site-relative and start with a single "/"');
-        }
-        window.location.href = path;
-        return { navigated: path };
+        var url = resolveSiteUrl(args.path || '');
+        window.location.href = url.href;
+        return { navigated: url.pathname + url.search + url.hash };
       },
       signal: controller.signal,
     });

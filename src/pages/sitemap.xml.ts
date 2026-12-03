@@ -23,12 +23,19 @@ const STATIC_ROUTES = [
   '/dedicated-cloud',
   '/developers',
   '/download',
+  '/essentials',
   '/events',
   '/events/alt-cloud-meetups',
   '/events/community-huddles',
   '/handbook',
   '/locations',
+  '/open-source',
   '/platform',
+  '/platform/build',
+  '/platform/compute',
+  '/platform/connect',
+  '/platform/deliver',
+  '/platform/dns',
   '/pricing',
   '/releases',
   '/roadmap',
@@ -119,9 +126,11 @@ async function fetchDocEntries(): Promise<SitemapEntry[]> {
 // Content collections: handbooks + legal pages
 // ---------------------------------------------------------------------------
 async function fetchContentCollectionEntries(): Promise<SitemapEntry[]> {
-  const [handbooks, legalPages] = await Promise.all([
+  const [handbooks, legalPages, downloads, brandPages] = await Promise.all([
     getCollection('handbooks', ({ data }) => !data.draft),
     getCollection('legal'),
+    getCollection('download'),
+    getCollection('pages', ({ id }) => id.startsWith('brand/') && id !== 'brand/index'),
   ]);
 
   const handbookEntries: SitemapEntry[] = handbooks.map((h) => ({
@@ -136,7 +145,15 @@ async function fetchContentCollectionEntries(): Promise<SitemapEntry[]> {
       .pop()}`,
   }));
 
-  return [...handbookEntries, ...legalEntries];
+  const downloadEntries: SitemapEntry[] = downloads.map((d) => ({
+    url: `${SITE_URL}/download/${d.id}`,
+  }));
+
+  const brandEntries: SitemapEntry[] = brandPages.map((b) => ({
+    url: `${SITE_URL}/${b.id}`,
+  }));
+
+  return [...handbookEntries, ...legalEntries, ...downloadEntries, ...brandEntries];
 }
 
 // ---------------------------------------------------------------------------

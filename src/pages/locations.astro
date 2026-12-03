@@ -1,11 +1,16 @@
 ---
 // src/pages/locations.astro
+// Rendered per request so service availability follows the API (cached 10 minutes).
+export const prerender = false;
+
 import '@styles/page-locations.css';
 import Layout from '@layouts/Layout.astro';
 import Hero from '@components/Hero.astro';
 import Footer from '@components/Footer.astro';
 import LocationsMap from '@components/locations/LocationsMap.astro';
 import LocationsList from '@components/locations/LocationsList.astro';
+import ServiceSelect from '@components/locations/ServiceSelect.astro';
+import { getNetworkLocations } from '@libs/networkLocationsApi';
 import SecondaryTabNav from '@components/SecondaryTabNav.astro';
 import SectionGroup from '@components/SectionGroup.astro';
 import ModuleConnector from '@components/home/ModuleConnector.astro';
@@ -15,6 +20,8 @@ import { getCollectionEntry } from '@utils/collectionUtils';
 
 const page = await getCollectionEntry('pages', 'locations');
 const fm = page.data;
+const { locations, services } = await getNetworkLocations();
+Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=300');
 
 // SEO
 const meta = fm.meta || {};
@@ -64,11 +71,20 @@ const jsonLd = {
         class="small-pad"
         listClass="section-group-list max-w-8xl "
       >
-        <div class="spacing-pad relative">
+        <div class="spacing-pad relative" x-data="{ service: null }">
           <section class="max-width max-w-6xl">
-            <LocationsMap />
+            <LocationsMap locations={locations} services={services} />
           </section>
-          <LocationsList />
+          <div class="locations-service-picker">
+            <p id="locations-service-prompt">Check where each Datum service is available:</p>
+            <ServiceSelect
+              services={services}
+              variant="map"
+              id="locations-service"
+              describedBy="locations-service-prompt"
+            />
+          </div>
+          <LocationsList locations={locations} services={services} />
         </div>
       </SectionGroup>
     </section>

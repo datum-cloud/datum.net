@@ -1,0 +1,186 @@
+---
+// src/pages/locations/[region].astro
+// One region, every city against every service (Figma 139:35219, 149:65111).
+// Rendered per request so service availability follows the API (cached 10 minutes).
+export const prerender = false;
+
+import '@styles/page-locations.css';
+import Layout from '@layouts/Layout.astro';
+import Footer from '@components/Footer.astro';
+import Icon from '@components/Icon.astro';
+import ModuleConnector from '@components/home/ModuleConnector.astro';
+import AvailabilityBadge from '@components/locations/AvailabilityBadge.astro';
+import ServiceSelect from '@components/locations/ServiceSelect.astro';
+import { REGIONS, regionBySlug } from '@libs/networkLocations';
+import { getNetworkLocations } from '@libs/networkLocationsApi';
+
+const region = regionBySlug(Astro.params.region ?? '');
+if (!region) {
+  return Astro.redirect('/404');
+}
+
+const { locations, services } = await getNetworkLocations();
+const cities = locations.filter((loc) => loc.group === region.key);
+
+// /locations links here with ?service=<id> when a service is picked there.
+const requested = Astro.url.searchParams.get('service');
+const initialService = services.some((s) => s.id === requested) ? requested : null;
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=300');
+
+const pageUrl = `https://www.datum.net/locations/${region.slug}`;
+const title = `Datum Network Locations in ${region.name}`;
+const description = `Which Datum services run in each ${region.name} location: ${services
+  .map((s) => s.label)
+  .join(', ')}.`;
+const meta = { title, description, og: { title, description } };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${pageUrl}#webpage`,
+  url: pageUrl,
+  name: title,
+  description,
+  isPartOf: { '@id': 'https://www.datum.net/locations/#webpage' },
+  inLanguage: 'en-US',
+};
+---
+
+<Layout bodyClass="page-locations" meta={meta} jsonLd={jsonLd}>
+  <section class="datum-container">
+    <section
+      class="region-page"
+      x-data={`{ service: ${JSON.stringify(initialService)} }`}
+      x-init="$watch('service', (id) => {
+        const url = new URL(window.location.href);
+        if (id) url.searchParams.set('service', id); else url.searchParams.delete('service');
+        history.replaceState(null, '', url);
+      })"
+    >
+      <div class="region-page--header">
+        <div class="region-page--heading">
+          <a href="/locations" class="region-page--back">
+            <Icon name="arrow-left" size="sm" />
+            Back
+          </a>
+          <div class="region-page--title-row">
+            <h1 class="region-page--title">Region: {region.name}</h1>
+            <div
+              class="region-select"
+              x-data="{ open: false }"
+              x-on:keydown.escape="if (open) { open = false; $refs.trigger.focus(); }"
+              x-on:focusout="if (!$el.contains($event.relatedTarget)) open = false"
+            >
+              <button
+                type="button"
+                id="region-select-trigger"
+                class="region-select--trigger"
+                x-ref="trigger"
+                aria-label="Choose a region"
+                aria-haspopup="true"
+                aria-controls="region-select-menu"
+                x-on:click="open = !open"
+                x-bind:aria-expanded="open.toString()"
+              >
+                <span
+                  class="service-select--chevron"
+                  x-bind:class="{ 'is-open': open }"
+                  aria-hidden="true"
+                >
+                  <Icon name="chevron-down" size="md" />
+                </span>
+              </button>
+              <ul
+                id="region-select-menu"
+                class="service-select--menu region-select--menu"
+                x-show="open"
+                x-on:click.outside="open = false"
+                x-cloak
+                style="display: none"
+              >
+                {
+                  REGIONS.map((r) => (
+                    <li>
+                      <a
+                        class:list={[
+                          'service-select--option',
+                          { 'is-current': r.slug === region.slug },
+                        ]}
+                        href={`/locations/${r.slug}`}
+                        x-bind:href={`'/locations/${r.slug}' + (service ? '?service=' + encodeURIComponent(service) : '')`}
+                        aria-current={r.slug === region.slug ? 'page' : undefined}
+                      >
+                        {r.name} ({r.key})
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+        <ServiceSelect services={services} variant="region" id="region-service" />
+      </div>
+
+      <div class="region-table--wrap">
+        <table class="region-table" x-bind:class="{ 'is-filtered': service }">
+          <caption class="sr-only">Datum services available in each {region.name} location</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Location</span></th>
+              {
+                services.map((s) => (
+                  <th scope="col" x-bind:class={`{ 'is-other': service && service !== '${s.id}' }`}>
+                    <span x-show={`!service || service === '${s.id}'`}>{s.label}</span>
+                    <span x-show={`service && service !== '${s.id}'`} x-cloak>
+                      <span aria-hidden="true">-</span>
+                      <span class="sr-only">{s.label} (not shown)</span>
+                    </span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              cities.map((city) => (
+                <tr>
+                  <th scope="row">
+                    <span class="region-table--city">{city.city}</span>
+                    <span class="region-table--code">{city.regionCode}</span>
+                  </th>
+                  {services.map((s) => {
+                    const available = city.services.includes(s.id);
+                    return (
+                      <td x-bind:class={`{ 'is-other': service && service !== '${s.id}' }`}>
+                        <span x-show={`!service || service === '${s.id}'`}>
+                          <AvailabilityBadge
+                            available={available}
+                            label={`${s.label} ${available ? 'available' : 'not available'} in ${city.city}`}
+                          />
+                        </span>
+                        <span
+                          class="region-table--empty"
+                          x-show={`service && service !== '${s.id}'`}
+                          x-cloak
+                          aria-hidden="true"
+                        >
+                          -
+                        </span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <ModuleConnector />
+
+    <Footer />
+  </section>
+</Layout>

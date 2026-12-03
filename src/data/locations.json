@@ -6,7 +6,13 @@
     "longitude": -77.4874,
     "mapX": 24.75,
     "mapY": 44.55,
-    "group": "NA"
+    "group": "NA",
+    "services": [
+      "networking-datumapis-com",
+      "dns-networking-miloapis-com",
+      "compute",
+      "connect-datumapis-com"
+    ]
   },
   {
     "regionCode": "us-east-2",
@@ -15,7 +21,8 @@
     "longitude": -74.006,
     "mapX": 27.08,
     "mapY": 43.19,
-    "group": "NA"
+    "group": "NA",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "us-central-1",
@@ -24,7 +31,13 @@
     "longitude": -96.797,
     "mapX": 20.86,
     "mapY": 45.92,
-    "group": "NA"
+    "group": "NA",
+    "services": [
+      "networking-datumapis-com",
+      "dns-networking-miloapis-com",
+      "compute",
+      "connect-datumapis-com"
+    ]
   },
   {
     "regionCode": "us-west-1",
@@ -33,34 +46,48 @@
     "longitude": -121.8863,
     "mapX": 13.87,
     "mapY": 44.55,
-    "group": "NA"
+    "group": "NA",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com", "compute"]
   },
   {
-    "regionCode": "ca-east-1",
+    "regionCode": "ca-central-1",
     "metro": "Toronto",
     "latitude": 43.6532,
     "longitude": -79.3832,
     "mapX": 26.3,
     "mapY": 39.09,
-    "group": "NA"
+    "group": "NA",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
+  },
+  {
+    "regionCode": "ca-east-1",
+    "metro": "Montreal",
+    "latitude": 45.5019,
+    "longitude": -73.5674,
+    "mapX": 27.6,
+    "mapY": 37.9,
+    "group": "NA",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "cl-central-1",
     "metro": "Santiago",
     "latitude": -33.4489,
     "longitude": -70.6693,
-    "mapX": 27.0,
+    "mapX": 27,
     "mapY": 77.32,
-    "group": "LATAM"
+    "group": "LATAM",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "br-east-1",
-    "metro": "São Paolo",
+    "metro": "São Paulo",
     "latitude": -23.5505,
     "longitude": -46.6333,
     "mapX": 34.07,
     "mapY": 77.31,
-    "group": "LATAM"
+    "group": "LATAM",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "nl-west-1",
@@ -69,7 +96,8 @@
     "longitude": 4.9041,
     "mapX": 48.83,
     "mapY": 36.36,
-    "group": "EU"
+    "group": "EU",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "de-central-1",
@@ -78,7 +106,8 @@
     "longitude": 8.6821,
     "mapX": 50.39,
     "mapY": 37.73,
-    "group": "EU"
+    "group": "EU",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "gb-south-1",
@@ -87,7 +116,8 @@
     "longitude": -0.1278,
     "mapX": 47.28,
     "mapY": 36.36,
-    "group": "EU"
+    "group": "EU",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "ae-north-1",
@@ -96,7 +126,8 @@
     "longitude": 55.2708,
     "mapX": 62.82,
     "mapY": 52.74,
-    "group": "MEA"
+    "group": "MEA",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "za-central-1",
@@ -105,7 +136,8 @@
     "longitude": 28.0473,
     "mapX": 55.05,
     "mapY": 77.3,
-    "group": "MEA"
+    "group": "MEA",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "in-west-1",
@@ -114,7 +146,8 @@
     "longitude": 72.8777,
     "mapX": 68.26,
     "mapY": 55.47,
-    "group": "APAC"
+    "group": "APAC",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "sg-central-1",
@@ -123,7 +156,8 @@
     "longitude": 103.8198,
     "mapX": 76.81,
     "mapY": 63.66,
-    "group": "APAC"
+    "group": "APAC",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "au-east-1",
@@ -132,7 +166,8 @@
     "longitude": 151.2093,
     "mapX": 89.24,
     "mapY": 85.5,
-    "group": "APAC"
+    "group": "APAC",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   },
   {
     "regionCode": "jp-east-1",
@@ -141,6 +176,7 @@
     "longitude": 139.6503,
     "mapX": 85.35,
     "mapY": 44.55,
-    "group": "APAC"
+    "group": "APAC",
+    "services": ["networking-datumapis-com", "dns-networking-miloapis-com"]
   }
 ]

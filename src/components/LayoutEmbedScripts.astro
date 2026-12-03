@@ -163,13 +163,42 @@ const { isProduction } = Astro.props as LayoutEmbedScriptsProps;
 
 {/* WebMCP — expose site tools to AI agents via the browser model context API */}
 <script is:inline>
-  if ('modelContext' in navigator && typeof navigator.modelContext.registerTool === 'function') {
-    const controller = new AbortController();
+  (function () {
+    // document.modelContext is the current entry point; navigator.modelContext
+    // is the deprecated alias, kept only as a trailing fallback.
+    var modelContext =
+      (document.modelContext && typeof document.modelContext.registerTool === 'function'
+        ? document.modelContext
+        : null) ||
+      (navigator.modelContext && typeof navigator.modelContext.registerTool === 'function'
+        ? navigator.modelContext
+        : null);
+    if (!modelContext) return;
 
-    navigator.modelContext.registerTool({
+    var controller = new AbortController();
+    var readOnly = { readOnlyHint: true };
+
+    // Resolve an agent-supplied path against the current origin exactly as the
+    // browser would (so "/\\evil.com", "//evil.com", "https:" URLs and tabs or
+    // newlines all normalize first), then require the result to stay on this
+    // origin. Returns the validated URL; callers must use it, not the raw input.
+    function resolveSiteUrl(input) {
+      var url;
+      try {
+        url = new URL(String(input), window.location.origin);
+      } catch {
+        throw new Error('path is not a valid URL');
+      }
+      if (url.origin !== window.location.origin) {
+        throw new Error('path must stay on ' + window.location.origin);
+      }
+      return url;
+    }
+
+    modelContext.registerTool({
       name: 'search_docs',
       description:
-        'Search Datum documentation for information about network cloud features, configuration, and API usage',
+        'Search Datum documentation for network cloud features, configuration, and API usage. Returns the docs search URL.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -177,14 +206,56 @@ const { isProduction } = Astro.props as LayoutEmbedScriptsProps;
         },
         required: ['query'],
       },
-      execute: async ({ query }) => ({ url: '/docs/?q=' + encodeURIComponent(query) }),
+      annotations: readOnly,
+      execute: async function (args) {
+        return { url: '/docs/?q=' + encodeURIComponent(args.query) };
+      },
       signal: controller.signal,
     });
 
-    navigator.modelContext.registerTool({
+    modelContext.registerTool({
+      name: 'get_page_content',
+      description:
+        'Read a Datum site page as Markdown. Returns the page text for a path such as /pricing, /platform, /about or /blog.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          path: {
+            type: 'string',
+            description: 'Site-relative page path, for example /pricing',
+          },
+        },
+        required: ['path'],
+      },
+      annotations: readOnly,
+      execute: async function (args) {
+        var page = resolveSiteUrl(args.path || '/');
+        // Build the Markdown URL on the validated URL object. Passing a bare
+        // pathname to fetch() would let a leading "//" (e.g. from "/.//host/x")
+        // be read as a scheme-relative, off-site URL.
+        var clean = page.pathname.replace(/\/+$/, '');
+        var mdUrl = new URL(page.href);
+        mdUrl.pathname = (clean === '' ? '/index' : clean) + '.md';
+        mdUrl.search = '';
+        mdUrl.hash = '';
+        if (mdUrl.origin !== window.location.origin) {
+          throw new Error('path must stay on ' + window.location.origin);
+        }
+        var res = await fetch(mdUrl.href, {
+          mode: 'same-origin',
+          headers: { Accept: 'text/markdown' },
+        });
+        if (!res.ok)
+          throw new Error('No Markdown version of ' + page.pathname + ' (HTTP ' + res.status + ')');
+        return { path: page.pathname, markdown: await res.text() };
+      },
+      signal: controller.signal,
+    });
+
+    modelContext.registerTool({
       name: 'navigate',
       description:
-        'Navigate to a page on the Datum website. Use paths like /docs/, /platform/, /download/, /contact/, /changelog/, /blog/',
+        'Navigate the browser to a page on the Datum website, such as /docs/, /platform/, /download/, /contact/, /changelog/ or /blog/.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -192,11 +263,13 @@ const { isProduction } = Astro.props as LayoutEmbedScriptsProps;
         },
         required: ['path'],
       },
-      execute: async ({ path }) => {
-        window.location.href = path;
-        return { navigated: path };
+      annotations: readOnly,
+      execute: async function (args) {
+        var url = resolveSiteUrl(args.path || '');
+        window.location.href = url.href;
+        return { navigated: url.pathname + url.search + url.hash };
       },
       signal: controller.signal,
     });
-  }
+  })();
 </script>

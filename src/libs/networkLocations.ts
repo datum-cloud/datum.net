@@ -65,16 +65,17 @@ export interface NetworkService {
   icon: string;
 }
 
-// The website's labels, in column order. The API display names ("Network Services")
-// are also used by the portal and invoices, so the website renames here instead.
-// A published service missing from this list still shows, after these, with its API name.
+// The services the website shows, with its labels, in column order. Only these appear:
+// the API also publishes services that are not tied to a location (Billing, AI Assistant,
+// IP Address Management) and ones not announced on the website yet (Bare Metal,
+// Colocation). To show a new service, add it here. The API display names ("Network
+// Services") are also used by the portal and invoices, so the website renames here.
 const SERVICE_DISPLAY: readonly NetworkService[] = [
   { id: 'networking-datumapis-com', label: 'Networking / ALB', icon: 'network' },
   { id: 'dns-networking-miloapis-com', label: 'DNS', icon: 'globe' },
   { id: 'compute', label: 'Compute', icon: 'computer' },
   { id: 'connect-datumapis-com', label: 'Connect', icon: 'cable' },
 ];
-const DEFAULT_SERVICE_ICON = 'server';
 
 export interface NetworkLocation {
   regionCode: string;
@@ -145,31 +146,21 @@ export function regionBySlug(slug: string): Region | undefined {
   return REGIONS.find((region) => region.slug === slug.toLowerCase());
 }
 
-function serviceOrder(id: string): number {
-  const index = SERVICE_DISPLAY.findIndex((s) => s.id === id);
-  return index === -1 ? SERVICE_DISPLAY.length : index;
-}
-
-function sortServices(services: NetworkService[]): NetworkService[] {
-  return [...services].sort(
-    (a, b) => serviceOrder(a.id) - serviceOrder(b.id) || a.label.localeCompare(b.label)
-  );
-}
-
-function describeService(id: string, apiName?: string): NetworkService {
-  const known = SERVICE_DISPLAY.find((s) => s.id === id);
-  return known ?? { id, label: apiName || id, icon: DEFAULT_SERVICE_ICON };
+/** The website's services among these ids, in column order. */
+function shownServices(ids: ReadonlySet<string>): NetworkService[] {
+  return SERVICE_DISPLAY.filter((s) => ids.has(s.id));
 }
 
 function byCity(a: NetworkLocation, b: NetworkLocation): number {
   return a.city.localeCompare(b.city);
 }
 
-/** The fallback: services are the ones the static locations list, in column order. */
+/** The fallback: services are the shown ones the static locations list, in column order. */
 export function buildFromStatic(staticLocations: readonly StaticLocation[]): NetworkLocationsData {
-  const ids = new Set(staticLocations.flatMap((loc) => loc.services));
+  const services = shownServices(new Set(staticLocations.flatMap((loc) => loc.services)));
+  const shownIds = new Set(services.map((s) => s.id));
   return {
-    services: sortServices([...ids].map((id) => describeService(id))),
+    services,
     locations: staticLocations
       .map((loc) => ({
         regionCode: loc.regionCode,
@@ -177,7 +168,7 @@ export function buildFromStatic(staticLocations: readonly StaticLocation[]): Net
         group: loc.group,
         mapX: loc.mapX,
         mapY: loc.mapY,
-        services: [...loc.services],
+        services: loc.services.filter((id) => shownIds.has(id)),
       }))
       .sort(byCity),
     source: 'static',
@@ -203,10 +194,13 @@ export function buildFromApi(
     log(`[networkLocations] Skipping ${kind} with an unexpected name: ${JSON.stringify(name)}`);
     return false;
   };
-  const published = lists.services.filter(
-    (s) => s.spec.phase === 'Published' && validName('service', s.metadata.name)
+  const services = shownServices(
+    new Set(
+      lists.services
+        .filter((s) => s.spec.phase === 'Published' && validName('service', s.metadata.name))
+        .map((s) => s.metadata.name)
+    )
   );
-  const publishedIds = new Set(published.map((s) => s.metadata.name));
   const up = new Set(
     lists.availabilities
       .filter((a) => isTrue(a.status?.conditions, 'Available'))
@@ -239,15 +233,13 @@ export function buildFromApi(
         group,
         mapX: known?.mapX,
         mapY: known?.mapY,
-        services: [...publishedIds].filter((id) => up.has(`${id}/${regionCode}`)),
+        services: services.map((s) => s.id).filter((id) => up.has(`${id}/${regionCode}`)),
       };
     })
     .sort(byCity);
 
   return {
-    services: sortServices(
-      published.map((s) => describeService(s.metadata.name, s.spec.displayName))
-    ),
+    services,
     locations,
     source: 'api',
   };

@@ -120,24 +120,34 @@ test('Draft services (Colocation, Metal) stay hidden even where they have record
   assert.deepEqual(data.locations[0].services, ['compute']);
 });
 
-test('services use the website labels in column order; unknown ones follow with their API name', () => {
+test('only the services the website lists are shown, with its labels, in column order', () => {
+  // Production publishes nine services; Billing, AI Assistant and IPAM are not tied to a
+  // location, and Bare Metal and Colocation are not announced on the website yet. A
+  // Published service with availability records must still stay off a public page until
+  // it is added to the website's list.
   const data = buildFromApi(
     {
-      locations: [],
+      locations: [location('us-east-1', 'US')],
       services: [
-        published('new-thing', 'Object Storage'),
+        published('billing-miloapis-com', 'Billing'),
+        published('metal', 'Bare Metal'),
         published('compute', 'Compute'),
         published('networking-datumapis-com', 'Network Services'),
       ],
-      availabilities: [],
+      availabilities: [
+        available('billing-miloapis-com', 'us-east-1'),
+        available('metal', 'us-east-1'),
+        available('compute', 'us-east-1'),
+      ],
     },
     STATIC,
     quiet
   );
   assert.deepEqual(
     data.services.map((s) => s.label),
-    ['Networking / ALB', 'Compute', 'Object Storage']
+    ['Networking / ALB', 'Compute']
   );
+  assert.deepEqual(data.locations[0].services, ['compute']);
 });
 
 test('the region comes from the country code, and city names and pins from locations.json', () => {
@@ -168,8 +178,12 @@ test('the region comes from the country code, and city names and pins from locat
   assert.ok(warnings.some((w) => w.includes('mx-central-1')));
 });
 
-test('the static fallback lists every service locations.json mentions, in column order', () => {
-  const data = buildFromStatic(STATIC);
+test('the static fallback lists the shown services locations.json mentions, in column order', () => {
+  const withUnlisted: StaticLocation[] = [
+    { ...STATIC[0], services: [...STATIC[0].services, 'billing-miloapis-com'] },
+    STATIC[1],
+  ];
+  const data = buildFromStatic(withUnlisted);
   assert.equal(data.source, 'static');
   assert.deepEqual(
     data.services.map((s) => s.id),
@@ -179,6 +193,8 @@ test('the static fallback lists every service locations.json mentions, in column
     data.locations.map((l) => l.city),
     ['Ashburn', 'Dubai']
   );
+  // A service the website does not list is dropped from the cities too, not just the picker.
+  assert.deepEqual(data.locations[0].services, ['networking-datumapis-com', 'compute']);
 });
 
 test('regionBySlug finds a region page and rejects anything else', () => {

@@ -59,6 +59,7 @@
   --ec-frm-trmBg: var(--color-midnight-fjord-muted);
   --ec-frm-trmTtbBg: var(--color-midnight-fjord-blue);
   --ec-codeFg: var(--color-white);
+  --ec-frm-inlBtnFg: var(--color-white);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -69,5 +70,32 @@
     --ec-frm-edBg: var(--color-midnight-fjord-muted);
     --ec-frm-trmBg: var(--color-midnight-fjord-muted);
     --ec-frm-trmTtbBg: var(--color-midnight-fjord-blue);
+    --ec-frm-inlBtnFg: var(--color-white);
+  }
+}
+
+/* Dark code blocks: the copy button's hover/focus layer renders as a solid white square, which
+   swallows the white icon. Drop that layer; the icon still brightens on hover. */
+[data-theme='dark'] .expressive-code .copy button div {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='github-light']) .expressive-code .copy button div {
+    display: none;
+  }
+}
+
+/* Expressive Code only hides the copy button when a mouse is present (@media (hover: hover)) and
+   reveals it on frame hover. Keep it visible there too, so the affordance is always discoverable;
+   touch devices already show it. Hover/focus still raise it to full opacity. */
+@media (hover: hover) {
+  .expressive-code .frame .copy button {
+    opacity: 0.75;
+  }
+
+  .expressive-code .frame .copy button:hover,
+  .expressive-code .frame .copy button:focus-visible {
+    opacity: 1;
   }
 }

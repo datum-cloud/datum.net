@@ -41,8 +41,15 @@
     @apply pointer-events-none invisible absolute top-0 left-0 h-0 w-full overflow-hidden;
   }
 
+  /* Size and top margin come from the blog prose figcaption rule, same as a plain figure. */
   .diagram-tabs-caption {
-    @apply datum-text-sm text-midnight-fjord/60 mt-3 text-center;
+    @apply text-midnight-fjord/60 text-center;
+  }
+
+  /* The figure's own bottom margin would stack on the caption's top margin; zero it so the gap
+     under a tabbed diagram matches a plain figure's. */
+  .diagram-tabs-panel figure {
+    @apply mb-0;
   }
 
   .diagram-tabs-panel p {

@@ -44,4 +44,7 @@ overrides:
   sharp: ^0.35.6
   svgo: ^4.1.0
   mermaid>katex: 0.18.10
+  # GHSA-hrxw-jjj6-2g2j, GHSA-qm7q-q8h9-jg8q: DOMPurify SAFE_FOR_TEMPLATES bypass,
+  # reached through mermaid, which allows ^3.3.3.
+  dompurify: ^3.5.0
   micromark-extension-math>katex: 0.18.10

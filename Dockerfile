@@ -1,4 +1,4 @@
-FROM node:26.13.1-alpine3.24 AS base
+FROM node:26.14.0-alpine3.24 AS base
 WORKDIR /app
 ENV ASTRO_TELEMETRY_DISABLED=true
 RUN apk update && \
@@ -31,7 +31,7 @@ COPY . .
 RUN chmod -R 755 src/pages
 CMD ["pnpm", "run", "dev", "--host", "--allowed-hosts=website.staging.env.datum.net"]
 
-FROM node:26.13.1-alpine3.24 AS production
+FROM node:26.14.0-alpine3.24 AS production
 WORKDIR /app
 RUN apk add --no-cache --upgrade 'ca-certificates>=20261020-r0'
 RUN ! grep -q MIICTjCCAdOgAwIBAgIKPPYHqWhwDtqLhDAKBggqhkjOPQQDAzBrMQswCQYDVQQG /etc/ssl/certs/ca-certificates.crt

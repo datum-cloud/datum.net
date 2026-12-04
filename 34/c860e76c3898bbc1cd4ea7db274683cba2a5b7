@@ -1,0 +1,29 @@
+tests/e2e/locations.spec.ts
+  s_e6e97a7626818e::t_b70e2026def491 8,25,28-36,42,44,48,50,52-55
+src/pages/locations/[region].astro
+  s_e6e97a7626818e::t_b70e2026def491 117
+  s_e6e97a7626818e::t_78cfb1418a18dc 97,112,128
+src/components/locations/LocationsList.astro
+  s_e6e97a7626818e::t_b70e2026def491 31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "34c860e76c3898bbc1cd4ea7db274683cba2a5b7",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_e6e97a7626818e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "410fb62c-22ff-4a35-9949-632dac2e9fd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

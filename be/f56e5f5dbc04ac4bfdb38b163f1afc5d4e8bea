@@ -1,0 +1,86 @@
+package.json
+  s_e6e97a7626818e::t_d197c8525c3b7d 35
+src/libs/networkLocationsApi.ts
+  s_e6e97a7626818e::t_e7f500fb4831b6 5,19-23,48,50-51,60-62,64-66,75-76
+  s_e6e97a7626818e::t_60bc11e1b18299 1-4,6-18,24-47,49,52-59,63,67-74,77
+src/pages/locations/[region].astro
+  s_e6e97a7626818e::t_1da0c2fef31bc1 127,134,156
+  s_e6e97a7626818e::t_e39e31836f5ffe 136-138
+  s_e6e97a7626818e::t_54a8fcb100fa81 69-74,79
+  s_e6e97a7626818e::t_c6f05176d1a9d4 1-68,75-78,80-126,128-133,135,139-155,157-186
+src/components/locations/LocationsMap.astro
+  s_e6e97a7626818e::t_23750c94cf1866 3-4,8,11-27
+  s_e6e97a7626818e::t_ba6f5750970a85 109,111-122
+  s_e6e97a7626818e::t_fc82d3a7da4552 10
+  s_e6e97a7626818e::t_913a3e6d993436 80-81
+src/components/locations/AvailabilityBadge.astro
+  s_e6e97a7626818e::t_130d5117a953c5 1-5,7-24
+  s_e6e97a7626818e::t_fc82d3a7da4552 6
+src/libs/networkLocations.ts
+  s_e6e97a7626818e::t_b86e9fec94f7dc 220,226-228
+  s_e6e97a7626818e::t_738568c0bc4dd9 139-140
+  s_e6e97a7626818e::t_16bb320d561c24 199-208
+  s_e6e97a7626818e::t_ce8fa62aa7fa95 261-264,269-276,278-281,287-288,293,298,300-303,306-310
+  s_e6e97a7626818e::t_892fb37a4f56a1 248-250
+  s_e6e97a7626818e::t_9a0395e01cb904 1-138,141-198,209-219,221-225,229-247,251-260,265-268,277,282-286,289-292,294-297,299,304-305,311-321
+tests/e2e/locations.spec.ts
+  s_e6e97a7626818e::t_8ed6d9670f4fa1 1-19,21-50,52-61
+  s_e6e97a7626818e::t_54a8fcb100fa81 20,51
+src/components/locations/LocationsList.astro
+  s_e6e97a7626818e::t_33581690eeb804 3-4,6-8,11-13,15,17-19
+  s_e6e97a7626818e::t_efe79eb28e3747 31-35,37-39,41-42,44,47-63
+  s_e6e97a7626818e::t_fc82d3a7da4552 10
+src/static/styles/components-locations.css
+  s_e6e97a7626818e::t_a7e987f36df515 135,137-149
+  s_e6e97a7626818e::t_892fb37a4f56a1 136,193-259,261-262,264-323,325-337,347-366
+  s_e6e97a7626818e::t_a899ce4abe52aa 167-175
+  s_e6e97a7626818e::t_b32d12fbaccbd8 187
+  s_e6e97a7626818e::t_e39e31836f5ffe 260,263
+  s_e6e97a7626818e::t_0889286abc1295 324
+  s_e6e97a7626818e::t_1da0c2fef31bc1 338-346
+src/pages/locations.astro
+  s_e6e97a7626818e::t_69112f14e128cb 12-13
+  s_e6e97a7626818e::t_8beb78e8a3110e 3-5
+  s_e6e97a7626818e::t_06c3ea68298095 23-24
+  s_e6e97a7626818e::t_07313789e86655 74,76,78-79,86-87
+  s_e6e97a7626818e::t_e39e31836f5ffe 80-85
+src/pages/locations.md.ts
+  s_e6e97a7626818e::t_241808f52224f1 1-5,8-9,16-17,33-37,45,48-51
+  s_e6e97a7626818e::t_e7f500fb4831b6 38-44,46
+src/components/locations/ServiceSelect.astro
+  s_e6e97a7626818e::t_f77ff4a0a5e839 59
+  s_e6e97a7626818e::t_603ddb4db111cd 1-7,9,12-16,18-24,27-31,33-35,37-58,60-86,96-98,109-113
+  s_e6e97a7626818e::t_fc82d3a7da4552 8
+  s_e6e97a7626818e::t_e39e31836f5ffe 10-11,17,25-26,32,36,87-95,99-108
+tests/networkLocations.test.ts
+  s_e6e97a7626818e::t_535130acf05262 1-36,42-71,76-91,97-146,152-190,192-201,203-217,219-225,228-232,235-236,259-260,262,264,266-268,310
+  s_e6e97a7626818e::t_892fb37a4f56a1 37-41,72-75,92-96,147-151
+  s_e6e97a7626818e::t_e1944a830a5ce4 191,202,218,226-227,233-234,237-258,261,263,265,269-309
+src/data/locations.json
+  s_e6e97a7626818e::t_ad6d92ebbd4425 84
+  s_e6e97a7626818e::t_900f6e1c30a83a 25,34-40,49-50,53,59-70,77,79-80,90,99-100,109-110,119-120,129-130,139-140,149-150,159-160,169-170,179-180
+  s_e6e97a7626818e::t_9fb6886e98d865 24
+  s_e6e97a7626818e::t_10242a278a3859 89
+  s_e6e97a7626818e::t_88bb1b6f770b64 9-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bef56e5f5dbc04ac4bfdb38b163f1afc5d4e8bea",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_e6e97a7626818e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "410fb62c-22ff-4a35-9949-632dac2e9fd4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

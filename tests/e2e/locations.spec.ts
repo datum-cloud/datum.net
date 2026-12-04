@@ -5,9 +5,7 @@ import { test, expect } from '@playwright/test';
 // credentials are set and from locations.json otherwise.
 
 test.describe('Network locations: service picker', () => {
-  test('picking a service gives every city a tick or a cross and carries it to the region page', async ({
-    page,
-  }) => {
+  test('picking a service gives every city a tick or a cross', async ({ page }) => {
     await page.goto('/locations');
 
     const cities = page.locator('.locations-list--item');
@@ -22,42 +20,39 @@ test.describe('Network locations: service picker', () => {
 
     // Exactly one verdict per city, never zero (a silent gap) or two.
     await expect(page.locator('.locations-list--status:visible')).toHaveCount(cityCount);
-
-    const na = page.locator('a.locations-list--header-row[href^="/locations/na"]');
-    await expect(na).toHaveAttribute('href', '/locations/na?service=dns-networking-miloapis-com');
-    await na.click();
-
-    await expect(page).toHaveURL(/\/locations\/na\?service=dns-networking-miloapis-com$/);
-    // The picked service is the first column, right after the city.
-    await expect(page.locator('.region-table thead th[scope="col"]').nth(1)).toHaveText('DNS');
   });
 
-  test('the region page shows the full matrix, or the picked service first and alone', async ({
+  test('a region page always shows every service, whatever was picked on /locations', async ({
     page,
   }) => {
-    await page.goto('/locations/eu');
+    await page.goto('/locations');
+    await page.locator('#locations-service-trigger').click();
+    await page.locator('.service-select--option', { hasText: 'Compute' }).click();
+
+    // The pick stays on /locations: the region link does not carry it.
+    const eu = page.locator('a.locations-list--header-row[href^="/locations/eu"]');
+    await expect(eu).toHaveAttribute('href', '/locations/eu');
+    await eu.click();
+    await expect(page).toHaveURL(/\/locations\/eu$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Region: Europe');
 
     const headers = page.locator('.region-table thead th[scope="col"]');
     const serviceCount = (await headers.count()) - 1;
     expect(serviceCount).toBeGreaterThan(1);
-    const rows = page.locator('.region-table tbody tr');
-    const rowCount = await rows.count();
+    const rowCount = await page.locator('.region-table tbody tr').count();
     expect(rowCount).toBeGreaterThan(0);
+    // Every city against every service: one verdict per cell.
     await expect(page.locator('.region-table .availability-badge:visible')).toHaveCount(
       rowCount * serviceCount
     );
-    // Compute is not first in the default order, so moving it first is a real change.
-    await expect(headers.nth(1)).not.toHaveText('Compute');
+    const fullHeaders = await headers.allTextContents();
 
+    // An old link with ?service= still gets the full table, in the same order.
     await page.goto('/locations/eu?service=compute');
-    // Same columns, Compute moved next to the city; only it carries verdicts.
-    await expect(headers).toHaveCount(serviceCount + 1);
-    await expect(headers.nth(1)).toHaveText('Compute');
-    await expect(page.locator('.region-table .availability-badge:visible')).toHaveCount(rowCount);
-    for (let i = 0; i < rowCount; i++) {
-      await expect(rows.nth(i).locator('td').first().locator('.availability-badge')).toHaveCount(1);
-    }
+    expect(await headers.allTextContents()).toEqual(fullHeaders);
+    await expect(page.locator('.region-table .availability-badge:visible')).toHaveCount(
+      rowCount * serviceCount
+    );
   });
 
   test('an unknown region is a 404, not an empty table', async ({ page }) => {

@@ -28,11 +28,7 @@ const grouped = REGIONS.map((region) => ({
     {
       grouped.map((group) => (
         <div class="locations-list--group">
-          <a
-            class="locations-list--header-row"
-            href={`/locations/${group.slug}`}
-            x-bind:href={`'/locations/${group.slug}' + (service ? '?service=' + encodeURIComponent(service) : '')`}
-          >
+          <a class="locations-list--header-row" href={`/locations/${group.slug}`}>
             <h3 class="locations-list--header">
               {group.name}
               <br />

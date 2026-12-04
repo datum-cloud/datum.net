@@ -323,15 +323,6 @@
       @apply h-21 px-6 text-left font-normal;
     }
 
-    /* With one service picked, phones show only that column. */
-    &.is-filtered {
-      @apply max-md:min-w-0;
-    }
-
-    .is-other {
-      @apply max-md:hidden;
-    }
-
     td {
       @apply h-21 min-w-21 px-6;
 
@@ -347,9 +338,5 @@
 
   .region-table--code {
     @apply text-app---dark---utility-4 font-dejavu block text-sm;
-  }
-
-  .region-table--empty {
-    @apply text-midnight-fjord/60;
   }
 }

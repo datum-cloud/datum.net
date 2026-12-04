@@ -21,14 +21,6 @@ if (!region) {
 const { locations, services } = await getNetworkLocations();
 const cities = locations.filter((loc) => loc.group === region.key);
 
-// /locations links here with ?service=<id> when a service is picked there. That service
-// comes first, after the city; the other columns show "-".
-const requested = Astro.url.searchParams.get('service');
-const picked = services.find((s) => s.id === requested);
-const columns = picked ? [picked, ...services.filter((s) => s !== picked)] : services;
-const isOther = (id: string): boolean => picked !== undefined && id !== picked.id;
-const serviceQuery = picked ? `?service=${encodeURIComponent(picked.id)}` : '';
-
 Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=300');
 
 const pageUrl = `https://www.datum.net/locations/${region.slug}`;
@@ -102,7 +94,7 @@ const jsonLd = {
                           'service-select--option',
                           { 'is-current': r.slug === region.slug },
                         ]}
-                        href={`/locations/${r.slug}${serviceQuery}`}
+                        href={`/locations/${r.slug}`}
                         aria-current={r.slug === region.slug ? 'page' : undefined}
                       >
                         {r.name} ({r.key})
@@ -117,25 +109,12 @@ const jsonLd = {
       </div>
 
       <div class="region-table--wrap">
-        <table class:list={['region-table', { 'is-filtered': picked }]}>
+        <table class="region-table">
           <caption class="sr-only">Datum services available in each {region.name} location</caption>
           <thead>
             <tr>
               <th scope="col"><span class="sr-only">Location</span></th>
-              {
-                columns.map((s) => (
-                  <th scope="col" class:list={{ 'is-other': isOther(s.id) }}>
-                    {isOther(s.id) ? (
-                      <>
-                        <span aria-hidden="true">-</span>
-                        <span class="sr-only">{s.label} (not shown)</span>
-                      </>
-                    ) : (
-                      s.label
-                    )}
-                  </th>
-                ))
-              }
+              {services.map((s) => <th scope="col">{s.label}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -146,16 +125,7 @@ const jsonLd = {
                     <span class="region-table--city">{city.city}</span>
                     <span class="region-table--code">{city.regionCode}</span>
                   </th>
-                  {columns.map((s) => {
-                    if (isOther(s.id)) {
-                      return (
-                        <td class="is-other">
-                          <span class="region-table--empty" aria-hidden="true">
-                            -
-                          </span>
-                        </td>
-                      );
-                    }
+                  {services.map((s) => {
                     const available = city.services.includes(s.id);
                     return (
                       <td>

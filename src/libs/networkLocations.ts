@@ -1,7 +1,9 @@
 // Which Datum services run in which network location, for /locations and its region
-// pages. The platform API (Locations, Services, ServiceAvailabilities) is the source;
-// src/data/locations.json is the fallback and holds what the API does not: map pin
-// positions and the city names the website shows.
+// pages. src/data/locations.json is the public catalog: only the cities listed there are
+// shown, with its names, regions and map pins, so a new location needs a reviewed
+// website change before it is published. The platform API (Locations, Services,
+// ServiceAvailabilities) says which services run in those cities; locations.json is also
+// the fallback when the API cannot be read.
 // No local imports, so node --test can load this file directly.
 
 export interface Region {
@@ -20,42 +22,6 @@ export const REGIONS: readonly Region[] = [
   { key: 'MEA', slug: 'mea', name: 'Middle East & Africa' },
   { key: 'APAC', slug: 'apac', name: 'Asia Pacific' },
 ];
-
-/** Country codes beyond today's locations are listed so a new one lands in the right region. */
-const REGION_BY_COUNTRY: Record<string, string> = {
-  US: 'NA',
-  CA: 'NA',
-  BR: 'LATAM',
-  CL: 'LATAM',
-  MX: 'LATAM',
-  AR: 'LATAM',
-  CO: 'LATAM',
-  PE: 'LATAM',
-  GB: 'EU',
-  DE: 'EU',
-  NL: 'EU',
-  FR: 'EU',
-  IE: 'EU',
-  ES: 'EU',
-  IT: 'EU',
-  SE: 'EU',
-  PL: 'EU',
-  AE: 'MEA',
-  ZA: 'MEA',
-  SA: 'MEA',
-  IL: 'MEA',
-  NG: 'MEA',
-  KE: 'MEA',
-  EG: 'MEA',
-  IN: 'APAC',
-  SG: 'APAC',
-  JP: 'APAC',
-  AU: 'APAC',
-  KR: 'APAC',
-  HK: 'APAC',
-  ID: 'APAC',
-  NZ: 'APAC',
-};
 
 export interface NetworkService {
   /** Service.metadata.name in the API, e.g. "compute". */
@@ -80,11 +46,11 @@ const SERVICE_DISPLAY: readonly NetworkService[] = [
 export interface NetworkLocation {
   regionCode: string;
   city: string;
-  /** Region key, or "Other" when the country is not in REGION_BY_COUNTRY. */
+  /** Region key, e.g. "NA". */
   group: string;
-  /** Pin position on the map image, in percent. Absent when no position is known. */
-  mapX?: number;
-  mapY?: number;
+  /** Pin position on the map image, in percent. */
+  mapX: number;
+  mapY: number;
   /** Ids of the services available here. */
   services: string[];
 }
@@ -178,7 +144,8 @@ export function buildFromStatic(staticLocations: readonly StaticLocation[]): Net
 /**
  * Join the three API lists. A service shows at a location when the location is Ready
  * and the service has an Available ServiceAvailability there. Only Published services
- * and datum-managed locations are listed. The service-catalog operator also checks the
+ * and datum-managed locations in the public catalog (staticLocations) are listed: the
+ * API can take a catalog city off the page or change its ticks, but never add a city. The service-catalog operator also checks the
  * ServiceConfiguration's location classes; that check is skipped on purpose, because
  * DNS declares none and would show as unavailable everywhere.
  */
@@ -206,34 +173,27 @@ export function buildFromApi(
       .filter((a) => isTrue(a.status?.conditions, 'Available'))
       .map((a) => `${a.spec.serviceRef.name}/${a.spec.locationRef.name}`)
   );
-  const staticByCode = new Map(staticLocations.map((loc) => [loc.regionCode, loc]));
+  const catalog = new Map(staticLocations.map((loc) => [loc.regionCode, loc]));
+  // Logged so a location that is live but not yet on the website gets noticed.
+  const inCatalog = (name: string): boolean => {
+    if (catalog.has(name)) return true;
+    log(`[networkLocations] ${name} is not in locations.json, so it is not shown`);
+    return false;
+  };
 
   const locations = lists.locations
     .filter((l) => l.spec.locationClassRef?.name === 'datum-managed')
     .filter((l) => isTrue(l.status?.conditions, 'Ready'))
-    .filter((l) => validName('location', l.metadata.name))
+    .filter((l) => validName('location', l.metadata.name) && inCatalog(l.metadata.name))
     .map((l): NetworkLocation => {
-      const regionCode = l.metadata.name;
-      const topology = l.spec.topology ?? {};
-      const countryCode = topology['topology.datum.net/country-code'] ?? '';
-      const known = staticByCode.get(regionCode);
-      // "Other" is not one of the page's columns: the location is only on the map and in
-      // /locations.md until its country is added to REGION_BY_COUNTRY.
-      let group = REGION_BY_COUNTRY[countryCode.toUpperCase()] ?? known?.group;
-      if (!group) {
-        log(`[networkLocations] ${regionCode}: country code "${countryCode}" has no region`);
-        group = 'Other';
-      }
-      if (!known) {
-        log(`[networkLocations] ${regionCode} is not in locations.json, so it has no map pin`);
-      }
+      const known = catalog.get(l.metadata.name)!;
       return {
-        regionCode,
-        city: known?.metro ?? topology['topology.datum.net/city'] ?? regionCode,
-        group,
-        mapX: known?.mapX,
-        mapY: known?.mapY,
-        services: services.map((s) => s.id).filter((id) => up.has(`${id}/${regionCode}`)),
+        regionCode: known.regionCode,
+        city: known.metro,
+        group: known.group,
+        mapX: known.mapX,
+        mapY: known.mapY,
+        services: services.map((s) => s.id).filter((id) => up.has(`${id}/${known.regionCode}`)),
       };
     })
     .sort(byCity);

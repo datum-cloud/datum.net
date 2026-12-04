@@ -35,15 +35,10 @@ export const GET: APIRoute = async () => {
       `Services: ${services.map((svc) => svc.label).join(', ')}. Each location lists the services available there.`
     );
 
-    // Locations outside the five regions (a country not mapped yet) are listed last.
-    const groups = [
-      ...REGIONS.map((region) => ({ key: region.key, heading: `${region.name} (${region.key})` })),
-      { key: 'Other', heading: 'Other' },
-    ];
-    for (const group of groups) {
-      const items = locations.filter((loc) => loc.group === group.key);
+    for (const region of REGIONS) {
+      const items = locations.filter((loc) => loc.group === region.key);
       if (items.length === 0) continue;
-      sections.push('', `## ${group.heading}`, '');
+      sections.push('', `## ${region.name} (${region.key})`, '');
       for (const loc of items) {
         const available = loc.services.map((id) => labelById.get(id) ?? id);
         sections.push(

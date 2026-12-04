@@ -81,26 +81,25 @@ test('a service is ticked only where its availability record says Available', ()
   assert.deepEqual(byCode['ae-north-1'], []);
 });
 
-test('locations that are not Ready or not datum-managed are left out', () => {
-  const notReady = location('us-east-2', 'US', {
+test('catalog cities that are not Ready or not datum-managed are left out', () => {
+  // Both are in the catalog, so only the readiness and class checks can drop them.
+  const notReady = location('ae-north-1', 'AE', {
     status: { conditions: [{ type: 'Ready', status: 'False' }] },
   });
-  const customer = location('us-west-9', 'US', {
+  const customer = location('ae-north-1', 'AE', {
     spec: { locationClassRef: { name: 'self-managed' }, topology: {} },
   });
-  const data = buildFromApi(
-    {
-      locations: [location('us-east-1', 'US'), notReady, customer],
-      services: [],
-      availabilities: [],
-    },
-    STATIC,
-    quiet
-  );
-  assert.deepEqual(
-    data.locations.map((l) => l.regionCode),
-    ['us-east-1']
-  );
+  for (const dropped of [notReady, customer]) {
+    const data = buildFromApi(
+      { locations: [location('us-east-1', 'US'), dropped], services: [], availabilities: [] },
+      STATIC,
+      quiet
+    );
+    assert.deepEqual(
+      data.locations.map((l) => l.regionCode),
+      ['us-east-1']
+    );
+  }
 });
 
 test('Draft services (Colocation, Metal) stay hidden even where they have records', () => {
@@ -150,32 +149,42 @@ test('only the services the website lists are shown, with its labels, in column 
   assert.deepEqual(data.locations[0].services, ['compute']);
 });
 
-test('the region comes from the country code, and city names and pins from locations.json', () => {
+test('only cities in the public catalog are shown, whatever the API reports', () => {
+  // A datum-managed location can be Ready and have Available services before anyone has
+  // decided to announce it. Publishing a city is adding it to locations.json, so the API
+  // can never add one to the public page or /locations.md, both built from this data.
   const warnings: string[] = [];
   const data = buildFromApi(
     {
-      locations: [
-        location('us-east-1', 'US'),
-        location('mx-central-1', 'MX'),
-        location('xx-1', 'ZZ'),
-      ],
-      services: [],
-      availabilities: [],
+      locations: [location('us-east-1', 'US'), location('mx-central-1', 'MX')],
+      services: [published('compute', 'Compute')],
+      availabilities: [available('compute', 'us-east-1'), available('compute', 'mx-central-1')],
     },
     STATIC,
     (m) => warnings.push(m)
   );
-  const byCode = Object.fromEntries(data.locations.map((l) => [l.regionCode, l]));
-  assert.equal(byCode['us-east-1'].city, 'Ashburn');
-  assert.equal(byCode['us-east-1'].mapX, 24.75);
-  // Mexico is North America on a map but LATAM commercially.
-  assert.equal(byCode['mx-central-1'].group, 'LATAM');
-  assert.equal(byCode['mx-central-1'].city, 'City of mx-central-1');
-  assert.equal(byCode['mx-central-1'].mapX, undefined);
-  // A new country must be noticed, not silently dropped.
-  assert.equal(byCode['xx-1'].group, 'Other');
-  assert.ok(warnings.some((w) => w.includes('"ZZ"')));
+  assert.deepEqual(
+    data.locations.map((l) => l.regionCode),
+    ['us-east-1']
+  );
+  // Its availability record gives nothing away either.
+  assert.ok(!JSON.stringify(data).includes('mx-central-1'));
+  // Logged, so a city that is live but unpublished gets noticed.
   assert.ok(warnings.some((w) => w.includes('mx-central-1')));
+});
+
+test('a catalog city takes its name, region and pin from locations.json', () => {
+  // The API's own city and country (here a made-up country) do not change how the
+  // website presents a published city.
+  const data = buildFromApi(
+    { locations: [location('ae-north-1', 'QQ')], services: [], availabilities: [] },
+    STATIC,
+    quiet
+  );
+  const [dubai] = data.locations;
+  assert.equal(dubai.city, 'Dubai');
+  assert.equal(dubai.group, 'MEA');
+  assert.equal(dubai.mapX, 62.82);
 });
 
 test('the static fallback lists the shown services locations.json mentions, in column order', () => {
@@ -314,13 +323,4 @@ test('names that are not Kubernetes names are dropped, since they end up in page
     data.services.map((s) => s.id),
     ['compute']
   );
-});
-
-test('a location whose country is unmapped keeps its region from locations.json', () => {
-  const data = buildFromApi(
-    { locations: [location('ae-north-1', 'QQ')], services: [], availabilities: [] },
-    STATIC,
-    quiet
-  );
-  assert.equal(data.locations[0].group, 'MEA');
 });

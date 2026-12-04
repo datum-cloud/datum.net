@@ -14,17 +14,14 @@ export interface Props {
 
 const { locations, services } = Astro.props;
 
-// A location the API knows but locations.json does not has no position; it is still listed.
-const pins = locations
-  .filter((loc) => loc.mapX !== undefined && loc.mapY !== undefined)
-  .map((loc, i) => ({
-    ...loc,
-    x: loc.mapX,
-    y: loc.mapY,
-    pulseDelay: ((i * 0.4) % 2.5).toFixed(1),
-    // Alpine expression: true when a service is picked and it does not run here.
-    missing: `service && !${JSON.stringify(loc.services)}.includes(service)`,
-  }));
+const pins = locations.map((loc, i) => ({
+  ...loc,
+  x: loc.mapX,
+  y: loc.mapY,
+  pulseDelay: ((i * 0.4) % 2.5).toFixed(1),
+  // Alpine expression: true when a service is picked and it does not run here.
+  missing: `service && !${JSON.stringify(loc.services)}.includes(service)`,
+}));
 ---
 
 <div

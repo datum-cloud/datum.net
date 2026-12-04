@@ -1,47 +1,20 @@
-// Dynamic markdown export of /locations. Pulls from src/data/locations.json
-// so newly added regions appear in the markdown without manual edits.
+// Dynamic markdown export of /locations, for agents: every location with the Datum
+// services that run there. Same data as the page (platform API, falling back to
+// src/data/locations.json), so it is rendered per request too.
+export const prerender = false;
+
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
-import locations from '@data/locations.json';
+import { REGIONS } from '@libs/networkLocations';
+import { getNetworkLocations } from '@libs/networkLocationsApi';
 import { toAsciiMarkdown } from '@utils/markdownExport';
 import { markdownSeoHeaders } from '@utils/pageMarkdown';
-
-interface Location {
-  regionCode: string;
-  metro: string;
-  group: string;
-}
-
-// Display order for region groups, matching the rendered /locations page.
-const GROUP_ORDER = ['NA', 'LATAM', 'EU', 'MEA', 'APAC'] as const;
-
-const GROUP_HEADINGS: Record<string, string> = {
-  NA: 'North America (NA)',
-  LATAM: 'Latin America (LATAM)',
-  EU: 'Europe (EU)',
-  MEA: 'Middle East & Africa (MEA)',
-  APAC: 'Asia Pacific (APAC)',
-};
 
 export const GET: APIRoute = async () => {
   try {
     const page = await getEntry('pages', 'locations');
-    const all = locations as Location[];
-
-    // Group by region. Unknown groups go to the end alphabetically.
-    const byGroup = new Map<string, Location[]>();
-    for (const loc of all) {
-      const arr = byGroup.get(loc.group) ?? [];
-      arr.push(loc);
-      byGroup.set(loc.group, arr);
-    }
-
-    const orderedGroups = [
-      ...GROUP_ORDER.filter((g) => byGroup.has(g)),
-      ...Array.from(byGroup.keys())
-        .filter((g) => !GROUP_ORDER.includes(g as (typeof GROUP_ORDER)[number]))
-        .sort(),
-    ];
+    const { locations, services } = await getNetworkLocations();
+    const labelById = new Map(services.map((svc) => [svc.id, svc.label]));
 
     const sections: string[] = [
       `# ${page?.data.title ?? 'Network Locations'}`,
@@ -57,12 +30,20 @@ export const GET: APIRoute = async () => {
       "Datum's network is deployed at major internet peering points for low-latency access to public clouds, AI clouds, and end users.";
     sections.push('', lede);
 
-    for (const group of orderedGroups) {
-      const heading = GROUP_HEADINGS[group] ?? group;
-      sections.push('', `## ${heading}`, '');
-      const items = byGroup.get(group) ?? [];
+    sections.push(
+      '',
+      `Services: ${services.map((svc) => svc.label).join(', ')}. Each location lists the services available there.`
+    );
+
+    for (const region of REGIONS) {
+      const items = locations.filter((loc) => loc.group === region.key);
+      if (items.length === 0) continue;
+      sections.push('', `## ${region.name} (${region.key})`, '');
       for (const loc of items) {
-        sections.push(`- ${loc.metro} (${loc.regionCode})`);
+        const available = loc.services.map((id) => labelById.get(id) ?? id);
+        sections.push(
+          `- ${loc.city} (${loc.regionCode}): ${available.length ? available.join(', ') : 'no services yet'}`
+        );
       }
     }
 

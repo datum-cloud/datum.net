@@ -132,7 +132,21 @@
   }
 
   .locations-list--header-row {
-    @apply border-glacier-mist-700 border-b py-1;
+    @apply border-glacier-mist-700 text-midnight-fjord flex items-center gap-7 border-b py-1;
+    @apply hover:text-canyon-clay---links transition-colors;
+
+    .locations-list--header {
+      @apply flex-1;
+    }
+
+    .locations-list--arrow {
+      @apply shrink-0 transition-transform;
+    }
+
+    &:hover .locations-list--arrow {
+      @apply translate-x-0.5;
+    }
+
     h3 {
       @apply font-semibold;
     }
@@ -150,7 +164,15 @@
   }
 
   .locations-list--items {
-    @apply datum-text-base text-midnight-fjord list-disc pl-6;
+    @apply datum-text-base text-midnight-fjord;
+  }
+
+  .locations-list--status {
+    @apply shrink-0;
+  }
+
+  .locations-list--place {
+    @apply min-w-0 flex-1;
   }
 
   .locations-list--metro {
@@ -162,10 +184,159 @@
   }
 
   .locations-list--item {
-    @apply leading-6;
+    @apply flex items-center gap-3 leading-6;
 
     &:not(:last-child) {
       @apply mb-0 md:mb-2;
     }
+  }
+
+  /* Service picked on /locations: pins and tooltip turn red where it does not run. */
+  .locations-map--pin.is-missing {
+    .locations-map--pin-ring {
+      @apply bg-[#d25b5b];
+    }
+
+    .locations-map--pin-dot {
+      @apply bg-[#d25b5b];
+    }
+
+    .locations-map--tooltip-card {
+      @apply border-[#d25b5b] bg-[#ecdfde] shadow-[0_0_7px_0_rgba(210,91,91,0.3)];
+    }
+
+    .locations-map--tooltip-line {
+      @apply bg-[#d25b5b];
+    }
+  }
+
+  .locations-service-picker {
+    @apply mt-10 flex flex-col items-center gap-3 text-center;
+
+    p {
+      @apply datum-text-base text-midnight-fjord;
+    }
+  }
+
+  .service-select {
+    @apply relative;
+  }
+
+  .service-select--trigger {
+    @apply border-midnight-fjord text-midnight-fjord flex cursor-pointer items-center justify-center gap-4 rounded-md border bg-transparent;
+    @apply text-base leading-6 font-semibold;
+    @apply px-5 py-3.5 transition-shadow hover:shadow-(--shadow-glow-aurora);
+  }
+
+  .service-select--value {
+    @apply flex items-center gap-2;
+  }
+
+  .service-select--chevron {
+    @apply flex transition-transform;
+
+    &.is-open {
+      @apply rotate-180;
+    }
+  }
+
+  .service-select--menu {
+    @apply border-midnight-fjord/15 absolute top-full left-1/2 z-40 mt-2 min-w-full -translate-x-1/2 rounded-md border bg-white py-1 text-left shadow-lg;
+  }
+
+  .service-select--option {
+    @apply text-midnight-fjord flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-base whitespace-nowrap;
+    @apply hover:bg-glacier-mist-700 focus-visible:bg-glacier-mist-700 outline-none;
+
+    &[aria-pressed='true'],
+    &.is-current {
+      @apply font-semibold;
+    }
+  }
+
+  .availability-badge {
+    @apply flex size-7 items-center justify-center rounded-full;
+  }
+
+  .availability-badge--yes {
+    @apply bg-aurora-moss text-midnight-fjord;
+  }
+
+  .availability-badge--no {
+    @apply bg-[#ecdfde] text-[#d25b5b];
+  }
+
+  /* Region page */
+  .region-page {
+    @apply mx-auto w-full max-w-[1316px] px-4 pt-16 pb-20 md:px-8 lg:pt-16 lg:pb-24;
+  }
+
+  .region-page--header {
+    @apply mb-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between;
+  }
+
+  .region-page--heading {
+    @apply flex flex-col gap-7;
+  }
+
+  .region-page--back {
+    @apply text-canyon-clay---links datum-text-sm flex items-center gap-2.5 self-start hover:underline;
+  }
+
+  .region-page--title-row {
+    @apply flex flex-wrap items-end gap-4;
+  }
+
+  .region-page--title {
+    @apply datum-text-8xl text-midnight-fjord;
+  }
+
+  .region-select {
+    @apply relative;
+  }
+
+  .region-select--trigger {
+    @apply border-midnight-fjord text-midnight-fjord flex h-13 cursor-pointer items-center justify-center rounded-md border bg-transparent px-4;
+    @apply shadow-(--shadow-glow-aurora);
+  }
+
+  .region-select--menu {
+    @apply left-0 translate-x-0;
+  }
+
+  .region-table--wrap {
+    @apply border-silver-mist overflow-x-auto border;
+  }
+
+  .region-table {
+    @apply w-full min-w-160 table-fixed border-collapse text-center;
+
+    thead th {
+      @apply border-silver-mist text-midnight-fjord/60 h-21 border-b px-6 text-sm leading-5 font-normal whitespace-nowrap;
+    }
+
+    tbody tr:not(:last-child) {
+      @apply border-glacier-mist-900 border-b;
+    }
+
+    tbody th {
+      @apply h-21 px-6 text-left font-normal;
+    }
+
+    td {
+      @apply h-21 min-w-21 px-6;
+
+      > span {
+        @apply inline-flex justify-center;
+      }
+    }
+  }
+
+  .region-table--city {
+    @apply text-midnight-fjord block text-base leading-6 whitespace-nowrap;
+  }
+
+  .region-table--code {
+    @apply text-app---dark---utility-4 font-dejavu block text-sm;
   }
 }

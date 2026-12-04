@@ -1,15 +1,26 @@
 ---
 // src/components/locations/LocationsMap.astro
+// Reads `service` from the Alpine scope around it: when set, pins turn green where that
+// service runs and red where it does not (Figma 139:28740).
 import { Image } from 'astro:assets';
 
 import mapImage from '@assets/images/world-map-dots.png';
-import locations from '@data/locations.json';
+import type { NetworkLocation, NetworkService } from '@libs/networkLocations';
+
+export interface Props {
+  locations: NetworkLocation[];
+  services: NetworkService[];
+}
+
+const { locations, services } = Astro.props;
 
 const pins = locations.map((loc, i) => ({
   ...loc,
   x: loc.mapX,
   y: loc.mapY,
   pulseDelay: ((i * 0.4) % 2.5).toFixed(1),
+  // Alpine expression: true when a service is picked and it does not run here.
+  missing: `service && !${JSON.stringify(loc.services)}.includes(service)`,
 }));
 ---
 
@@ -63,8 +74,8 @@ const pins = locations.map((loc, i) => ({
           class="locations-map--pin"
           style={`left: ${pin.x}%; top: ${pin.y}%`}
           x-on:click.stop={`stopIdle(); activeLocation = activeLocation === '${pin.regionCode}' ? null : '${pin.regionCode}'`}
-          x-bind:class={`{ 'is-active': activeLocation === '${pin.regionCode}' }`}
-          aria-label={`${pin.metro} — ${pin.regionCode}`}
+          x-bind:class={`{ 'is-active': activeLocation === '${pin.regionCode}', 'is-missing': ${pin.missing} }`}
+          aria-label={`${pin.city} — ${pin.regionCode}`}
           type="button"
         >
           <span class="locations-map--pin-inner">
@@ -92,8 +103,20 @@ const pins = locations.map((loc, i) => ({
               </p>
               <p class="locations-map--tooltip-group">
                 <span class="locations-map--tooltip-label">Metropolitan area_</span>
-                <span class="locations-map--tooltip-value">{pin.metro}</span>
+                <span class="locations-map--tooltip-value">{pin.city}</span>
               </p>
+              {services
+                .filter((s) => !pin.services.includes(s.id))
+                .map((s) => (
+                  <p
+                    class="locations-map--tooltip-label"
+                    x-show={`service === '${s.id}'`}
+                    x-cloak
+                    style="display: none"
+                  >
+                    {s.label} not available
+                  </p>
+                ))}
             </div>
             <div class="locations-map--tooltip-line" />
           </div>

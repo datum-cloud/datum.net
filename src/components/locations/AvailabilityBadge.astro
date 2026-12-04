@@ -1,0 +1,24 @@
+---
+// src/components/locations/AvailabilityBadge.astro
+// Tick or cross for "service available here" (Figma 139:29119 / 139:29115).
+import Icon from '@components/Icon.astro';
+
+export interface Props {
+  available: boolean;
+  /** Read out instead of the icon, e.g. "Compute available". */
+  label: string;
+}
+
+const { available, label } = Astro.props;
+---
+
+<span
+  class:list={[
+    'availability-badge',
+    available ? 'availability-badge--yes' : 'availability-badge--no',
+  ]}
+  role="img"
+  aria-label={label}
+>
+  <Icon name={available ? 'check' : 'x'} size="sm" />
+</span>

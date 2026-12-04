@@ -127,7 +127,13 @@ test('HTML responses (plain, br, gzip, 304) all Vary on User-Agent', async () =>
 });
 
 test('AI fetch agents with an Accept that excludes markdown still get HTML', async () => {
-  for (const accept of ['application/json', '*/*;q=0', 'image/png']) {
+  for (const accept of [
+    'application/json',
+    '*/*;q=0',
+    'image/png',
+    'text/*;q=0, */*;q=1',
+    'text/markdown;q=0, */*',
+  ]) {
     const res = await fetch(`${BASE_URL}/`, {
       headers: { Accept: accept, 'User-Agent': 'Claude-User/1.0' },
     });

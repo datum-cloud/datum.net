@@ -31,6 +31,16 @@ const WELL_KNOWN_TYPES = {
   '/.well-known/oauth-authorization-server': 'application/json',
 };
 
+// Mirror of wantsMarkdownRepresentation in server.mjs (production runs standalone
+// with no build step, so neither file can import the other).
+const AGENT_FETCH_UA = /\b(Claude-User|ChatGPT-User|Perplexity-User)\b/i;
+function wantsMarkdownRepresentation(headers) {
+  const accept = headers['accept'] || '';
+  if (accept.includes('text/markdown')) return true;
+  if (accept.includes('text/html')) return false;
+  return AGENT_FETCH_UA.test(headers['user-agent'] || '');
+}
+
 // Merge one or more tokens into an existing Vary header value without
 // duplicating anything already present. Kept in sync with the identical
 // helper in server.mjs (that one runs standalone in production with no
@@ -87,14 +97,13 @@ function wellKnownDevPlugin() {
         // the client sends Accept: text/markdown. In production server.mjs handles
         // this; this branch makes it work in the Vite dev server where raw request
         // headers are accessible but Astro middleware cannot read them.
-        const accept = req.headers['accept'] || '';
-        if (accept.includes('text/markdown') && url) {
+        if (wantsMarkdownRepresentation(req.headers) && url) {
           const mdPath = url.endsWith('/') ? url + 'index.md' : url + '.md';
           const filePath = join(process.cwd(), 'public', mdPath);
           if (existsSync(filePath)) {
             res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
             res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-            res.setHeader('Vary', mergeVary(res.getHeader('Vary'), ['Accept']));
+            res.setHeader('Vary', mergeVary(res.getHeader('Vary'), ['Accept', 'User-Agent']));
             createReadStream(filePath).pipe(res);
             return;
           }

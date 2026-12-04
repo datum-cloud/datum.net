@@ -558,3 +558,26 @@ test.describe('orank round 2: discovery metadata', () => {
     );
   });
 });
+
+test.describe('orank round 3: discovery', () => {
+  test('robots.txt points at a schemamap whose feeds exist', async ({ request }) => {
+    const robots = await (await request.get('/robots.txt')).text();
+    expect(robots).toMatch(/^Schemamap: https:\/\/www\.datum\.net\/schemamap\.xml$/m);
+
+    const map = await (await request.get('/schemamap.xml')).text();
+    expect(map).toContain('xmlns:sf="http://schema.org/schemas/schemafeed/0.1"');
+    const feeds = [...map.matchAll(/<loc>https:\/\/www\.datum\.net(\/[^<]+)<\/loc>/g)].map(
+      (m) => m[1]
+    );
+    expect(feeds.length).toBeGreaterThan(0);
+    for (const path of feeds) {
+      expect((await request.get(path)).status(), path).toBe(200);
+    }
+  });
+
+  test('homepage JSON-LD carries product terms for brand search', async ({ request }) => {
+    const html = await (await request.get('/')).text();
+    expect(html).toContain('"knowsAbout"');
+    expect(html).toContain('"keywords"');
+  });
+});

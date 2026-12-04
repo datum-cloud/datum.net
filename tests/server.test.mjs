@@ -85,6 +85,27 @@ test('markdown-negotiated page response also carries Vary: Accept', async () => 
   assert.match(res.headers.get('vary') ?? '', /Accept\b/);
 });
 
+test('AI fetch agents accepting */* get markdown, keyed on User-Agent', async () => {
+  const res = await fetch(`${BASE_URL}/`, {
+    headers: { Accept: '*/*', 'User-Agent': 'Claude-User/1.0' },
+  });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type') ?? '', /text\/markdown/);
+  assert.match(res.headers.get('vary') ?? '', /User-Agent/i);
+});
+
+test('AI fetch agents asking for HTML, and browsers accepting */*, still get HTML', async () => {
+  const asksHtml = await fetch(`${BASE_URL}/`, {
+    headers: { Accept: 'text/html', 'User-Agent': 'Claude-User/1.0' },
+  });
+  assert.match(asksHtml.headers.get('content-type') ?? '', /text\/html/);
+
+  const browser = await fetch(`${BASE_URL}/`, {
+    headers: { Accept: '*/*', 'User-Agent': 'Mozilla/5.0' },
+  });
+  assert.match(browser.headers.get('content-type') ?? '', /text\/html/);
+});
+
 test('/openapi.json is valid OpenAPI with at least one documented path', async () => {
   const res = await fetch(`${BASE_URL}/openapi.json`);
   assert.equal(res.status, 200);

@@ -114,6 +114,19 @@ const AGENT_LINK_HEADERS = [
   '</auth.md>; rel="auth.md"',
 ].join(', ');
 
+// AI agents that fetch a page on behalf of a person. When one of them accepts
+// any format (Accept: */* or no Accept) it gets the markdown version; an
+// explicit Accept: text/html still gets HTML. Responses chosen this way carry
+// Vary: User-Agent so a cache cannot hand the markdown body to a browser.
+const AGENT_FETCH_UA = /\b(Claude-User|ChatGPT-User|Perplexity-User)\b/i;
+
+function wantsMarkdownRepresentation(headers) {
+  const accept = headers['accept'] || '';
+  if (accept.includes('text/markdown')) return true;
+  if (accept.includes('text/html')) return false;
+  return AGENT_FETCH_UA.test(headers['user-agent'] || '');
+}
+
 // Merge one or more tokens into an existing Vary header value without duplicating
 // anything already present (headers passed to writeHead may already carry one).
 function mergeVary(existing, tokens) {
@@ -548,8 +561,7 @@ const SSR_COMPRESSIBLE = /^(text\/|application\/(javascript|json|xml|manifest\+j
 function handleSSR(req, res) {
   const acceptEncoding = req.headers['accept-encoding'] ?? '';
   const wantsMarkdown =
-    (req.method === 'GET' || req.method === 'HEAD') &&
-    (req.headers['accept'] || '').includes('text/markdown');
+    (req.method === 'GET' || req.method === 'HEAD') && wantsMarkdownRepresentation(req.headers);
 
   let compressor = null;
   let encoding = null;
@@ -592,7 +604,7 @@ function handleSSR(req, res) {
         'Content-Type': 'text/markdown; charset=utf-8',
         'Content-Length': markdown404Buffer.length,
         'Cache-Control': 'no-cache',
-        Vary: mergeVary(null, ['Accept', 'Accept-Encoding']),
+        Vary: mergeVary(null, ['Accept', 'Accept-Encoding', 'User-Agent']),
         Link: AGENT_LINK_HEADERS,
       });
     }
@@ -700,10 +712,7 @@ const server = createServer((req, res) => {
   }
 
   // Markdown content negotiation (RFC-style: return text/markdown when Accept: text/markdown)
-  if (
-    (req.method === 'GET' || req.method === 'HEAD') &&
-    req.headers.accept?.includes('text/markdown')
-  ) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && wantsMarkdownRepresentation(req.headers)) {
     const mdUrl = url.endsWith('/') ? url + 'index.md' : url + '.md';
     const mdPath = resolveInClientDir(mdUrl);
     if (mdPath && existsSync(mdPath)) {
@@ -715,7 +724,7 @@ const server = createServer((req, res) => {
         // This URL also has an HTML representation — Vary: Accept tells any
         // CDN in front to key its cache on Accept, not just Accept-Encoding,
         // so it doesn't serve this markdown body to a browser (or vice versa).
-        Vary: mergeVary(null, ['Accept', 'Accept-Encoding']),
+        Vary: mergeVary(null, ['Accept', 'Accept-Encoding', 'User-Agent']),
         Link: AGENT_LINK_HEADERS,
       });
       if (req.method === 'HEAD') {

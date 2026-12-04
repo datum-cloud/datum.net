@@ -38,7 +38,19 @@ function wantsMarkdownRepresentation(headers) {
   const accept = headers['accept'] || '';
   if (accept.includes('text/markdown')) return true;
   if (accept.includes('text/html')) return false;
-  return AGENT_FETCH_UA.test(headers['user-agent'] || '');
+  // UA fallback only when Accept is missing or a range that permits markdown
+  // (*/*, text/*); an agent asking only for application/json gets no markdown.
+  return AGENT_FETCH_UA.test(headers['user-agent'] || '') && acceptPermitsMarkdown(accept);
+}
+
+function acceptPermitsMarkdown(accept) {
+  if (!accept.trim()) return true;
+  return accept.split(',').some((part) => {
+    const [range, ...params] = part.trim().toLowerCase().split(';');
+    const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
+    if (q && !(parseFloat(q.slice(2)) > 0)) return false;
+    return range.trim() === '*/*' || range.trim() === 'text/*';
+  });
 }
 
 // Merge one or more tokens into an existing Vary header value without
@@ -129,7 +141,7 @@ function wellKnownDevPlugin() {
               return origWriteHead(404, {
                 'Content-Type': 'text/markdown; charset=utf-8',
                 'Content-Length': body404.length,
-                Vary: mergeVary(null, ['Accept']),
+                Vary: mergeVary(null, ['Accept', 'User-Agent']),
               });
             }
             return origWriteHead(statusCode, headers);

@@ -124,7 +124,19 @@ function wantsMarkdownRepresentation(headers) {
   const accept = headers['accept'] || '';
   if (accept.includes('text/markdown')) return true;
   if (accept.includes('text/html')) return false;
-  return AGENT_FETCH_UA.test(headers['user-agent'] || '');
+  // UA fallback only when Accept is missing or a range that permits markdown
+  // (*/*, text/*); an agent asking only for application/json gets no markdown.
+  return AGENT_FETCH_UA.test(headers['user-agent'] || '') && acceptPermitsMarkdown(accept);
+}
+
+function acceptPermitsMarkdown(accept) {
+  if (!accept.trim()) return true;
+  return accept.split(',').some((part) => {
+    const [range, ...params] = part.trim().toLowerCase().split(';');
+    const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
+    if (q && !(parseFloat(q.slice(2)) > 0)) return false;
+    return range.trim() === '*/*' || range.trim() === 'text/*';
+  });
 }
 
 // Merge one or more tokens into an existing Vary header value without duplicating
@@ -439,7 +451,7 @@ function serveCompressed(req, res, next) {
       // Accept too, or a CDN can serve the cached HTML variant to an agent
       // asking for markdown (or vice versa) depending on cache order.
       const brVary = brContentType.includes('text/html')
-        ? mergeVary(null, ['Accept', 'Accept-Encoding'])
+        ? mergeVary(null, ['Accept', 'Accept-Encoding', 'User-Agent'])
         : 'Accept-Encoding';
 
       if (handleConditional(req, res, etag, lastModified, cacheControl, brVary)) return;
@@ -474,7 +486,7 @@ function serveCompressed(req, res, next) {
 
       const gzContentType = getContentType(url);
       const gzVary = gzContentType.includes('text/html')
-        ? mergeVary(null, ['Accept', 'Accept-Encoding'])
+        ? mergeVary(null, ['Accept', 'Accept-Encoding', 'User-Agent'])
         : 'Accept-Encoding';
 
       if (handleConditional(req, res, etag, lastModified, cacheControl, gzVary)) return;
@@ -622,7 +634,7 @@ function handleSSR(req, res) {
     // can serve the wrong cached variant depending on which landed in cache
     // first. Harmless to set on other content types too.
     if (ct.includes('text/html') || ct.includes('text/markdown')) {
-      h['Vary'] = mergeVary(h['Vary'] ?? h['vary'], ['Accept', 'Accept-Encoding']);
+      h['Vary'] = mergeVary(h['Vary'] ?? h['vary'], ['Accept', 'Accept-Encoding', 'User-Agent']);
     } else if (compressionActive) {
       h['Vary'] = mergeVary(h['Vary'] ?? h['vary'], ['Accept-Encoding']);
     }
@@ -699,6 +711,14 @@ const server = createServer((req, res) => {
       const ct = String(h['content-type'] || h['Content-Type'] || '');
       if (statusCode === 200 && ct.includes('text/html') && !h['link'] && !h['Link']) {
         h['Link'] = AGENT_LINK_HEADERS;
+      }
+      // sirv sets its own Vary (Accept-Encoding only); HTML pages are negotiated on
+      // Accept and User-Agent too, so every HTML path must carry all three.
+      // sirv's 304 carries no Content-Type, so classify those by path.
+      const isHtmlPath = url.endsWith('/') || url.endsWith('.html') || !/\.[^/]+$/.test(url);
+      if ((statusCode === 200 && ct.includes('text/html')) || (statusCode === 304 && isHtmlPath)) {
+        h['Vary'] = mergeVary(h['Vary'] ?? h['vary'], ['Accept', 'Accept-Encoding', 'User-Agent']);
+        delete h['vary'];
       }
       return msg !== undefined ? _origWriteHead(statusCode, msg, h) : _origWriteHead(statusCode, h);
     };

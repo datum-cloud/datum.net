@@ -106,6 +106,44 @@ test('AI fetch agents asking for HTML, and browsers accepting */*, still get HTM
   assert.match(browser.headers.get('content-type') ?? '', /text\/html/);
 });
 
+test('HTML responses (plain, br, gzip, 304) all Vary on User-Agent', async () => {
+  const variants = [
+    { label: 'identity', headers: { 'Accept-Encoding': 'identity' } },
+    { label: 'br', headers: { 'Accept-Encoding': 'br' } },
+    { label: 'gzip', headers: { 'Accept-Encoding': 'gzip' } },
+  ];
+  for (const { label, headers } of variants) {
+    const res = await fetch(`${BASE_URL}/`, { headers });
+    assert.match(res.headers.get('content-type') ?? '', /text\/html/, label);
+    assert.match(res.headers.get('vary') ?? '', /User-Agent/i, `${label} vary`);
+
+    const etag = res.headers.get('etag');
+    if (etag) {
+      const cond = await fetch(`${BASE_URL}/`, { headers: { ...headers, 'If-None-Match': etag } });
+      assert.equal(cond.status, 304, `${label} conditional`);
+      assert.match(cond.headers.get('vary') ?? '', /User-Agent/i, `${label} 304 vary`);
+    }
+  }
+});
+
+test('AI fetch agents with an Accept that excludes markdown still get HTML', async () => {
+  for (const accept of ['application/json', '*/*;q=0', 'image/png']) {
+    const res = await fetch(`${BASE_URL}/`, {
+      headers: { Accept: accept, 'User-Agent': 'Claude-User/1.0' },
+    });
+    assert.match(res.headers.get('content-type') ?? '', /text\/html/, accept);
+  }
+});
+
+test('AI fetch agents with no Accept or text/* get markdown', async () => {
+  for (const accept of [undefined, 'text/*']) {
+    const res = await fetch(`${BASE_URL}/`, {
+      headers: { ...(accept && { Accept: accept }), 'User-Agent': 'Claude-User/1.0' },
+    });
+    assert.match(res.headers.get('content-type') ?? '', /text\/markdown/, String(accept));
+  }
+});
+
 test('/openapi.json is valid OpenAPI with at least one documented path', async () => {
   const res = await fetch(`${BASE_URL}/openapi.json`);
   assert.equal(res.status, 200);

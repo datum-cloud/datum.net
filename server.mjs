@@ -114,6 +114,42 @@ const AGENT_LINK_HEADERS = [
   '</auth.md>; rel="auth.md"',
 ].join(', ');
 
+// AI agents that fetch a page on behalf of a person. When one of them accepts
+// any format (Accept: */* or no Accept) it gets the markdown version; an
+// explicit Accept: text/html still gets HTML. Responses chosen this way carry
+// Vary: User-Agent so a cache cannot hand the markdown body to a browser.
+const AGENT_FETCH_UA = /\b(Claude-User|ChatGPT-User|Perplexity-User)\b/i;
+
+function wantsMarkdownRepresentation(headers) {
+  const accept = headers['accept'] || '';
+  if (!accept.trim()) return AGENT_FETCH_UA.test(headers['user-agent'] || '');
+  const markdownQ = acceptQuality(accept, 'text/markdown');
+  // An explicit text/markdown range decides on its own (q=0 means "not markdown").
+  if (markdownQ.specificity === 2) return markdownQ.q > 0;
+  const htmlQ = acceptQuality(accept, 'text/html');
+  if (htmlQ.specificity === 2 && htmlQ.q > 0) return false;
+  // UA fallback: only when the most specific matching range (text/*, then */*)
+  // permits markdown, so `text/*;q=0, */*;q=1` and JSON-only requests get HTML.
+  return AGENT_FETCH_UA.test(headers['user-agent'] || '') && markdownQ.q > 0;
+}
+
+// q-value of the most specific Accept range matching `type` (RFC 9110 12.5.1).
+// specificity: 2 exact, 1 type/*, 0 */*, -1 no match (q 0).
+function acceptQuality(accept, type) {
+  const [major] = type.split('/');
+  let best = { q: 0, specificity: -1 };
+  for (const part of accept.toLowerCase().split(',')) {
+    const [rawRange, ...params] = part.trim().split(';');
+    const range = rawRange.trim();
+    const specificity = range === type ? 2 : range === major + '/*' ? 1 : range === '*/*' ? 0 : -1;
+    if (specificity <= best.specificity) continue;
+    const qParam = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
+    const q = qParam ? parseFloat(qParam.slice(2)) : 1;
+    best = { q: Number.isNaN(q) ? 0 : q, specificity };
+  }
+  return best;
+}
+
 // Merge one or more tokens into an existing Vary header value without duplicating
 // anything already present (headers passed to writeHead may already carry one).
 function mergeVary(existing, tokens) {
@@ -426,7 +462,7 @@ function serveCompressed(req, res, next) {
       // Accept too, or a CDN can serve the cached HTML variant to an agent
       // asking for markdown (or vice versa) depending on cache order.
       const brVary = brContentType.includes('text/html')
-        ? mergeVary(null, ['Accept', 'Accept-Encoding'])
+        ? mergeVary(null, ['Accept', 'Accept-Encoding', 'User-Agent'])
         : 'Accept-Encoding';
 
       if (handleConditional(req, res, etag, lastModified, cacheControl, brVary)) return;
@@ -461,7 +497,7 @@ function serveCompressed(req, res, next) {
 
       const gzContentType = getContentType(url);
       const gzVary = gzContentType.includes('text/html')
-        ? mergeVary(null, ['Accept', 'Accept-Encoding'])
+        ? mergeVary(null, ['Accept', 'Accept-Encoding', 'User-Agent'])
         : 'Accept-Encoding';
 
       if (handleConditional(req, res, etag, lastModified, cacheControl, gzVary)) return;
@@ -548,8 +584,7 @@ const SSR_COMPRESSIBLE = /^(text\/|application\/(javascript|json|xml|manifest\+j
 function handleSSR(req, res) {
   const acceptEncoding = req.headers['accept-encoding'] ?? '';
   const wantsMarkdown =
-    (req.method === 'GET' || req.method === 'HEAD') &&
-    (req.headers['accept'] || '').includes('text/markdown');
+    (req.method === 'GET' || req.method === 'HEAD') && wantsMarkdownRepresentation(req.headers);
 
   let compressor = null;
   let encoding = null;
@@ -592,7 +627,7 @@ function handleSSR(req, res) {
         'Content-Type': 'text/markdown; charset=utf-8',
         'Content-Length': markdown404Buffer.length,
         'Cache-Control': 'no-cache',
-        Vary: mergeVary(null, ['Accept', 'Accept-Encoding']),
+        Vary: mergeVary(null, ['Accept', 'Accept-Encoding', 'User-Agent']),
         Link: AGENT_LINK_HEADERS,
       });
     }
@@ -610,7 +645,7 @@ function handleSSR(req, res) {
     // can serve the wrong cached variant depending on which landed in cache
     // first. Harmless to set on other content types too.
     if (ct.includes('text/html') || ct.includes('text/markdown')) {
-      h['Vary'] = mergeVary(h['Vary'] ?? h['vary'], ['Accept', 'Accept-Encoding']);
+      h['Vary'] = mergeVary(h['Vary'] ?? h['vary'], ['Accept', 'Accept-Encoding', 'User-Agent']);
     } else if (compressionActive) {
       h['Vary'] = mergeVary(h['Vary'] ?? h['vary'], ['Accept-Encoding']);
     }
@@ -688,6 +723,14 @@ const server = createServer((req, res) => {
       if (statusCode === 200 && ct.includes('text/html') && !h['link'] && !h['Link']) {
         h['Link'] = AGENT_LINK_HEADERS;
       }
+      // sirv sets its own Vary (Accept-Encoding only); HTML pages are negotiated on
+      // Accept and User-Agent too, so every HTML path must carry all three.
+      // sirv's 304 carries no Content-Type, so classify those by path.
+      const isHtmlPath = url.endsWith('/') || url.endsWith('.html') || !/\.[^/]+$/.test(url);
+      if ((statusCode === 200 && ct.includes('text/html')) || (statusCode === 304 && isHtmlPath)) {
+        h['Vary'] = mergeVary(h['Vary'] ?? h['vary'], ['Accept', 'Accept-Encoding', 'User-Agent']);
+        delete h['vary'];
+      }
       return msg !== undefined ? _origWriteHead(statusCode, msg, h) : _origWriteHead(statusCode, h);
     };
   }
@@ -700,10 +743,7 @@ const server = createServer((req, res) => {
   }
 
   // Markdown content negotiation (RFC-style: return text/markdown when Accept: text/markdown)
-  if (
-    (req.method === 'GET' || req.method === 'HEAD') &&
-    req.headers.accept?.includes('text/markdown')
-  ) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && wantsMarkdownRepresentation(req.headers)) {
     const mdUrl = url.endsWith('/') ? url + 'index.md' : url + '.md';
     const mdPath = resolveInClientDir(mdUrl);
     if (mdPath && existsSync(mdPath)) {
@@ -715,7 +755,7 @@ const server = createServer((req, res) => {
         // This URL also has an HTML representation — Vary: Accept tells any
         // CDN in front to key its cache on Accept, not just Accept-Encoding,
         // so it doesn't serve this markdown body to a browser (or vice versa).
-        Vary: mergeVary(null, ['Accept', 'Accept-Encoding']),
+        Vary: mergeVary(null, ['Accept', 'Accept-Encoding', 'User-Agent']),
         Link: AGENT_LINK_HEADERS,
       });
       if (req.method === 'HEAD') {

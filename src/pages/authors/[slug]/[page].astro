@@ -7,11 +7,8 @@ import Layout from '@layouts/Layout.astro';
 import Hero from '@components/Hero.astro';
 import Footer from '@components/Footer.astro';
 import GlobalSection from '@components/GlobalSection.astro';
-import {
-  fetchStrapiAuthorBySlug,
-  fetchStrapiAuthorByDocumentId,
-  getStrapiMediaUrl,
-} from '@libs/strapi';
+import { getStrapiMediaUrl } from '@libs/strapi';
+import { fetchAuthorByDocumentId, fetchAuthorBySlug } from '@libs/cms/authors';
 import { fetchArticles } from '@libs/cms/articles';
 import { normalizeArticle } from '@/src/types/strapi';
 import BlogItemStrapi from '@components/blog/BlogItemStrapi.astro';
@@ -23,8 +20,7 @@ const currentPage = parseInt((pageParam as string) ?? '1', 10);
 
 // Fetch author by slug (per-author cache); fallback to documentId for backwards compat
 const author =
-  (await fetchStrapiAuthorBySlug(slug as string)) ??
-  (await fetchStrapiAuthorByDocumentId(slug as string));
+  (await fetchAuthorBySlug(slug as string)) ?? (await fetchAuthorByDocumentId(slug as string));
 if (!author) {
   return Astro.redirect('/404');
 }
@@ -33,7 +29,7 @@ if (author.isTeam !== true) {
 }
 
 const allArticles = await fetchArticles();
-const authorArticles = allArticles.filter((a) => a.author?.name === author.name);
+const authorArticles = allArticles.filter((a) => a.author?.documentId === author.documentId);
 const sortedArticles = authorArticles.sort((a, b) => {
   const dateA = a.originalPublishedAt ? new Date(a.originalPublishedAt).getTime() : 0;
   const dateB = b.originalPublishedAt ? new Date(b.originalPublishedAt).getTime() : 0;

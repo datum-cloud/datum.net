@@ -12,7 +12,7 @@ export const WEBHOOK_MAX_SKEW_SECONDS = 300;
 
 export interface CmsWebhookPayload {
   event: 'document.created' | 'document.updated' | 'document.deleted' | 'document.unpublished';
-  collection: 'posts' | 'authors' | 'categories';
+  collection: 'posts' | 'authors' | 'categories' | 'twins-posts';
   id: number | string;
   slug: string | null;
   timestamp?: string;
@@ -46,7 +46,7 @@ const EVENTS = new Set([
   'document.deleted',
   'document.unpublished',
 ]);
-const COLLECTIONS = new Set(['posts', 'authors', 'categories']);
+const COLLECTIONS = new Set(['posts', 'authors', 'categories', 'twins-posts']);
 
 /** Parse and validate the JSON body; returns `null` when it is not a valid event. */
 export function parseCmsWebhookPayload(rawBody: string): CmsWebhookPayload | null {

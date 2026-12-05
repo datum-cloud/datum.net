@@ -1,17 +1,15 @@
 ---
 // src/components/about/TeamGrid.astro
 // Department tabs + team member grid for /about/team, rendered as a server
-// island (Strapi can be slow). Cards open the shared ProfileModal. Figma node
+// island (the CMS can be slow). Cards open the shared ProfileModal. Figma node
 // 17529:80554 (grid) and 17579:53349 (tabs).
 import { Image } from 'astro:assets';
+import { getTeamMembers, getTeamBgColor, getAvatarVariantBgColor } from '@libs/cms/authors';
 import {
-  getStrapiTeamMembers,
-  getTeamBgColor,
-  getAvatarVariantBgColor,
   getTeamAvatarVariantMap,
   TEAM_AVATAR_VARIANTS,
   TEAM_AVATAR_VARIANT_BG,
-} from '@libs/strapi';
+} from '@libs/cms/avatarVariants';
 import { getStrapiMediaUrl } from '@/src/types/strapi';
 import type { StrapiAuthorFull } from '@libs/strapi';
 import { team, teamFilters } from '@data/about';
@@ -20,12 +18,12 @@ import stamp from '@assets/svgs/about-milo-stamp.svg';
 import '@styles/page-about.css';
 
 // Authors with `isTeam === true`, founders first (cached; see authors.ts).
-const teamMembers: StrapiAuthorFull[] = await getStrapiTeamMembers();
+const teamMembers: StrapiAuthorFull[] = await getTeamMembers();
 
 // Backdrops rotate glacier → canyon → pine by card position, and each card
 // shows the headshot variant tuned to its backdrop (hair/beard tones differ per
 // variant). Resolving the variant by position — instead of pinning one per
-// person in Strapi — keeps the rhythm intact when the roster changes. Falls
+// person in the CMS — keeps the rhythm intact when the roster changes. Falls
 // back to the author's own avatar (and its detected backdrop) when a variant
 // hasn't been uploaded. Computed once so the card and the modal agree.
 const variantMap = await getTeamAvatarVariantMap();
@@ -57,7 +55,7 @@ const teamMembersData = teamMembers.map((member, index) => ({
 }));
 
 // Only offer a department tab when someone is actually in it, so the tabs
-// never lead to an empty grid (e.g. before departments are filled in Strapi).
+// never lead to an empty grid (e.g. before departments are filled in the CMS).
 const activeFilters = teamFilters.filter(
   (filter) => filter.id === 'all' || teamMembers.some((member) => member.team === filter.id)
 );

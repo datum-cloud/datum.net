@@ -1,18 +1,18 @@
 ---
 // src/components/about/TwinsInTheLoop.astro
-// Latest "Twins in the Loop" posts from Strapi (`twins-post`). Renders only
+// Latest "Twins in the Loop" posts from the CMS (`twins-posts`). Renders only
 // what exists (Figma annotation: latest 3, but only 2 published so far) and
-// hides itself when Strapi has none. Figma node 17489:72310.
+// hides itself when the CMS has none. Figma node 17489:72310.
 import Icon from '@components/Icon.astro';
 import SectionEyebrow from '@components/SectionEyebrow.astro';
 import SectionLine from '@components/SectionLine.astro';
 import ModuleConnector from '@components/home/ModuleConnector.astro';
-import { fetchStrapiTwinsPosts } from '@libs/strapi/twinsPosts';
+import { fetchTwinsPosts } from '@libs/cms/twinsPosts';
 import { getStrapiMediaUrl } from '@/src/types/strapi';
 import { TWINS_BASE_URL, twinsInTheLoop } from '@data/about';
 import { formatOrdinalDate } from '@utils/dateUtils';
 
-const posts = await fetchStrapiTwinsPosts();
+const posts = await fetchTwinsPosts();
 
 const postUrl = (post: (typeof posts)[number]): string =>
   post.canonical || post.embedUrl || `${TWINS_BASE_URL}/${post.slug}`;

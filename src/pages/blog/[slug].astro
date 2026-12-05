@@ -18,7 +18,7 @@ import { getStrapiMediaUrl, resolveMarkdownStrapiUrls } from '@libs/strapi';
 import { fetchArticles, ensureArticleDetail } from '@libs/cms/articles';
 import type { StrapiBlock } from '@libs/strapi';
 import { formatShortDate, estimateReadingTime } from '@utils/dateUtils';
-import { getAuthorBgColorFromStrapi } from '@utils/authorUtils';
+import { getAuthorBgColor } from '@libs/cms/authors';
 import defaultOgImage from '@content/images/og/blog.png';
 import { truncateByWords } from '@libs/string';
 import { renderMarkdownWithExpressiveCode } from '@utils/expressiveCode';
@@ -108,7 +108,7 @@ const categoryName = article?.category?.name || '';
 
 // Parallelize independent data fetches to avoid sequential waterfall
 const [authorBgColor, allArticles] = await Promise.all([
-  authorName ? getAuthorBgColorFromStrapi(authorName) : Promise.resolve(undefined),
+  authorName ? getAuthorBgColor(authorName) : Promise.resolve(undefined),
   isPageNumber ? Promise.resolve([]) : fetchArticles(),
 ]);
 

@@ -132,3 +132,15 @@ test('rejects unknown events, collections, bad slugs and non-JSON', () => {
   assert.equal(parseCmsWebhookPayload('not json'), null);
   assert.equal(parseCmsWebhookPayload('null'), null);
 });
+
+test('accepts twins-posts events', () => {
+  const parsed = parseCmsWebhookPayload(
+    JSON.stringify({
+      event: 'document.unpublished',
+      collection: 'twins-posts',
+      id: 9,
+      slug: 'a-post',
+    })
+  );
+  assert.equal(parsed?.collection, 'twins-posts');
+});

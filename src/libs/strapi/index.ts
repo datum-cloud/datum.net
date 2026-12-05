@@ -74,34 +74,10 @@ export type {
   StrapiArticle,
   StrapiArticlesResponse,
   StrapiArticleResponse,
-  StrapiAuthorsResponse,
   NormalizedStrapiArticle,
   CardCategory,
 } from '../../types/strapi';
 export { getStrapiMediaUrl, normalizeArticle, resolveMarkdownStrapiUrls } from '../../types/strapi';
 
-// Re-export authors module
-export {
-  AUTHORS_QUERY,
-  AUTHOR_BY_SLUG_QUERY,
-  fetchStrapiAuthors,
-  fetchStrapiAuthorByDocumentId,
-  fetchStrapiAuthorBySlug,
-  getStrapiTeamMembers,
-  getStrapiCardMembers,
-  getTeamBgColor,
-  getAvatarVariantBgColor,
-  getAuthorBgColorFromStrapi,
-  PINE_FORGE_BG_COLOR,
-} from './authors';
-
-// Pine-forge avatar resolution, decoupled from the shared `avatar` field
-// (see helloPineForgeAvatars.ts for why). Used by /hello and /dedicated-cloud.
-export { getHelloPineForgeAvatarUrl } from './helloPineForgeAvatars';
-
-// Per-position avatar variant resolution for the /about/team grid backdrop rhythm.
-export {
-  getTeamAvatarVariantMap,
-  TEAM_AVATAR_VARIANTS,
-  TEAM_AVATAR_VARIANT_BG,
-} from './teamAvatarVariants';
+// Authors / team, avatar variants and twins posts moved to the Payload CMS:
+// see src/libs/cms/{authors,avatarVariants,twinsPosts}.ts.

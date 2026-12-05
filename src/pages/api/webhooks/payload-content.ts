@@ -1,6 +1,6 @@
 // src/pages/api/webhooks/payload-content.ts
 /**
- * Payload CMS -> datum.net webhook endpoint (blog articles).
+ * Payload CMS -> datum.net webhook endpoint (blog articles, authors/team, twins posts).
  *
  * Contract (see the payload repo's docs/datum-net-integration.md):
  *   POST JSON { event, collection, id, slug, timestamp }
@@ -12,7 +12,10 @@
  *
  *   posts       refresh the list; refresh the article for `slug` (or drop it on delete/unpublish)
  *   categories  refresh the list and drop cached article details (category names are embedded)
- *   authors     same as categories (author fields are embedded in articles)
+ *   authors     refresh the author list, team and /hello cards (drop the author's slug entry on
+ *               delete), then drop cached article details and refresh the article list
+ *               (author fields are embedded in articles)
+ *   twins-posts refresh the /about "Twins in the Loop" list
  */
 
 export const prerender = false;
@@ -32,6 +35,14 @@ import {
   fetchArticleBySlug,
   fetchArticles,
 } from '@libs/cms/articles';
+import {
+  AUTHORS_CACHE_KEY,
+  AUTHOR_SLUG_CACHE_PREFIX,
+  fetchAuthors,
+  getCardMembers,
+  getTeamMembers,
+} from '@libs/cms/authors';
+import { fetchTwinsPosts, TWINS_POSTS_CACHE_KEY } from '@libs/cms/twinsPosts';
 import {
   parseCmsWebhookPayload,
   verifyCmsWebhook,
@@ -80,6 +91,26 @@ async function applyEvent(payload: CmsWebhookPayload): Promise<void> {
       await assertPrimaryCache(`${ARTICLE_CACHE_PREFIX}${slug}`, `article "${slug}"`);
     }
     return;
+  }
+
+  if (payload.collection === 'twins-posts') {
+    await cache.invalidate('twins-posts');
+    await fetchTwinsPosts();
+    await assertPrimaryCache(TWINS_POSTS_CACHE_KEY, 'twins posts list');
+    return;
+  }
+
+  if (payload.collection === 'authors') {
+    // Every author view is tagged `authors`. Refresh the source list first so the derived team and
+    // card lists are computed from fresh data.
+    await cache.invalidate('authors');
+    if (payload.event === 'document.deleted' && payload.slug) {
+      // Authoritative "gone": otherwise the slug lookup would keep serving its fallback copy.
+      await deleteFallbackCache(`${AUTHOR_SLUG_CACHE_PREFIX}${payload.slug}`);
+    }
+    await fetchAuthors();
+    await Promise.all([getTeamMembers(), getCardMembers()]);
+    await assertPrimaryCache(AUTHORS_CACHE_KEY, 'authors list');
   }
 
   // categories / authors: embedded in every article, so drop cached details (refilled lazily).

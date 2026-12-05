@@ -1,11 +1,8 @@
 ---
 // src/components/hello/HelloPeople.astro
 import Icon from '@components/Icon.astro';
-import {
-  getHelloPineForgeAvatarUrl,
-  getStrapiCardMembers,
-  PINE_FORGE_BG_COLOR,
-} from '@libs/strapi';
+import { getCardMembers, PINE_FORGE_BG_COLOR } from '@libs/cms/authors';
+import { getHelloPineForgeAvatarUrl } from '@libs/cms/avatarVariants';
 import type { CardCategory, StrapiAuthorFull } from '@libs/strapi';
 import { getStrapiMediaUrl } from '@/src/types/strapi';
 import HelloCard from './HelloCard.astro';
@@ -13,12 +10,12 @@ import HelloModal from './HelloModal.astro';
 import HelloSupportCard from './HelloSupportCard.astro';
 import HelloBehindCard from './HelloBehindCard.astro';
 
-const strapiCardMembers: StrapiAuthorFull[] = await getStrapiCardMembers();
+const strapiCardMembers: StrapiAuthorFull[] = await getCardMembers();
 
 // /hello always shows the pine-forge avatar variant, resolved independently of
 // the shared `avatar` field the /about team grid depends on — mutating that
 // field to satisfy /hello breaks /about's color-matched cards instead.
-// See helloPineForgeAvatars.ts.
+// See libs/cms/avatarVariants.ts.
 const cardMembers: StrapiAuthorFull[] = await Promise.all(
   strapiCardMembers.map(async (member) => {
     const pineForgeUrl = member.slug ? await getHelloPineForgeAvatarUrl(member.slug) : undefined;

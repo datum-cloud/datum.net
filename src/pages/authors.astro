@@ -7,7 +7,8 @@ import Layout from '@layouts/Layout.astro';
 import Hero from '@components/Hero.astro';
 import Footer from '@components/Footer.astro';
 import GlobalSection from '@components/GlobalSection.astro';
-import { fetchStrapiAuthors, getStrapiMediaUrl } from '@libs/strapi';
+import { getStrapiMediaUrl } from '@libs/strapi';
+import { fetchAuthors } from '@libs/cms/authors';
 import { fetchArticles } from '@libs/cms/articles';
 import type { StrapiAuthorFull } from '@libs/strapi';
 const icon = 'user';
@@ -15,15 +16,16 @@ const title = 'Authors';
 const description = 'Blog authors';
 const subtitle = 'Authors';
 
-const authors = await fetchStrapiAuthors();
+const authors = await fetchAuthors();
 const articles = await fetchArticles();
 
-// Only show authors that have at least one article
-const authorNamesWithPosts = new Set(
-  articles.map((a) => a.author?.name).filter((n): n is string => Boolean(n))
+// Only show authors that have at least one article. Articles and authors come from the same
+// CMS collection, so they are matched on the document id.
+const authorIdsWithPosts = new Set(
+  articles.map((a) => a.author?.documentId).filter((id): id is string => Boolean(id))
 );
 const authorsWithPosts = authors.filter(
-  (a) => a.isTeam === true && authorNamesWithPosts.has(a.name)
+  (a) => a.isTeam === true && authorIdsWithPosts.has(a.documentId)
 );
 ---
 

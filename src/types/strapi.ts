@@ -75,10 +75,11 @@ export interface StrapiAuthorFull {
   timezone?: string;
   calendly?: string;
   cardImages?: StrapiImage[];
-}
-
-export interface StrapiAuthorsResponse {
-  authors: StrapiAuthorFull[];
+  /**
+   * The headshot pre-rendered for each /about/team card backdrop (absolute URLs). From the Payload
+   * `avatarVariants` group; the team grid picks one per card position, /hello uses pine forge.
+   */
+  avatarVariants?: Partial<Record<'glacier-mist' | 'canyon-clay' | 'pine-forge', string>>;
 }
 
 export interface StrapiCategory {
@@ -132,10 +133,6 @@ export interface StrapiTwinsPost {
   canonical?: string | null;
   embedUrl?: string | null;
   cover?: StrapiImage;
-}
-
-export interface StrapiTwinsPostsResponse {
-  twinsPosts: StrapiTwinsPost[];
 }
 
 export interface StrapiArticleResponse {

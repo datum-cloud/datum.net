@@ -4,7 +4,7 @@ Operational reference for inspecting and rebuilding the Strapi-backed JSON cache
 
 Caching, GraphQL transport, and webhook handling are owned by [`@datum-cloud/strapi-revalidate`](https://www.npmjs.com/package/@datum-cloud/strapi-revalidate). The shared client and cache manager are constructed once in [`src/libs/strapi/_runtime.ts`](../src/libs/strapi/_runtime.ts) and reused by every Strapi fetcher and route in this codebase.
 
-> **Blog articles now come from the Payload CMS, not Strapi.** Authors, team, cards and `twins-posts` are still Strapi. The article fetchers live in [`src/libs/cms/`](../src/libs/cms/) and keep the same cache keys (`strapi-articles`, `strapi-article-<slug>`), so the cache admin endpoints below work unchanged for articles. Article changes arrive on [`POST /api/webhooks/payload-content`](../src/pages/api/webhooks/payload-content.ts) (HMAC-signed, see below); the Strapi webhook no longer handles articles.
+> **All site content now comes from the Payload CMS, not Strapi:** blog articles, authors/team/cards and `twins-posts`. The fetchers live in [`src/libs/cms/`](../src/libs/cms/) (`articles.ts`, `authors.ts`, `avatarVariants.ts`, `twinsPosts.ts`). Articles keep their cache keys (`strapi-articles`, `strapi-article-<slug>`); the author and twins keys gained a `-v2` suffix (`strapi-authors-v2`, `strapi-team-members-v2`, `strapi-card-members-v2`, `strapi-author-slug-v2-<slug>`, `strapi-twins-posts-v2`) so entries cached from Strapi are never served after the switch. The avatar-variant maps (`strapi-team-avatar-variants-v1`, `strapi-hello-pine-forge-avatars-v2`) are gone: variants are part of the author documents. Changes arrive on [`POST /api/webhooks/payload-content`](../src/pages/api/webhooks/payload-content.ts) (HMAC-signed, see below); the Strapi webhook no longer warms anything. The `strapi-` prefix and the `/api/cache/strapi` name are historical.
 >
 > | Variable             | Purpose                                                                                                                                                                                                      |
 > | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -71,7 +71,7 @@ Response is pretty-printed JSON with top-level `entries` and `bySource` (`strapi
 
 ### `GET /api/cache/:name`
 
-Returns the **full parsed JSON** for a single cache key (for example `strapi-authors`, `strapi-card-members`, `article-my-slug`).
+Returns the **full parsed JSON** for a single cache key (for example `strapi-authors-v2`, `strapi-card-members-v2`, `article-my-slug`).
 
 **Authentication:** Header `X-Webhook-Secret: <secret>` (same as other cache APIs).
 
@@ -86,7 +86,7 @@ Returns the **full parsed JSON** for a single cache key (for example `strapi-aut
 **Examples:**
 
 ```bash
-curl -sS "${ORIGIN}/api/cache/strapi-authors" \
+curl -sS "${ORIGIN}/api/cache/strapi-authors-v2" \
   -H "X-Webhook-Secret: ${STRAPI_WEBHOOK_SECRET}"
 
 curl -sS "${ORIGIN}/api/cache/article-my-post?source=fallback" \
@@ -98,7 +98,7 @@ curl -sS "${ORIGIN}/api/cache/article-my-post?source=fallback" \
 ```json
 {
   "success": true,
-  "key": "strapi-authors",
+  "key": "strapi-authors-v2",
   "source": "strapi",
   "expiresAt": "May 28, 2026, 3:45 PM",
   "expired": false,
@@ -127,7 +127,7 @@ curl -sS "${ORIGIN}/api/cache/article-my-post?source=fallback" \
 
 ## Regenerate Strapi cache (`POST /api/cache/strapi`)
 
-Rebuilds cache entries using the same Strapi GraphQL helpers as the site (`fetchArticles`, `fetchStrapiAuthors`, `getStrapiTeamMembers`, `getStrapiCardMembers`, `fetchArticleBySlug`). All helpers route through the shared package-backed cache manager in [`src/libs/strapi/_runtime.ts`](../src/libs/strapi/_runtime.ts), so a successful refetch transparently mirrors to the fallback at the same key.
+Rebuilds cache entries using the same Strapi GraphQL helpers as the site (`fetchArticles`, `fetchAuthors`, `getTeamMembers`, `getCardMembers`, `fetchArticleBySlug`). All helpers route through the shared package-backed cache manager in [`src/libs/strapi/_runtime.ts`](../src/libs/strapi/_runtime.ts), so a successful refetch transparently mirrors to the fallback at the same key.
 
 **Implementation:** [`src/pages/api/cache/strapi.ts`](../src/pages/api/cache/strapi.ts), [`src/libs/strapi/regenerateCache.ts`](../src/libs/strapi/regenerateCache.ts), [`src/libs/strapi/_runtime.ts`](../src/libs/strapi/_runtime.ts).
 
@@ -153,13 +153,13 @@ Body: omit entirely, omit JSON, or JSON **without** a `names` property (see edge
 **Behavior (summary):**
 
 1. **`strapi-articles`** — if missing → `fetchArticles()`
-2. **`strapi-authors`** — if missing → `fetchStrapiAuthors()`
+2. **`strapi-authors-v2`** — if missing → `fetchAuthors()`
 3. **`strapi-roadmaps`** — if missing → `fetchStrapiRoadmaps()`
-4. **`strapi-team-members`** — if missing → `getStrapiTeamMembers()` (derived from cached/fetched authors + article list semantics in code paths)
+4. **`strapi-team-members-v2`** — if missing → `getTeamMembers()` (derived from cached/fetched authors + article list semantics in code paths)
 5. **`strapi-article-{slug}`** — for each article in the list, if missing → `fetchArticleBySlug(slug)`
-6. **`strapi-author-slug-{slug}`** — for eligible authors with articles, if missing → `fetchStrapiAuthorBySlug(slug)`
+6. **`strapi-author-slug-v2-{slug}`** — for eligible authors with articles, if missing → `fetchAuthorBySlug(slug)`
 
-**Important:** **`strapi-roadmaps`** and **`strapi-author-slug-*`** participate in fill-missing but are **not** valid targets for named force regeneration (force list is fixed below + per-article keys only).
+**Important:** **`strapi-roadmaps`** and **`strapi-author-slug-v2-*`** participate in fill-missing but are **not** valid targets for named force regeneration (force list is fixed below + per-article keys only).
 
 ### Mode B — Force regeneration by cache name
 
@@ -176,9 +176,9 @@ Body: omit entirely, omit JSON, or JSON **without** a `names` property (see edge
 {
   "names": [
     "strapi-articles",
-    "strapi-authors",
-    "strapi-team-members",
-    "strapi-card-members",
+    "strapi-authors-v2",
+    "strapi-team-members-v2",
+    "strapi-card-members-v2",
     "strapi-article-your-blog-post-slug"
   ]
 }
@@ -193,16 +193,16 @@ For each supplied name:
 
 #### Allowed `names`
 
-| Pattern                 | Meaning                                                                                                                            |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `strapi-articles`       | Article list slice used across the site; calls `fetchArticles()`                                                                   |
-| `strapi-authors`        | Full author list; calls `fetchStrapiAuthors()`                                                                                     |
-| `strapi-team-members`   | Derived list (`isTeam`); calls `getStrapiTeamMembers()`                                                                            |
-| `strapi-card-members`   | Derived list (`isCard`); calls `getStrapiCardMembers()`                                                                            |
-| `strapi-article-*`      | **Clear only** — delete every primary key with prefix `strapi-article-` (does not touch `strapi-articles`, does not refetch posts) |
-| `strapi-article-{slug}` | Single article payload; `{slug}` is the blog slug. Calls `fetchArticleBySlug(slug)`                                                |
-| `github-roadmaps`       | **Not Strapi data** — see "GitHub-sourced keys" below                                                                              |
-| `github-backlog`        | **Not Strapi data** — see "GitHub-sourced keys" below                                                                              |
+| Pattern                  | Meaning                                                                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `strapi-articles`        | Article list slice used across the site; calls `fetchArticles()`                                                                   |
+| `strapi-authors-v2`      | Full author list; calls `fetchAuthors()`                                                                                           |
+| `strapi-team-members-v2` | Derived list (`isTeam`); calls `getTeamMembers()`                                                                                  |
+| `strapi-card-members-v2` | Derived list (`isCard`); calls `getCardMembers()`                                                                                  |
+| `strapi-article-*`       | **Clear only** — delete every primary key with prefix `strapi-article-` (does not touch `strapi-articles`, does not refetch posts) |
+| `strapi-article-{slug}`  | Single article payload; `{slug}` is the blog slug. Calls `fetchArticleBySlug(slug)`                                                |
+| `github-roadmaps`        | **Not Strapi data** — see "GitHub-sourced keys" below                                                                              |
+| `github-backlog`         | **Not Strapi data** — see "GitHub-sourced keys" below                                                                              |
 
 The literal key `strapi-article-{slug}` is **not** a real key — substitute your post slug (for example `strapi-article-announcing-datum-platform`).
 
@@ -230,15 +230,15 @@ The literal key `strapi-article-{slug}` is **not** a real key — substitute you
 
 > **TODO:** Pull `github-roadmaps` and `github-backlog` out of `POST /api/cache/strapi` into their own endpoint (e.g. `POST /api/cache/github`). They're grouped here today only because they were bolted onto the existing Strapi force-regen handler (`src/libs/strapi/regenerateCache.ts`) for convenience — the data source, auth needs, and cache backend (Redis/in-memory vs. filesystem) are unrelated to Strapi, and the current naming is misleading to anyone calling this API cold.
 
-#### Derived caches (`strapi-team-members`, `strapi-card-members`)
+#### Derived caches (`strapi-team-members-v2`, `strapi-card-members-v2`)
 
-Team and card caches are rebuilt from **`fetchStrapiAuthors()`** (after their own TTL file is cleared). If you need those lists to reflect **author** schema changes (`isTeam` / `isCard`), regenerate **`strapi-authors`** in the **same** or an earlier request. Depending on CMS shape, **`strapi-articles`** author flags may matter too — regenerate both when in doubt.
+Team and card caches are rebuilt from **`fetchAuthors()`** (after their own TTL file is cleared). If you need those lists to reflect **author** schema changes (`isTeam` / `isCard`), regenerate **`strapi-authors-v2`** in the **same** or an earlier request. Depending on CMS shape, **`strapi-articles`** author flags may matter too — regenerate both when in doubt.
 
 #### Main cache vs fallback
 
-[`POST /api/webhooks/strapi-content`](../src/pages/api/webhooks/strapi-content.ts) invalidates **primary** cache entries by tag (`articles`, `authors`, `roadmaps`, plus per-slug tags like `article:<slug>`). **Fallback entries are otherwise intentionally preserved** — they exist to keep the site serving stale data when Strapi is unreachable, and clearing them on every webhook would defeat that purpose.
+[`POST /api/webhooks/payload-content`](../src/pages/api/webhooks/payload-content.ts) invalidates **primary** cache entries by tag (`articles`, `authors`, `twins-posts`, plus per-slug tags like `article:<slug>`). **Fallback entries are otherwise intentionally preserved** — they exist to keep the site serving stale data when Strapi is unreachable, and clearing them on every webhook would defeat that purpose.
 
-**Exception — `entry.delete`/`entry.unpublish`:** the fetch layer can't tell "Strapi returned zero rows for this slug" apart from "Strapi is unreachable" — both read as a failure and fall back to the stale fallback copy. A delete/unpublish webhook is an authoritative signal that the entry is really gone, so the webhook additionally purges the fallback entry for that slug (`deleteFallbackCache` in [`_runtime.ts`](../src/libs/strapi/_runtime.ts)) — otherwise the deleted/unpublished article or author would keep being served from fallback indefinitely. A later `entry.publish` re-populates both caches normally.
+**Exception — `document.deleted`/`document.unpublished` (`entry.delete`/`entry.unpublish` in the old Strapi webhook):** the fetch layer can't tell "Strapi returned zero rows for this slug" apart from "Strapi is unreachable" — both read as a failure and fall back to the stale fallback copy. A delete/unpublish webhook is an authoritative signal that the entry is really gone, so the webhook additionally purges the fallback entry for that slug (`deleteFallbackCache` in [`_runtime.ts`](../src/libs/strapi/_runtime.ts)) — otherwise the deleted/unpublished article or author would keep being served from fallback indefinitely. A later `entry.publish` re-populates both caches normally.
 
 Named **force regeneration** deletes only the primary entry (`CacheManager.delete` does not touch the fallback). On the next refetch, the package's `CacheManager.set` writes both the primary entry and a fallback mirror at the same key.
 
@@ -265,7 +265,7 @@ Responses are **`Content-Type: application/json`**.
   "message": "Strapi cache regeneration completed",
   "details": {
     "regenerated": ["strapi-articles"],
-    "skipped": ["strapi-authors", "strapi-roadmaps"],
+    "skipped": ["strapi-authors-v2", "strapi-roadmaps"],
     "errors": [],
     "regeneratedCount": 1,
     "skippedCount": 2
@@ -352,9 +352,9 @@ curl -sS -X POST "${ORIGIN}/api/cache/strapi" \
   -d '{
     "names": [
       "strapi-articles",
-      "strapi-authors",
-      "strapi-team-members",
-      "strapi-card-members",
+      "strapi-authors-v2",
+      "strapi-team-members-v2",
+      "strapi-card-members-v2",
       "strapi-article-my-post-slug"
     ]
   }'
@@ -389,8 +389,9 @@ If you invoke this logic from tooling or scripts **inside this codebase**:
 
 ## Related routes
 
-| Route                               | Role                                                                                                                                      |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/webhooks/strapi-content` | Strapi CMS webhook: invalidates primary cache by tag (fallback preserved by design) and re-warms the affected fetchers via `onRevalidate` |
-| `GET /api/cache`                    | Inspect cache filenames and TTL metadata                                                                                                  |
-| `GET /api/cache/:name`              | Full JSON for one cache key (`source` query: main, fallback, auto)                                                                        |
+| Route                                | Role                                                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/webhooks/strapi-content`  | Legacy Strapi webhook: still authenticated, but no site content comes from Strapi any more, so it warms nothing. Remove with Strapi. |
+| `POST /api/webhooks/payload-content` | Payload CMS webhook: invalidates primary cache by tag and re-warms articles, authors/team/cards or twins posts                       |
+| `GET /api/cache`                     | Inspect cache filenames and TTL metadata                                                                                             |
+| `GET /api/cache/:name`               | Full JSON for one cache key (`source` query: main, fallback, auto)                                                                   |

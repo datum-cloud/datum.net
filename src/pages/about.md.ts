@@ -3,14 +3,14 @@
 //   - src/data/about.ts                  (AboutHero, FoundingInsight, ExploreCards copy)
 //   - src/content/about/companies.mdx    (AboutHero — title + logo list)
 //   - src/content/about/investors.mdx    (Investors — title + logo list)
-//   - Strapi twins posts                 (TwinsInTheLoop — same source as the component)
+//   - CMS twins posts                    (TwinsInTheLoop — same source as the component)
 // The team roster moved to /about/team (see about/team.md.ts). Any edit to
 // those sources updates this endpoint on next request.
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
-import { fetchStrapiTwinsPosts } from '@libs/strapi/twinsPosts';
+import { fetchTwinsPosts } from '@libs/cms/twinsPosts';
 import { explore, foundingInsight, hero, twinsInTheLoop } from '@data/about';
 import { formatOrdinalDate } from '@utils/dateUtils';
 import { toAsciiMarkdown } from '@utils/markdownExport';
@@ -65,7 +65,7 @@ export const GET: APIRoute = async () => {
       );
     }
 
-    const posts = await fetchStrapiTwinsPosts();
+    const posts = await fetchTwinsPosts();
     if (posts.length) {
       sections.push(`## ${twinsInTheLoop.title}`, '', twinsInTheLoop.description, '');
       for (const post of posts) {

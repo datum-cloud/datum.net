@@ -1,12 +1,12 @@
 // Dynamic markdown export of /about/team. Reads the same sources the rendered
 // page consumes:
 //   - src/data/about.ts   (header copy)
-//   - Strapi team members (TeamGrid — same source as the component)
-// A team-member change in Strapi updates this endpoint on next request.
+//   - CMS team members (TeamGrid — same source as the component)
+// A team-member change in the CMS updates this endpoint on next request.
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import { getStrapiTeamMembers } from '@libs/strapi';
+import { getTeamMembers } from '@libs/cms/authors';
 import { team, teamDescription } from '@data/about';
 import { toAsciiMarkdown } from '@utils/markdownExport';
 import { markdownSeoHeaders } from '@utils/pageMarkdown';
@@ -15,7 +15,7 @@ export const GET: APIRoute = async () => {
   try {
     const sections: string[] = [`# ${team.title}`, '', teamDescription, ''];
 
-    const teamMembers = await getStrapiTeamMembers();
+    const teamMembers = await getTeamMembers();
     if (teamMembers.length) {
       for (const member of teamMembers) {
         const title = member.title ? ` - ${member.title}` : '';

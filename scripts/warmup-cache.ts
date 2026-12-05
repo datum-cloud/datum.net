@@ -66,15 +66,21 @@ async function warmup(): Promise<void> {
     console.warn('[warmup-cache] CMS failed:', err instanceof Error ? err.message : err);
   }
 
-  // Strapi: authors, team
+  // CMS: authors, team, /hello cards, twins posts
   try {
-    const { fetchStrapiAuthors, getStrapiTeamMembers } = await import('../src/libs/strapi/index');
+    const { fetchAuthors, getTeamMembers, getCardMembers } =
+      await import('../src/libs/cms/authors');
+    const { fetchTwinsPosts } = await import('../src/libs/cms/twinsPosts');
 
-    await fetchStrapiAuthors();
-    await getStrapiTeamMembers();
-    console.log(`[warmup-cache] Strapi: authors, team`);
+    const authors = await fetchAuthors();
+    await getTeamMembers();
+    await getCardMembers();
+    const twins = await fetchTwinsPosts();
+    console.log(
+      `[warmup-cache] CMS: ${authors.length} authors, team, cards, ${twins.length} twins posts`
+    );
   } catch (err) {
-    console.warn('[warmup-cache] Strapi failed:', err instanceof Error ? err.message : err);
+    console.warn('[warmup-cache] CMS authors failed:', err instanceof Error ? err.message : err);
   }
 
   // GitHub: roadmap milestones (datum-cloud/enhancements)

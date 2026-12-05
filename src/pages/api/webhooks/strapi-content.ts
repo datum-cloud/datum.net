@@ -20,22 +20,14 @@ import { payloadTooLargeResponse, readBodyWithLimit } from '@libs/readBodyWithLi
 import { isSafeSlugSegment } from '@libs/strapi/slug';
 import { createWebhookHandler } from '@datum-cloud/strapi-revalidate';
 import type { WebhookEvent } from '@datum-cloud/strapi-revalidate';
-import { cache, config, deleteFallbackCache } from '@libs/strapi/_runtime';
-import { fetchStrapiTwinsPosts, TWINS_POSTS_CACHE_KEY } from '@libs/strapi/twinsPosts';
-import {
-  fetchStrapiAuthors,
-  getStrapiTeamMembers,
-  getStrapiCardMembers,
-} from '@libs/strapi/authors';
+import { cache, config } from '@libs/strapi/_runtime';
 
-/**
- * Primary cache keys — must stay aligned with the Strapi fetcher modules.
- * Blog articles now come from Payload and are refreshed by `payload-content.ts`.
+/*
+ * Blog articles, authors and twins posts now all come from the Payload CMS and are refreshed by
+ * `payload-content.ts`. No Strapi model is read by the site any more, so this endpoint only
+ * verifies and acknowledges events (tag invalidation in the package is harmless) until the
+ * Strapi webhook is removed and Strapi is retired.
  */
-const AUTHORS_CACHE_KEY = 'strapi-authors';
-const AUTHOR_SLUG_CACHE_PREFIX = 'strapi-author-slug-';
-/** Strapi events that mean "the entry no longer exists". */
-const DELETE_EVENTS = new Set(['entry.delete', 'entry.unpublish']);
 
 const WEBHOOK_AUTH_HEADERS = [
   'authorization',
@@ -120,16 +112,7 @@ function logWebhookResponse(status: number, body: unknown): void {
   console.log('[Webhook] Response', { status, body });
 }
 
-async function assertPrimaryCache(key: string, label: string): Promise<void> {
-  const value = await cache.get(key);
-  if (value === null) {
-    throw new Error(`Cache warm failed: primary cache miss for ${label} (${key})`);
-  }
-}
-
 async function warmAfterRevalidate(event: WebhookEvent): Promise<void> {
-  const isDelete = DELETE_EVENTS.has(event.event);
-
   // The slug becomes a file-cache key (FileCacheDriver joins keys into paths),
   // so a slug with `/`, `\` or `..` could unlink or write files outside the
   // cache directory. Same rule the /api/cache/strapi route already applies.
@@ -137,27 +120,9 @@ async function warmAfterRevalidate(event: WebhookEvent): Promise<void> {
     throw new Error(`Rejected unsafe slug "${event.slug}"`);
   }
 
-  switch (event.model) {
-    case 'author': {
-      // Order matters: refresh the source list first so derived caches are
-      // computed from fresh data when getStrapiTeamMembers/getStrapiCardMembers run.
-      await fetchStrapiAuthors();
-      await Promise.all([getStrapiTeamMembers(), getStrapiCardMembers()]);
-      await assertPrimaryCache(AUTHORS_CACHE_KEY, 'authors list');
-      if (isDelete && event.slug) {
-        // Same authoritative-deletion reasoning as the article case above.
-        await deleteFallbackCache(`${AUTHOR_SLUG_CACHE_PREFIX}${event.slug}`);
-      }
-      break;
-    }
-    case 'twins-post': {
-      await fetchStrapiTwinsPosts();
-      await assertPrimaryCache(TWINS_POSTS_CACHE_KEY, 'twins posts list');
-      break;
-    }
-    default:
-      console.warn(`[Webhook] No warm strategy for model "${event.model}"`);
-  }
+  console.warn(
+    `[Webhook] Strapi model "${event.model}" is no longer read by the site; nothing to warm`
+  );
 }
 
 const handle = createWebhookHandler({

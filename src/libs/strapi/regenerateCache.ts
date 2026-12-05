@@ -18,12 +18,16 @@ import { cache, deletePrimaryCacheByPrefix } from './_runtime';
 import { isSafeSlugSegment } from './slug';
 import { fetchArticles, fetchArticleBySlug } from '../cms/articles';
 import {
-  fetchStrapiAuthors,
-  fetchStrapiAuthorBySlug,
-  getStrapiTeamMembers,
-  getStrapiCardMembers,
-} from './authors';
-import { fetchStrapiTwinsPosts, TWINS_POSTS_CACHE_KEY } from './twinsPosts';
+  AUTHORS_CACHE_KEY,
+  AUTHOR_SLUG_CACHE_PREFIX,
+  CARD_MEMBERS_CACHE_KEY,
+  TEAM_MEMBERS_CACHE_KEY,
+  fetchAuthors,
+  fetchAuthorBySlug,
+  getTeamMembers,
+  getCardMembers,
+} from '../cms/authors';
+import { fetchTwinsPosts, TWINS_POSTS_CACHE_KEY } from '../cms/twinsPosts';
 import {
   GITHUB_BACKLOG_CACHE_KEY,
   forceRegenerateGitHubBacklog,
@@ -42,10 +46,6 @@ const ARTICLES_CACHE_KEY = 'strapi-articles';
 export const ARTICLE_CACHE_PREFIX = 'strapi-article-';
 /** Force-regen wildcard: delete every primary key with prefix `strapi-article-`. */
 export const ARTICLE_CACHE_WILDCARD = `${ARTICLE_CACHE_PREFIX}*` as const;
-const AUTHORS_CACHE_KEY = 'strapi-authors';
-const AUTHOR_SLUG_CACHE_PREFIX = 'strapi-author-slug-';
-const TEAM_MEMBERS_CACHE_KEY = 'strapi-team-members';
-const CARD_MEMBERS_CACHE_KEY = 'strapi-card-members';
 /** Allowed exact Strapi cache key names for force regeneration (excluding per-article keys). */
 export const STRAPI_FORCE_REGENERATE_KEYS = [
   ARTICLES_CACHE_KEY,
@@ -151,19 +151,19 @@ export async function forceRegenerateStrapiCache(
           regenerated.push(name);
           break;
         case AUTHORS_CACHE_KEY:
-          await fetchStrapiAuthors();
+          await fetchAuthors();
           regenerated.push(name);
           break;
         case TEAM_MEMBERS_CACHE_KEY:
-          await getStrapiTeamMembers();
+          await getTeamMembers();
           regenerated.push(name);
           break;
         case CARD_MEMBERS_CACHE_KEY:
-          await getStrapiCardMembers();
+          await getCardMembers();
           regenerated.push(name);
           break;
         case TWINS_POSTS_CACHE_KEY:
-          await fetchStrapiTwinsPosts();
+          await fetchTwinsPosts();
           regenerated.push(name);
           break;
         case GITHUB_ROADMAPS_CACHE_KEY:
@@ -185,9 +185,9 @@ export async function forceRegenerateStrapiCache(
             }
           } else if (isAuthorSlugCacheKey(name)) {
             const slug = name.slice(AUTHOR_SLUG_CACHE_PREFIX.length).trim();
-            const author = await fetchStrapiAuthorBySlug(slug);
+            const author = await fetchAuthorBySlug(slug);
             if (!author) {
-              errors.push(`${name}: Author not found or Strapi unavailable`);
+              errors.push(`${name}: Author not found or CMS unavailable`);
             } else {
               regenerated.push(name);
             }
@@ -228,10 +228,10 @@ export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult
   };
 
   await tryWarm(ARTICLES_CACHE_KEY, fetchArticles);
-  await tryWarm(AUTHORS_CACHE_KEY, fetchStrapiAuthors);
-  await tryWarm(TEAM_MEMBERS_CACHE_KEY, getStrapiTeamMembers);
-  await tryWarm(CARD_MEMBERS_CACHE_KEY, getStrapiCardMembers);
-  await tryWarm(TWINS_POSTS_CACHE_KEY, fetchStrapiTwinsPosts);
+  await tryWarm(AUTHORS_CACHE_KEY, fetchAuthors);
+  await tryWarm(TEAM_MEMBERS_CACHE_KEY, getTeamMembers);
+  await tryWarm(CARD_MEMBERS_CACHE_KEY, getCardMembers);
+  await tryWarm(TWINS_POSTS_CACHE_KEY, fetchTwinsPosts);
 
   if (await isGitHubBacklogCached()) {
     skipped.push(GITHUB_BACKLOG_CACHE_KEY);
@@ -277,7 +277,7 @@ export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult
   }
 
   // Per-author cache, restricted to authors who have at least one article
-  const authors = await fetchStrapiAuthors();
+  const authors = await fetchAuthors();
   for (const author of authors) {
     if (!authorIdsWithArticles.has(author.documentId) || !author.slug) continue;
     if (!isSafeSlugSegment(author.slug)) {
@@ -285,7 +285,7 @@ export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult
       continue;
     }
     const slugKey = `${AUTHOR_SLUG_CACHE_PREFIX}${author.slug}`;
-    await tryWarm(slugKey, () => fetchStrapiAuthorBySlug(author.slug as string));
+    await tryWarm(slugKey, () => fetchAuthorBySlug(author.slug as string));
   }
 
   return { regenerated, skipped, errors, clearedDetails: [] };

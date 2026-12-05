@@ -78,7 +78,7 @@ Reusable UI components organized by feature:
 - `FoundingInsight.astro` - Scroll-driven photo collage + founding insight copy (`module-collage.js`)
 - `Investors.astro` - Investors logo grid
 - `ExploreCards.astro` - Team / Work with us / In the wild cards with tab strip
-- `TwinsInTheLoop.astro` - Latest "Twins in the Loop" posts (Strapi `twins-post`)
+- `TwinsInTheLoop.astro` - Latest "Twins in the Loop" posts (Payload `twins-posts`)
 - `TeamGrid.astro` / `TeamGridSkeleton.astro` - /about/team department tabs + grid (Strapi-backed) with loading skeleton
 - `ProfileModal.astro` - Profile modal component
 
@@ -235,10 +235,9 @@ Reusable utility libraries:
 - `postgres.ts` - Postgres client
 - `safeRedirect.ts` - Restricts redirect targets to same-origin paths
 - `string.ts` - String helpers
-- `cms/` - Payload CMS client for the blog (`client.ts` REST client, `mapper.ts` post -> article shape, `articles.ts` cached fetchers, `webhook.ts` signature check, `config.ts`)
+- `cms/` - Payload CMS client for all site content (`client.ts` REST client, `mapper.ts` Payload -> `Strapi*` shapes, cached fetchers `articles.ts`, `authors.ts`, `avatarVariants.ts`, `twinsPosts.ts`, `webhook.ts` signature check, `config.ts`)
 - `strapi/` - Strapi CMS client
   - `_runtime.ts` - Shared runtime helpers
-  - `authors.ts` - Author queries
   - `drivers/` - Cache driver backends (`redis.ts`, `resilient.ts`)
   - `graphqlPagination.ts` - GraphQL pagination helper
   - `httpCache.ts` - HTTP-level caching
@@ -253,7 +252,8 @@ File-based routes. Notable routes beyond the obvious top-level pages:
 
 - `api/` - API routes
   - `api/cache/index.ts` / `api/cache/[name].ts` / `api/cache/strapi.ts` - Cache inventory (**GET**), single-key JSON (**GET** `/api/cache/:name`), Strapi regenerate (**POST**); see [STRAPI_CACHE_API.md](./STRAPI_CACHE_API.md)
-  - `api/webhooks/strapi-content.ts` - Strapi content-change webhook
+  - `api/webhooks/strapi-content.ts` - legacy Strapi webhook (warms nothing; remove with Strapi)
+  - `api/webhooks/payload-content.ts` - Payload CMS content-change webhook (articles, authors, twins posts)
   - `api/webhooks/payload-content.ts` - Payload CMS content-change webhook (blog articles, HMAC-signed)
 - `blog/`, `authors/`, `roadmap/`, `download/` - Dynamic listing/detail pages, each with a matching `*.md.ts` markdown-export route
 - `dev/` - `build.astro`, `info.astro` - Build status/info pages
@@ -288,7 +288,6 @@ TypeScript type definitions:
 
 Utility functions:
 
-- `authorUtils.ts` - Author utilities
 - `blogPagination.ts` - Blog pagination helpers
 - `collectionUtils.ts` - Collection utilities
 - `dateUtils.ts` - Date utilities

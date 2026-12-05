@@ -2,11 +2,9 @@
 import SectionEyebrow from '@components/SectionEyebrow.astro';
 import SectionLine from '@components/SectionLine.astro';
 import Icon from '@components/Icon.astro';
-import {
-  fetchStrapiAuthorBySlug,
-  getHelloPineForgeAvatarUrl,
-  getStrapiMediaUrl,
-} from '@libs/strapi';
+import { getStrapiMediaUrl } from '@libs/strapi';
+import { fetchAuthorBySlug } from '@libs/cms/authors';
+import { getHelloPineForgeAvatarUrl } from '@libs/cms/avatarVariants';
 import { operators, whyDatum } from '@data/dedicatedCloud';
 import ModuleConnector from '@components/home/ModuleConnector.astro';
 import DigitalRealtyLogo from '@assets/logos/dc-partners/digitalrealty.svg';
@@ -39,7 +37,7 @@ function initials(name: string): string {
 // clashing square here. Anyone without a pine-forge upload gets an initials tile.
 const people = await Promise.all(
   operators.items.map(async (person) => {
-    const author = await fetchStrapiAuthorBySlug(person.slug);
+    const author = await fetchAuthorBySlug(person.slug);
     const pineForgePath = await getHelloPineForgeAvatarUrl(person.slug);
     return {
       ...person,

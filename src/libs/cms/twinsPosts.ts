@@ -10,7 +10,7 @@
  *   The `-v2` suffix keeps the list cached from Strapi from being served after the switch.
  */
 
-import { cache } from '../strapi/_runtime';
+import { cache } from '../cache/runtime';
 import { payloadGet, type PayloadList } from './client';
 import { mapTwinsPost, type PayloadTwinsPost } from './mapper';
 import type { StrapiTwinsPost } from '../../types/strapi';

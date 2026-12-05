@@ -15,7 +15,7 @@
  * from being served after the switch.
  */
 
-import { cache } from '../strapi/_runtime';
+import { cache } from '../cache/runtime';
 import { payloadGet, payloadGetAll, type PayloadList } from './client';
 import { mapAuthorFull, type PayloadAuthorFull } from './mapper';
 import type { StrapiAuthorFull } from '../../types/strapi';

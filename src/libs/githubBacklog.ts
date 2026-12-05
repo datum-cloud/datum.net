@@ -33,9 +33,9 @@
  * via the `graph()` helper in `src/libs/github.ts`.
  */
 
-import { FileCacheDriver } from '@datum-cloud/strapi-revalidate';
+import { FileCacheDriver } from './cache/drivers/file';
 import { graph } from './github';
-import { isRedisReady, redisClient, redisKeyPrefix } from './strapi/_runtime';
+import { isRedisReady, redisClient, redisKeyPrefix } from './cache/runtime';
 
 /**
  * Project "Status" options shown on the roadmap — the same names as the board's

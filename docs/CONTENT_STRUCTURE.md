@@ -2,7 +2,7 @@
 
 This document provides a detailed overview of the content organization in `src/content/`.
 
-> Blog posts and author profiles are **not** stored here — they're sourced live from Strapi CMS via `src/libs/strapi/` (see `articles.ts`, `authors.ts`) and rendered by the `*Strapi.astro` components. This directory only holds locally-authored content collections.
+> Blog posts and author profiles are **not** stored here — they're sourced live from the Payload CMS via `src/libs/cms/` (see `articles.ts`, `authors.ts`) and rendered by the `*Strapi.astro` components (historical name). This directory only holds locally-authored content collections.
 
 ```
 src/content/

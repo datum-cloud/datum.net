@@ -194,8 +194,8 @@ preview needs:
 
 `preview.sh check-secret` applies the same strict validation as
 `deploy-datum.yml` before every deploy: the required keys exist (`API_URL`,
-`APP_ID`, `APP_INSTALLATION_ID`, `APP_PRIVATE_KEY`, `STRAPI_URL`,
-`STRAPI_TOKEN`, `STRAPI_WEBHOOK_SECRET`), and every value is non-empty ASCII
+`APP_ID`, `APP_INSTALLATION_ID`, `APP_PRIVATE_KEY`, `STRAPI_WEBHOOK_SECRET`,
+`PAYLOAD_URL`, `PAYLOAD_API_KEY`), and every value is non-empty ASCII
 text, with newlines allowed only in `APP_PRIVATE_KEY`. Values are never printed.
 Whether the site boots with fewer keys is **unverified**; shrink the list once a
 preview runs.

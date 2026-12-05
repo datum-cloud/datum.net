@@ -8,7 +8,7 @@ import {
   regenerateStrapiCacheIfMissing,
   forceRegenerateStrapiCache,
   validateStrapiForceRegenerateRequest,
-} from '@libs/strapi/regenerateCache';
+} from '@libs/cache/regenerateCache';
 
 export const POST: APIRoute = async ({ request }) => {
   if (request.method !== 'POST') {

@@ -6,9 +6,9 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
 import { fetchArticles } from '@libs/cms/articles';
-import type { StrapiArticle } from '@libs/strapi';
+import type { StrapiArticle } from '@/src/types/strapi';
 import { markdownSeoHeaders, renderEntryMarkdown } from '@utils/pageMarkdown';
-import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
+import { SSR_CACHE_CONTROL } from '@libs/cache/httpCache';
 
 function formatDate(d?: string): string {
   if (!d) return '';
@@ -43,7 +43,7 @@ export const GET: APIRoute = async () => {
     return new Response(body, {
       headers: {
         'Content-Type': 'text/markdown; charset=utf-8',
-        'Cache-Control': STRAPI_SSR_CACHE_CONTROL,
+        'Cache-Control': SSR_CACHE_CONTROL,
         ...markdownSeoHeaders(canonicalUrl),
       },
     });

@@ -1,4 +1,4 @@
-// src/libs/strapi/slug.ts
+// src/libs/cache/slug.ts
 
 /**
  * True when `slug` is a single path segment that is safe to embed in a file

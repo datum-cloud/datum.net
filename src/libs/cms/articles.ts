@@ -3,7 +3,7 @@
  * Blog articles from the Payload CMS.
  *
  * Replaces the Strapi article fetchers. Cache duties still go through the shared
- * `cache` from `libs/strapi/_runtime.ts` (Redis/file primary + persistent fallback), and the
+ * `cache` from `libs/cache/runtime.ts` (Redis/file primary + persistent fallback), and the
  * cache keys are unchanged so the admin cache API, cache viewer and docs stay valid:
  *   `strapi-articles`           full list (tag `articles`)
  *   `strapi-article-<slug>`     one article (tag `article:<slug>`)
@@ -14,7 +14,7 @@
  */
 
 import { getReadingTimeMinutesFromContent } from '@libs/string';
-import { cache } from '../strapi/_runtime';
+import { cache } from '../cache/runtime';
 import { payloadGet, payloadGetAll, type PayloadList } from './client';
 import { mapPostToArticle, type PayloadPost } from './mapper';
 import type { StrapiArticle } from '../../types/strapi';

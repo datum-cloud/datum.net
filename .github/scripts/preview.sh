@@ -175,7 +175,7 @@ cmd_check_secret() {
   if ! python3 -I -c '
 import base64, json, sys
 required = ["API_URL", "APP_ID", "APP_INSTALLATION_ID", "APP_PRIVATE_KEY",
-            "STRAPI_URL", "STRAPI_TOKEN", "STRAPI_WEBHOOK_SECRET",
+            "STRAPI_WEBHOOK_SECRET",
             "PAYLOAD_URL", "PAYLOAD_API_KEY"]
 multiline = {"APP_PRIVATE_KEY"}
 data = json.load(open(sys.argv[1])).get("data") or {}

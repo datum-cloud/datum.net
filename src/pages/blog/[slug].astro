@@ -14,9 +14,9 @@ import ArticleImageFit from '@components/blog/ArticleImageFit.astro';
 import ModuleConnector from '@components/home/ModuleConnector.astro';
 import SectionLine from '@components/SectionLine.astro';
 import { Breadcrumbs } from 'astro-breadcrumbs';
-import { getStrapiMediaUrl, resolveMarkdownStrapiUrls } from '@libs/strapi';
+import { getStrapiMediaUrl, resolveMarkdownStrapiUrls } from '@/src/types/strapi';
 import { fetchArticles, ensureArticleDetail } from '@libs/cms/articles';
-import type { StrapiBlock } from '@libs/strapi';
+import type { StrapiBlock } from '@/src/types/strapi';
 import { formatShortDate, estimateReadingTime } from '@utils/dateUtils';
 import { getAuthorBgColor } from '@libs/cms/authors';
 import defaultOgImage from '@content/images/og/blog.png';
@@ -24,7 +24,7 @@ import { truncateByWords } from '@libs/string';
 import { renderMarkdownWithExpressiveCode } from '@utils/expressiveCode';
 import { addHeadingIds } from '@utils/articleHeadings';
 import type { ArticleHeading } from '@utils/articleHeadings';
-import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
+import { SSR_CACHE_CONTROL } from '@libs/cache/httpCache';
 import { getBlogListingPageFromNumericSlug, isNumericBlogSlug } from '@utils/blogPagination';
 
 // Additional imports for paginated blog listing
@@ -34,7 +34,7 @@ import { getCollectionEntry } from '@utils/collectionUtils';
 import config from '@data/siteConfig.json';
 
 // Strapi content — server cache invalidates on webhook; keep CDN/browser TTLs short
-Astro.response.headers.set('Cache-Control', STRAPI_SSR_CACHE_CONTROL);
+Astro.response.headers.set('Cache-Control', SSR_CACHE_CONTROL);
 
 const { slug } = Astro.params;
 const slugStr = slug as string;

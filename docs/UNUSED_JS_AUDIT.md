@@ -41,84 +41,82 @@ _None._
 
 ## Candidate unused value exports (functions/const/class)
 
-| Export                              | File                                        | Review |
-| ----------------------------------- | ------------------------------------------- | ------ |
-| `getUniqueDepartments`              | `src/libs/ashby.ts`                         | [ ]    |
-| `getUniqueEmploymentTypes`          | `src/libs/ashby.ts`                         | [ ]    |
-| `getUniqueLocations`                | `src/libs/ashby.ts`                         | [ ]    |
-| `clearSession`                      | `src/libs/auth.ts`                          | [ ]    |
-| `getSession`                        | `src/libs/auth.ts`                          | [ ]    |
-| `filterEventsInNextUtcMonth`        | `src/libs/events.ts`                        | [ ]    |
-| `getEventSlug`                      | `src/libs/events.ts`                        | [ ]    |
-| `clearGitHubBacklogCache`           | `src/libs/githubBacklog.ts`                 | [ ]    |
-| `INCLUDED_BACKLOG_STATUSES`         | `src/libs/githubBacklog.ts`                 | [ ]    |
-| `clearGitHubRoadmapsCache`          | `src/libs/githubRoadmap.ts`                 | [ ]    |
-| `deletePrimaryCacheByPrefix`        | `src/libs/strapi/_runtime.ts`               | [ ]    |
-| `STRAPI_GRAPHQL_PAGE_SIZE`          | `src/libs/strapi/graphqlPagination.ts`      | [ ]    |
-| `STRAPI_FORCE_REGENERATE_KEYS`      | `src/libs/strapi/regenerateCache.ts`        | [ ]    |
-| `validateStrapiForceRegenerateName` | `src/libs/strapi/regenerateCache.ts`        | [ ]    |
-| `ResilientGraphQLStrapiClient`      | `src/libs/strapi/resilientGraphqlClient.ts` | [ ]    |
-| `removeHeaderTags`                  | `src/libs/string.ts`                        | [ ]    |
-| `stripTags`                         | `src/libs/string.ts`                        | [ ]    |
-| `getAuthorBgColor`                  | `src/utils/authorUtils.ts`                  | [ ]    |
-| `getStrapiTeamBgColor`              | `src/utils/authorUtils.ts`                  | [ ]    |
-| `getTeamMembers`                    | `src/utils/authorUtils.ts`                  | [ ]    |
-| `BLOG_LISTING_BASE`                 | `src/utils/blogPagination.ts`               | [ ]    |
-| `getBlogListingPagePath`            | `src/utils/blogPagination.ts`               | [ ]    |
-| `formatRelativeTime`                | `src/utils/dateUtils.ts`                    | [ ]    |
-| `extractFrontmatter`                | `src/utils/llmsUtils.ts`                    | [ ]    |
-| `containsFigureSyntax`              | `src/utils/markdownFigure.ts`               | [ ]    |
-| `makeEntryMarkdownRoute`            | `src/utils/pageMarkdown.ts`                 | [ ]    |
-| `findUrls`                          | `src/utils/string.ts`                       | [ ]    |
-| `hasUrl`                            | `src/utils/string.ts`                       | [ ]    |
+| Export                              | File                                | Review |
+| ----------------------------------- | ----------------------------------- | ------ |
+| `getUniqueDepartments`              | `src/libs/ashby.ts`                 | [ ]    |
+| `getUniqueEmploymentTypes`          | `src/libs/ashby.ts`                 | [ ]    |
+| `getUniqueLocations`                | `src/libs/ashby.ts`                 | [ ]    |
+| `clearSession`                      | `src/libs/auth.ts`                  | [ ]    |
+| `getSession`                        | `src/libs/auth.ts`                  | [ ]    |
+| `filterEventsInNextUtcMonth`        | `src/libs/events.ts`                | [ ]    |
+| `getEventSlug`                      | `src/libs/events.ts`                | [ ]    |
+| `clearGitHubBacklogCache`           | `src/libs/githubBacklog.ts`         | [ ]    |
+| `INCLUDED_BACKLOG_STATUSES`         | `src/libs/githubBacklog.ts`         | [ ]    |
+| `clearGitHubRoadmapsCache`          | `src/libs/githubRoadmap.ts`         | [ ]    |
+| `deletePrimaryCacheByPrefix`        | `src/libs/cache/runtime.ts`         | [ ]    |
+| `FORCE_REGENERATE_KEYS`             | `src/libs/cache/regenerateCache.ts` | [ ]    |
+| `validateStrapiForceRegenerateName` | `src/libs/cache/regenerateCache.ts` | [ ]    |
+| `removeHeaderTags`                  | `src/libs/string.ts`                | [ ]    |
+| `stripTags`                         | `src/libs/string.ts`                | [ ]    |
+| `getAuthorBgColor`                  | `src/utils/authorUtils.ts`          | [ ]    |
+| `getStrapiTeamBgColor`              | `src/utils/authorUtils.ts`          | [ ]    |
+| `getTeamMembers`                    | `src/utils/authorUtils.ts`          | [ ]    |
+| `BLOG_LISTING_BASE`                 | `src/utils/blogPagination.ts`       | [ ]    |
+| `getBlogListingPagePath`            | `src/utils/blogPagination.ts`       | [ ]    |
+| `formatRelativeTime`                | `src/utils/dateUtils.ts`            | [ ]    |
+| `extractFrontmatter`                | `src/utils/llmsUtils.ts`            | [ ]    |
+| `containsFigureSyntax`              | `src/utils/markdownFigure.ts`       | [ ]    |
+| `makeEntryMarkdownRoute`            | `src/utils/pageMarkdown.ts`         | [ ]    |
+| `findUrls`                          | `src/utils/string.ts`               | [ ]    |
+| `hasUrl`                            | `src/utils/string.ts`               | [ ]    |
 
 ## Candidate unused type / interface exports
 
 Higher false-positive rate — types may only be used via inference or `import type` in ways the scanner missed.
 
-| Export                        | File                                   | Review |
-| ----------------------------- | -------------------------------------- | ------ |
-| `MeterBar`                    | `src/data/compute.ts`                  | [ ]    |
-| `TerminalBlock`               | `src/data/compute.ts`                  | [ ]    |
-| `TerminalContent`             | `src/data/compute.ts`                  | [ ]    |
-| `BuiltForYouItem`             | `src/data/dedicatedCloud.ts`           | [ ]    |
-| `ChecklistItem`               | `src/data/dedicatedCloud.ts`           | [ ]    |
-| `Operator`                    | `src/data/dedicatedCloud.ts`           | [ ]    |
-| `ComparisonRow`               | `src/data/dns.ts`                      | [ ]    |
-| `DomainStep`                  | `src/data/dns.ts`                      | [ ]    |
-| `IconItem`                    | `src/data/dns.ts`                      | [ ]    |
-| `AshbyCompensation`           | `src/libs/ashby.ts`                    | [ ]    |
-| `AshbyFetchResult`            | `src/libs/ashby.ts`                    | [ ]    |
-| `AshbyJobBoardResponse`       | `src/libs/ashby.ts`                    | [ ]    |
-| `AshbyLocation`               | `src/libs/ashby.ts`                    | [ ]    |
-| `GroupedJobs`                 | `src/libs/ashby.ts`                    | [ ]    |
-| `CacheEntry`                  | `src/libs/cacheViewer.ts`              | [ ]    |
-| `CacheEntryByName`            | `src/libs/cacheViewer.ts`              | [ ]    |
-| `CacheViewerData`             | `src/libs/cacheViewer.ts`              | [ ]    |
-| `GetCacheEntryResult`         | `src/libs/cacheViewer.ts`              | [ ]    |
-| `RoadmapProps`                | `src/libs/datum.ts`                    | [ ]    |
-| `EventHostsGuests`            | `src/libs/events.ts`                   | [ ]    |
-| `GeoAddress`                  | `src/libs/events.ts`                   | [ ]    |
-| `GroupedRoadmaps`             | `src/libs/githubRoadmap.ts`            | [ ]    |
-| `K8sClientConfig`             | `src/libs/k8s-client.ts`               | [ ]    |
-| `K8sMetadata`                 | `src/libs/k8s-client.ts`               | [ ]    |
-| `ResilientCacheDriverOptions` | `src/libs/strapi/drivers/resilient.ts` | [ ]    |
-| `RegenerateResult`            | `src/libs/strapi/regenerateCache.ts`   | [ ]    |
-| `ArticleProps`                | `src/types/common.ts`                  | [ ]    |
-| `AsideProps`                  | `src/types/common.ts`                  | [ ]    |
-| `BreadcrumbItem`              | `src/types/common.ts`                  | [ ]    |
-| `ContentProps`                | `src/types/common.ts`                  | [ ]    |
-| `HandbookProps`               | `src/types/common.ts`                  | [ ]    |
-| `NotFoundProps`               | `src/types/common.ts`                  | [ ]    |
-| `PaginationProps`             | `src/types/common.ts`                  | [ ]    |
-| `NotificationSpec`            | `src/types/k8s-resources.ts`           | [ ]    |
-| `NavFooterDocsSection`        | `src/types/navigation.ts`              | [ ]    |
-| `NavSection`                  | `src/types/navigation.ts`              | [ ]    |
-| `StrapiImageFormat`           | `src/types/strapi.ts`                  | [ ]    |
-| `StrapiSeo`                   | `src/types/strapi.ts`                  | [ ]    |
-| `NormalizedTeamMember`        | `src/utils/authorUtils.ts`             | [ ]    |
-| `MarkdownSource`              | `src/utils/markdownRegistry.ts`        | [ ]    |
-| `ToYouTubeEmbedUrlOptions`    | `src/utils/youtube.ts`                 | [ ]    |
+| Export                        | File                                  | Review |
+| ----------------------------- | ------------------------------------- | ------ |
+| `MeterBar`                    | `src/data/compute.ts`                 | [ ]    |
+| `TerminalBlock`               | `src/data/compute.ts`                 | [ ]    |
+| `TerminalContent`             | `src/data/compute.ts`                 | [ ]    |
+| `BuiltForYouItem`             | `src/data/dedicatedCloud.ts`          | [ ]    |
+| `ChecklistItem`               | `src/data/dedicatedCloud.ts`          | [ ]    |
+| `Operator`                    | `src/data/dedicatedCloud.ts`          | [ ]    |
+| `ComparisonRow`               | `src/data/dns.ts`                     | [ ]    |
+| `DomainStep`                  | `src/data/dns.ts`                     | [ ]    |
+| `IconItem`                    | `src/data/dns.ts`                     | [ ]    |
+| `AshbyCompensation`           | `src/libs/ashby.ts`                   | [ ]    |
+| `AshbyFetchResult`            | `src/libs/ashby.ts`                   | [ ]    |
+| `AshbyJobBoardResponse`       | `src/libs/ashby.ts`                   | [ ]    |
+| `AshbyLocation`               | `src/libs/ashby.ts`                   | [ ]    |
+| `GroupedJobs`                 | `src/libs/ashby.ts`                   | [ ]    |
+| `CacheEntry`                  | `src/libs/cacheViewer.ts`             | [ ]    |
+| `CacheEntryByName`            | `src/libs/cacheViewer.ts`             | [ ]    |
+| `CacheViewerData`             | `src/libs/cacheViewer.ts`             | [ ]    |
+| `GetCacheEntryResult`         | `src/libs/cacheViewer.ts`             | [ ]    |
+| `RoadmapProps`                | `src/libs/datum.ts`                   | [ ]    |
+| `EventHostsGuests`            | `src/libs/events.ts`                  | [ ]    |
+| `GeoAddress`                  | `src/libs/events.ts`                  | [ ]    |
+| `GroupedRoadmaps`             | `src/libs/githubRoadmap.ts`           | [ ]    |
+| `K8sClientConfig`             | `src/libs/k8s-client.ts`              | [ ]    |
+| `K8sMetadata`                 | `src/libs/k8s-client.ts`              | [ ]    |
+| `ResilientCacheDriverOptions` | `src/libs/cache/drivers/resilient.ts` | [ ]    |
+| `RegenerateResult`            | `src/libs/cache/regenerateCache.ts`   | [ ]    |
+| `ArticleProps`                | `src/types/common.ts`                 | [ ]    |
+| `AsideProps`                  | `src/types/common.ts`                 | [ ]    |
+| `BreadcrumbItem`              | `src/types/common.ts`                 | [ ]    |
+| `ContentProps`                | `src/types/common.ts`                 | [ ]    |
+| `HandbookProps`               | `src/types/common.ts`                 | [ ]    |
+| `NotFoundProps`               | `src/types/common.ts`                 | [ ]    |
+| `PaginationProps`             | `src/types/common.ts`                 | [ ]    |
+| `NotificationSpec`            | `src/types/k8s-resources.ts`          | [ ]    |
+| `NavFooterDocsSection`        | `src/types/navigation.ts`             | [ ]    |
+| `NavSection`                  | `src/types/navigation.ts`             | [ ]    |
+| `StrapiImageFormat`           | `src/types/strapi.ts`                 | [ ]    |
+| `StrapiSeo`                   | `src/types/strapi.ts`                 | [ ]    |
+| `NormalizedTeamMember`        | `src/utils/authorUtils.ts`            | [ ]    |
+| `MarkdownSource`              | `src/utils/markdownRegistry.ts`       | [ ]    |
+| `ToYouTubeEmbedUrlOptions`    | `src/utils/youtube.ts`                | [ ]    |
 
 ## Root `scripts/` not referenced
 

@@ -22,13 +22,8 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { payloadTooLargeResponse, readBodyWithLimit } from '@libs/readBodyWithLimit';
-import { isSafeSlugSegment } from '@libs/strapi/slug';
-import {
-  cache,
-  config,
-  deleteFallbackCache,
-  deletePrimaryCacheByPrefix,
-} from '@libs/strapi/_runtime';
+import { isSafeSlugSegment } from '@libs/cache/slug';
+import { cache, deleteFallbackCache, deletePrimaryCacheByPrefix } from '@libs/cache/runtime';
 import {
   ARTICLES_CACHE_KEY,
   ARTICLE_CACHE_PREFIX,
@@ -120,7 +115,7 @@ async function applyEvent(payload: CmsWebhookPayload): Promise<void> {
 
 export const POST: APIRoute = async ({ request }) => {
   const startTime = Date.now();
-  const secret = config.webhook?.secret;
+  const secret = process.env.STRAPI_WEBHOOK_SECRET || undefined;
 
   // Fail closed: without a secret this cache-purge endpoint must never be open.
   if (!secret) {

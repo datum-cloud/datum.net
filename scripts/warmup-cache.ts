@@ -3,11 +3,11 @@
 /**
  * Cache warmup script — pre-populates .cache/*.json before build.
  *
- * Fetches from GitHub (stargazer/roadmaps/changelogs, Projects backlog), and Strapi,
+ * Fetches from GitHub (stargazer/roadmaps/changelogs, Projects backlog) and the Payload CMS,
  * then writes to .cache/ so the build can use cached data instead of hitting APIs.
  *
  * Run: pnpm run build:cache (or tsx scripts/warmup-cache.ts)
- * Env: STRAPI_URL, STRAPI_TOKEN, APP_ID, APP_PRIVATE_KEY, APP_INSTALLATION_ID
+ * Env: PAYLOAD_URL, PAYLOAD_API_KEY, APP_ID, APP_PRIVATE_KEY, APP_INSTALLATION_ID
  */
 
 import { loadEnv } from 'vite';

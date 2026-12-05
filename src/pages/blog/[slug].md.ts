@@ -7,8 +7,8 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { ensureArticleDetail } from '@libs/cms/articles';
-import { resolveMarkdownStrapiUrls } from '@libs/strapi';
-import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
+import { resolveMarkdownStrapiUrls } from '@/src/types/strapi';
+import { SSR_CACHE_CONTROL } from '@libs/cache/httpCache';
 import { markdownSeoHeaders } from '@utils/pageMarkdown';
 
 export const GET: APIRoute = async ({ params }) => {
@@ -38,7 +38,7 @@ export const GET: APIRoute = async ({ params }) => {
     return new Response(`${title}${description}${body}`, {
       headers: {
         'Content-Type': 'text/markdown; charset=utf-8',
-        'Cache-Control': STRAPI_SSR_CACHE_CONTROL,
+        'Cache-Control': SSR_CACHE_CONTROL,
         ...markdownSeoHeaders(canonicalUrl),
       },
     });

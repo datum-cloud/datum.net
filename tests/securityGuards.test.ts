@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readBodyWithLimit } from '../src/libs/readBodyWithLimit.ts';
-import { isSafeSlugSegment } from '../src/libs/strapi/slug.ts';
+import { isSafeSlugSegment } from '../src/libs/cache/slug.ts';
 
 function streamingRequest(chunks: Array<string | Uint8Array>): Request {
   const encoder = new TextEncoder();

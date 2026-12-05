@@ -236,25 +236,21 @@ Reusable utility libraries:
 - `safeRedirect.ts` - Restricts redirect targets to same-origin paths
 - `string.ts` - String helpers
 - `cms/` - Payload CMS client for all site content (`client.ts` REST client, `mapper.ts` Payload -> `Strapi*` shapes, cached fetchers `articles.ts`, `authors.ts`, `avatarVariants.ts`, `twinsPosts.ts`, `webhook.ts` signature check, `config.ts`)
-- `strapi/` - Strapi CMS client
-  - `_runtime.ts` - Shared runtime helpers
-  - `drivers/` - Cache driver backends (`redis.ts`, `resilient.ts`)
-  - `graphqlPagination.ts` - GraphQL pagination helper
-  - `httpCache.ts` - HTTP-level caching
-  - `index.ts` - Strapi client exports
+- `cache/` - Server cache for CMS and GitHub data (replaced `@datum-cloud/strapi-revalidate`)
+  - `runtime.ts` - Shared instance: Redis or file primary, persistent file fallback, `.env` merge in dev
+  - `manager.ts` - `CacheManager` (fallback copy of every write, tag invalidation); `types.ts` driver contract
+  - `drivers/` - `file.ts`, `redis.ts`, `resilient.ts` (Redis with file backup)
+  - `httpCache.ts` - `SSR_CACHE_CONTROL` header for SSR routes
   - `regenerateCache.ts` - Cache regeneration (also drives force-regen for the GitHub-sourced roadmap/backlog caches, see `docs/STRAPI_CACHE_API.md`)
-  - `resilientGraphqlClient.ts` - GraphQL client with retries
-  - `drivers/` - Underlying transport drivers
+  - `slug.ts` - Slug guard for file cache keys
 
 ### Pages (`src/pages/`)
 
 File-based routes. Notable routes beyond the obvious top-level pages:
 
 - `api/` - API routes
-  - `api/cache/index.ts` / `api/cache/[name].ts` / `api/cache/strapi.ts` - Cache inventory (**GET**), single-key JSON (**GET** `/api/cache/:name`), Strapi regenerate (**POST**); see [STRAPI_CACHE_API.md](./STRAPI_CACHE_API.md)
-  - `api/webhooks/strapi-content.ts` - legacy Strapi webhook (warms nothing; remove with Strapi)
+  - `api/cache/index.ts` / `api/cache/[name].ts` / `api/cache/strapi.ts` - Cache inventory (**GET**), single-key JSON (**GET** `/api/cache/:name`), cache regenerate (**POST**, historical `strapi` name); see [STRAPI_CACHE_API.md](./STRAPI_CACHE_API.md)
   - `api/webhooks/payload-content.ts` - Payload CMS content-change webhook (articles, authors, twins posts)
-  - `api/webhooks/payload-content.ts` - Payload CMS content-change webhook (blog articles, HMAC-signed)
 - `blog/`, `authors/`, `roadmap/`, `download/` - Dynamic listing/detail pages, each with a matching `*.md.ts` markdown-export route
 - `dev/` - `build.astro`, `info.astro` - Build status/info pages
 - `demo.astro` - Book-a-demo page (renders `components/forms/BookDemo.astro`)

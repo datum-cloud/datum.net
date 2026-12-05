@@ -156,16 +156,8 @@ export interface NormalizedStrapiArticle {
   body?: string;
 }
 
-const strapiUrl = import.meta.env?.STRAPI_URL || process.env.STRAPI_URL;
-const STRAPI_BASE_URL =
-  typeof strapiUrl === 'string' && strapiUrl
-    ? strapiUrl.replace(/\/$/, '')
-    : 'https://grateful-excitement-dfe9d47bad.strapiapp.com';
-
-const strapiAssetsUrl = import.meta.env?.STRAPI_ASSETS_URL || process.env.STRAPI_ASSETS_URL;
-
 /** Map Docker-internal hostnames to browser-reachable URLs in local dev. */
-function resolveBrowserAccessibleStrapiBase(base: string): string {
+function resolveBrowserAccessibleBase(base: string): string {
   try {
     const url = new URL(base);
     if (url.hostname === 'host.docker.internal') {
@@ -178,39 +170,25 @@ function resolveBrowserAccessibleStrapiBase(base: string): string {
   return base.replace(/\/$/, '');
 }
 
-/** Base URL for relative upload paths; CDN/asset host when set, otherwise API origin */
-const STRAPI_MEDIA_BASE_URL = resolveBrowserAccessibleStrapiBase(
-  typeof strapiAssetsUrl === 'string' && strapiAssetsUrl.trim() ? strapiAssetsUrl : STRAPI_BASE_URL
-);
-
 /**
- * Helper to get full image URL from Strapi
+ * Full media URL. CMS media are already absolute (see libs/cms/mapper.ts); a relative path is
+ * resolved against the browser-facing CMS origin (PAYLOAD_PUBLIC_URL / PAYLOAD_URL).
  */
 export function getStrapiMediaUrl(url: string | undefined): string | undefined {
   if (!url) return undefined;
-  // If URL is already absolute, return as-is (rewriting Docker-internal hosts for the browser)
   if (url.startsWith('http://') || url.startsWith('https://')) {
-    return resolveBrowserAccessibleStrapiBase(url);
+    return resolveBrowserAccessibleBase(url);
   }
-  // Relative paths: STRAPI_ASSETS_URL when set, else STRAPI_URL
-  return `${STRAPI_MEDIA_BASE_URL}${url}`;
+  const cmsBase = getCmsPublicUrl();
+  return cmsBase ? `${resolveBrowserAccessibleBase(cmsBase)}${url}` : url;
 }
 
-/**
- * Resolve relative /uploads/ (Strapi) and /api/media/file/ (Payload) URLs in markdown to absolute URLs.
- * Transforms both links [text](/uploads/...) and images ![alt](/uploads/...) so
- * assets served by Strapi load correctly.
- */
+/** Resolve relative Payload media links in markdown (`](/api/media/file/...)`) to absolute URLs. */
 export function resolveMarkdownStrapiUrls(markdown: string): string {
   if (!markdown) return markdown;
-  // Replace ](/uploads/ with ](STRAPI_URL/uploads/ (covers both [link](url) and ![img](url))
-  let resolved = markdown.replace(/\]\(\/uploads\//g, `](${STRAPI_MEDIA_BASE_URL}/uploads/`);
-  // Payload CMS media (blog articles): ](/api/media/file/<name>) -> ](PAYLOAD_URL/api/media/file/...)
   const cmsBase = getCmsPublicUrl();
-  if (cmsBase) {
-    resolved = resolved.replace(/\]\(\/api\/media\/file\//g, `](${cmsBase}/api/media/file/`);
-  }
-  return resolved;
+  if (!cmsBase) return markdown;
+  return markdown.replace(/\]\(\/api\/media\/file\//g, `](${cmsBase}/api/media/file/`);
 }
 
 /**

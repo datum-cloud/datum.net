@@ -13,7 +13,7 @@ import {
   isReleaseInCurrentYear,
 } from '@libs/githubRoadmap';
 import type { RoadmapMilestone } from '@libs/githubRoadmap';
-import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
+import { SSR_CACHE_CONTROL } from '@libs/cache/httpCache';
 import { toAsciiMarkdown } from '@utils/markdownExport';
 import { markdownSeoHeaders } from '@utils/pageMarkdown';
 
@@ -86,7 +86,7 @@ export const GET: APIRoute = async () => {
     return new Response(body, {
       headers: {
         'Content-Type': 'text/markdown; charset=utf-8',
-        'Cache-Control': STRAPI_SSR_CACHE_CONTROL,
+        'Cache-Control': SSR_CACHE_CONTROL,
         ...markdownSeoHeaders(canonicalUrl),
       },
     });

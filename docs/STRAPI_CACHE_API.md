@@ -1,10 +1,10 @@
-# Strapi filesystem cache APIs
+# Server cache APIs
 
-Operational reference for inspecting and rebuilding the Strapi-backed JSON cache files under `.cache/` (primary) and `.cache/strapi-fallback/` (stale-data mirror).
+Operational reference for inspecting and rebuilding the CMS- and GitHub-backed JSON cache files under `.cache/` (primary) and `.cache/strapi-fallback/` (stale-data mirror).
 
-Caching, GraphQL transport, and webhook handling are owned by [`@datum-cloud/strapi-revalidate`](https://www.npmjs.com/package/@datum-cloud/strapi-revalidate). The shared client and cache manager are constructed once in [`src/libs/strapi/_runtime.ts`](../src/libs/strapi/_runtime.ts) and reused by every Strapi fetcher and route in this codebase.
+The cache layer lives in [`src/libs/cache/`](../src/libs/cache/): file and Redis drivers, the `CacheManager` (persistent fallback copy of every write, tag invalidation) and the shared instance in [`runtime.ts`](../src/libs/cache/runtime.ts). It replaced the `@datum-cloud/strapi-revalidate` package and keeps its on-disk format, so existing `.cache` directories stay valid. Nothing reads from Strapi any more.
 
-> **All site content now comes from the Payload CMS, not Strapi:** blog articles, authors/team/cards and `twins-posts`. The fetchers live in [`src/libs/cms/`](../src/libs/cms/) (`articles.ts`, `authors.ts`, `avatarVariants.ts`, `twinsPosts.ts`). Articles keep their cache keys (`strapi-articles`, `strapi-article-<slug>`); the author and twins keys gained a `-v2` suffix (`strapi-authors-v2`, `strapi-team-members-v2`, `strapi-card-members-v2`, `strapi-author-slug-v2-<slug>`, `strapi-twins-posts-v2`) so entries cached from Strapi are never served after the switch. The avatar-variant maps (`strapi-team-avatar-variants-v1`, `strapi-hello-pine-forge-avatars-v2`) are gone: variants are part of the author documents. Changes arrive on [`POST /api/webhooks/payload-content`](../src/pages/api/webhooks/payload-content.ts) (HMAC-signed, see below); the Strapi webhook no longer warms anything. The `strapi-` prefix and the `/api/cache/strapi` name are historical.
+> **All site content now comes from the Payload CMS, not Strapi:** blog articles, authors/team/cards and `twins-posts`. The fetchers live in [`src/libs/cms/`](../src/libs/cms/) (`articles.ts`, `authors.ts`, `avatarVariants.ts`, `twinsPosts.ts`). Articles keep their cache keys (`strapi-articles`, `strapi-article-<slug>`); the author and twins keys gained a `-v2` suffix (`strapi-authors-v2`, `strapi-team-members-v2`, `strapi-card-members-v2`, `strapi-author-slug-v2-<slug>`, `strapi-twins-posts-v2`) so entries cached from Strapi are never served after the switch. The avatar-variant maps (`strapi-team-avatar-variants-v1`, `strapi-hello-pine-forge-avatars-v2`) are gone: variants are part of the author documents. Changes arrive on [`POST /api/webhooks/payload-content`](../src/pages/api/webhooks/payload-content.ts) (HMAC-signed, see below); the Strapi webhook endpoint has been removed. The `strapi-` key prefix, the `.cache/strapi-fallback` folder, the Redis prefix `strapi:`, the `STRAPI_WEBHOOK_SECRET` variable and the `/api/cache/strapi` route are historical names kept so caches, secrets and callers keep working.
 >
 > | Variable             | Purpose                                                                                                                                                                                                      |
 > | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -23,27 +23,14 @@ Caching, GraphQL transport, and webhook handling are owned by [`@datum-cloud/str
 
 ## Prerequisites
 
-| Variable                | Purpose                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| `STRAPI_URL`            | Strapi GraphQL origin (defaults exist in code; set in production).                                     |
-| `STRAPI_TOKEN`          | Bearer token sent on every Strapi request as `Authorization: Bearer …`.                                |
-| `STRAPI_WEBHOOK_SECRET` | Shared secret. Used by the inbound webhook **and** the cache admin API (different headers, see below). |
-| `STRAPI_CACHE_TTL`      | Primary cache TTL in **seconds** (default `2592000` = 30 days).                                        |
-| `STRAPI_TIMEOUT`        | Per-request timeout in **seconds** (default `3`).                                                      |
-| `STRAPI_DEBUG`          | `"true"` to log cache hit/miss and GraphQL retry decisions (default off).                              |
+| Variable                | Purpose                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| `STRAPI_WEBHOOK_SECRET` | Shared secret (historical name): CMS webhook, GitHub webhook and the cache admin API.        |
+| `CACHE_TTL`             | Primary cache TTL in **seconds** (default `2592000` = 30 days). Old name `STRAPI_CACHE_TTL`. |
+| `CACHE_DEBUG`           | `"true"` to log cache hit/miss (default off). Old name `STRAPI_DEBUG`.                       |
+| `REDIS_URL`             | Enables the Redis primary cache; the file cache is used when unset or unreachable.           |
 
-> ⚠️ `STRAPI_CACHE_ENABLED` was removed when the cache layer moved to the package — caching is always on. The env var is ignored.
-
-### Two endpoint families, two header conventions
-
-| Endpoint family                                                    | Header expected                                                                      |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `POST /api/webhooks/strapi-content`                                | `Authorization: Bearer <secret>` (or `X-Strapi-Signature` / `strapi-webhook-secret`) |
-| `GET /api/cache`, `GET /api/cache/:name`, `POST /api/cache/strapi` | `X-Webhook-Secret: <secret>`                                                         |
-
-Both check the same `STRAPI_WEBHOOK_SECRET` value byte-for-byte. The split exists because the inbound webhook is verified by the package handler (which accepts the Strapi-conventional headers above), while the admin endpoints are still verified by the in-repo [`src/libs/cacheApiAuth.ts`](../src/libs/cacheApiAuth.ts).
-
-**Strapi Cloud configuration:** the webhook entry in Strapi must be configured to send `Authorization: Bearer <STRAPI_WEBHOOK_SECRET>` — the legacy `X-Webhook-Secret` header is no longer accepted by the inbound webhook handler.
+The cache admin endpoints (`GET /api/cache`, `GET /api/cache/:name`, `POST /api/cache/strapi`) expect `X-Webhook-Secret: <secret>` ([`src/libs/cacheApiAuth.ts`](../src/libs/cacheApiAuth.ts)). The CMS webhook is HMAC-signed (see above).
 
 ---
 
@@ -127,9 +114,9 @@ curl -sS "${ORIGIN}/api/cache/article-my-post?source=fallback" \
 
 ## Regenerate Strapi cache (`POST /api/cache/strapi`)
 
-Rebuilds cache entries using the same Strapi GraphQL helpers as the site (`fetchArticles`, `fetchAuthors`, `getTeamMembers`, `getCardMembers`, `fetchArticleBySlug`). All helpers route through the shared package-backed cache manager in [`src/libs/strapi/_runtime.ts`](../src/libs/strapi/_runtime.ts), so a successful refetch transparently mirrors to the fallback at the same key.
+Rebuilds cache entries using the same CMS fetchers as the site (`fetchArticles`, `fetchAuthors`, `getTeamMembers`, `getCardMembers`, `fetchArticleBySlug`). All helpers route through the shared package-backed cache manager in [`src/libs/strapi/_runtime.ts`](../src/libs/strapi/_runtime.ts), so a successful refetch transparently mirrors to the fallback at the same key.
 
-**Implementation:** [`src/pages/api/cache/strapi.ts`](../src/pages/api/cache/strapi.ts), [`src/libs/strapi/regenerateCache.ts`](../src/libs/strapi/regenerateCache.ts), [`src/libs/strapi/_runtime.ts`](../src/libs/strapi/_runtime.ts).
+**Implementation:** [`src/pages/api/cache/strapi.ts`](../src/pages/api/cache/strapi.ts), [`src/libs/cache/regenerateCache.ts`](../src/libs/cache/regenerateCache.ts), [`src/libs/strapi/_runtime.ts`](../src/libs/strapi/_runtime.ts).
 
 ### Authentication
 
@@ -228,7 +215,7 @@ The literal key `strapi-article-{slug}` is **not** a real key — substitute you
 - If `REDIS_URL` is **not** set (e.g. local dev), it falls back to a **module-level in-memory `Map`**, scoped to the running process. This cache is lost on every process/dev-server restart and is never shared across instances.
 - `forceRegenerateGitHubRoadmaps()` / `forceRegenerateGitHubBacklog()` clear the Redis key (when present) or the in-memory entry and refetch live from GitHub — they never touch `.cache/` on disk, so `GET /api/cache/:name` will **not** show these keys.
 
-> **TODO:** Pull `github-roadmaps` and `github-backlog` out of `POST /api/cache/strapi` into their own endpoint (e.g. `POST /api/cache/github`). They're grouped here today only because they were bolted onto the existing Strapi force-regen handler (`src/libs/strapi/regenerateCache.ts`) for convenience — the data source, auth needs, and cache backend (Redis/in-memory vs. filesystem) are unrelated to Strapi, and the current naming is misleading to anyone calling this API cold.
+> **TODO:** Pull `github-roadmaps` and `github-backlog` out of `POST /api/cache/strapi` into their own endpoint (e.g. `POST /api/cache/github`). They're grouped here today only because they were bolted onto the existing Strapi force-regen handler (`src/libs/cache/regenerateCache.ts`) for convenience — the data source, auth needs, and cache backend (Redis/in-memory vs. filesystem) are unrelated to Strapi, and the current naming is misleading to anyone calling this API cold.
 
 #### Derived caches (`strapi-team-members-v2`, `strapi-card-members-v2`)
 
@@ -375,23 +362,22 @@ curl -sS -X POST "${ORIGIN}/api/cache/strapi" \
 
 If you invoke this logic from tooling or scripts **inside this codebase**:
 
-| Export                                 | Module                         |
-| -------------------------------------- | ------------------------------ |
-| `regenerateStrapiCacheIfMissing`       | `@libs/strapi/regenerateCache` |
-| `forceRegenerateStrapiCache`           | `@libs/strapi/regenerateCache` |
-| `validateStrapiForceRegenerateRequest` | `@libs/strapi/regenerateCache` |
-| `validateStrapiForceRegenerateName`    | `@libs/strapi/regenerateCache` |
-| `STRAPI_FORCE_REGENERATE_KEYS`         | `@libs/strapi/regenerateCache` |
-| `ARTICLE_CACHE_PREFIX`                 | `@libs/strapi/regenerateCache` |
-| `ARTICLE_CACHE_WILDCARD`               | `@libs/strapi/regenerateCache` |
+| Export                                 | Module                        |
+| -------------------------------------- | ----------------------------- |
+| `regenerateStrapiCacheIfMissing`       | `@libs/cache/regenerateCache` |
+| `forceRegenerateStrapiCache`           | `@libs/cache/regenerateCache` |
+| `validateStrapiForceRegenerateRequest` | `@libs/cache/regenerateCache` |
+| `validateStrapiForceRegenerateName`    | `@libs/cache/regenerateCache` |
+| `FORCE_REGENERATE_KEYS`                | `@libs/cache/regenerateCache` |
+| `ARTICLE_CACHE_PREFIX`                 | `@libs/cache/regenerateCache` |
+| `ARTICLE_CACHE_WILDCARD`               | `@libs/cache/regenerateCache` |
 
 ---
 
 ## Related routes
 
-| Route                                | Role                                                                                                                                 |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `POST /api/webhooks/strapi-content`  | Legacy Strapi webhook: still authenticated, but no site content comes from Strapi any more, so it warms nothing. Remove with Strapi. |
-| `POST /api/webhooks/payload-content` | Payload CMS webhook: invalidates primary cache by tag and re-warms articles, authors/team/cards or twins posts                       |
-| `GET /api/cache`                     | Inspect cache filenames and TTL metadata                                                                                             |
-| `GET /api/cache/:name`               | Full JSON for one cache key (`source` query: main, fallback, auto)                                                                   |
+| Route                                | Role                                                                                                           |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `POST /api/webhooks/payload-content` | Payload CMS webhook: invalidates primary cache by tag and re-warms articles, authors/team/cards or twins posts |
+| `GET /api/cache`                     | Inspect cache filenames and TTL metadata                                                                       |
+| `GET /api/cache/:name`               | Full JSON for one cache key (`source` query: main, fallback, auto)                                             |

@@ -70,7 +70,7 @@ The workload reads the same keys as the production `datum-net` Secret. Create
 
 | Group     | Keys                                                                                                                                                                                                              |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Strapi    | `STRAPI_URL`, `STRAPI_TOKEN`, `STRAPI_WEBHOOK_SECRET`, `STRAPI_CACHE_TTL`, `STRAPI_DEBUG`                                                                                                                         |
+| CMS       | `PAYLOAD_URL`, `PAYLOAD_PUBLIC_URL`, `PAYLOAD_API_KEY`, `STRAPI_WEBHOOK_SECRET` (shared webhook secret), `CACHE_TTL`, `CACHE_DEBUG`                                                                               |
 | GitHub    | `APP_ID`, `APP_INSTALLATION_ID`, `APP_PRIVATE_KEY`, `GITHUB_PAT`                                                                                                                                                  |
 | HelpScout | `HELPSCOUT_DEMO_CLIENT_ID`, `HELPSCOUT_DEMO_CLIENT_SECRET`, `HELPSCOUT_DEMO_MAILBOX_ID`, `HELPSCOUT_DEDICATED_CLOUD_CLIENT_ID`, `HELPSCOUT_DEDICATED_CLOUD_CLIENT_SECRET`, `HELPSCOUT_DEDICATED_CLOUD_MAILBOX_ID` |
 | Other     | `API_URL`, `MODE`, `PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`                                                                                                                                            |
@@ -123,7 +123,7 @@ print("invalid keys:", bad or "none")'
 
 Values like `APP_PRIVATE_KEY` are multi-line PEM, so newlines are allowed there.
 Compare against your `.env` if a key looks wrong, but expect `MODE`,
-`STRAPI_DEBUG` and the reCAPTCHA keys to differ on purpose.
+`CACHE_DEBUG` and the reCAPTCHA keys to differ on purpose.
 
 ## Step 3: Deploy
 
@@ -298,8 +298,8 @@ What the job does, in order:
 2. Installs `datumctl` 0.21.0 and the `compute` plugin v0.12.4, then logs in as a
    service account.
 3. **Checks the Secret strictly** before deploying: the required keys exist
-   (`API_URL`, `APP_ID`, `APP_INSTALLATION_ID`, `APP_PRIVATE_KEY`, `STRAPI_URL`,
-   `STRAPI_TOKEN`, `STRAPI_WEBHOOK_SECRET`), and every value is non-empty ASCII
+   (`API_URL`, `APP_ID`, `APP_INSTALLATION_ID`, `APP_PRIVATE_KEY`,
+   `STRAPI_WEBHOOK_SECRET`, `PAYLOAD_URL`, `PAYLOAD_API_KEY`), and every value is non-empty ASCII
    text. Only `APP_PRIVATE_KEY` may contain newlines. It prints key names only,
    never values. This catches the corrupt values that cause `ConfigurationError`.
 4. Deploys with `HOST=::` and `--env-from-secret` set to the target's Secret

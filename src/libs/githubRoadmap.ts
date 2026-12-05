@@ -17,7 +17,7 @@
  */
 
 import { graph } from './github';
-import { redisClient, redisKeyPrefix } from './strapi/_runtime';
+import { redisClient, redisKeyPrefix } from './cache/runtime';
 
 export interface RoadmapMilestone {
   number: number;

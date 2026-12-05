@@ -31,7 +31,7 @@
     "test:newsletter": "node --test tests/datumServiceAccount.test.ts",
     "test:article": "node --test tests/articleHeadings.test.ts tests/markdownFigure.test.ts",
     "test:security": "node --test tests/securityGuards.test.ts",
-    "test:cms": "node --test tests/cmsWebhook.test.ts tests/cmsMapper.test.ts tests/cmsMedia.test.ts",
+    "test:cms": "node --test tests/cacheManager.test.ts tests/cmsWebhook.test.ts tests/cmsMapper.test.ts tests/cmsMedia.test.ts",
     "test:unit": "pnpm run test:changelog && pnpm run test:newsletter && pnpm run test:article && pnpm run test:security && pnpm run test:cms"
   },
   "dependencies": {
@@ -42,7 +42,6 @@
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/node": "^11.1.14",
     "@astrojs/rss": "^4.0.19",
-    "@datum-cloud/strapi-revalidate": "^0.3.1",
     "@expressive-code/core": "^0.44.4",
     "@kubernetes/client-node": "^1.4.0",
     "@lucide/astro": "^1.41.0",

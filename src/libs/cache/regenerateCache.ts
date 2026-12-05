@@ -1,6 +1,7 @@
-// src/libs/strapi/regenerateCache.ts
+// src/libs/cache/regenerateCache.ts
 /**
- * Regenerate Strapi cache entries on demand.
+ * Regenerate CMS (Payload) cache entries on demand. Key names and the `/api/cache/strapi` route keep
+ * their Strapi-era names so existing caches and callers keep working.
  *
  * Two modes serve the `/api/cache/strapi` admin endpoint:
  *   - `regenerateStrapiCacheIfMissing()` — fills only the entries whose primary
@@ -9,12 +10,12 @@
  *     and refetches every one, regardless of current state. `strapi-article-*`
  *     is a prefix wipe of per-post keys (no refetch).
  *
- * Cache reads/writes go through the shared `cache` manager from `_runtime.ts`
+ * Cache reads/writes go through the shared `cache` manager from `runtime.ts`
  * so tag membership and the fallback mirror stay consistent with the rest of
  * the Strapi module.
  */
 
-import { cache, deletePrimaryCacheByPrefix } from './_runtime';
+import { cache, deletePrimaryCacheByPrefix } from './runtime';
 import { isSafeSlugSegment } from './slug';
 import { fetchArticles, fetchArticleBySlug } from '../cms/articles';
 import {
@@ -47,7 +48,7 @@ export const ARTICLE_CACHE_PREFIX = 'strapi-article-';
 /** Force-regen wildcard: delete every primary key with prefix `strapi-article-`. */
 export const ARTICLE_CACHE_WILDCARD = `${ARTICLE_CACHE_PREFIX}*` as const;
 /** Allowed exact Strapi cache key names for force regeneration (excluding per-article keys). */
-export const STRAPI_FORCE_REGENERATE_KEYS = [
+export const FORCE_REGENERATE_KEYS = [
   ARTICLES_CACHE_KEY,
   AUTHORS_CACHE_KEY,
   TEAM_MEMBERS_CACHE_KEY,
@@ -57,7 +58,7 @@ export const STRAPI_FORCE_REGENERATE_KEYS = [
   GITHUB_BACKLOG_CACHE_KEY,
 ] as const;
 
-const FIXED_FORCE_KEYS = new Set<string>(STRAPI_FORCE_REGENERATE_KEYS);
+const FIXED_FORCE_KEYS = new Set<string>(FORCE_REGENERATE_KEYS);
 
 function isArticleCacheKey(name: string): boolean {
   if (!name.startsWith(ARTICLE_CACHE_PREFIX)) return false;
@@ -179,7 +180,7 @@ export async function forceRegenerateStrapiCache(
             const slug = name.slice(ARTICLE_CACHE_PREFIX.length).trim();
             const article = await fetchArticleBySlug(slug);
             if (!article) {
-              errors.push(`${name}: Article not found or Strapi unavailable`);
+              errors.push(`${name}: Article not found or CMS unavailable`);
             } else {
               regenerated.push(name);
             }
@@ -207,7 +208,7 @@ export async function forceRegenerateStrapiCache(
 /**
  * Regenerate every well-known Strapi cache entry that is currently missing.
  * Populated entries are reported as skipped — useful as a post-deploy warm-up
- * that won't thrash Strapi when the cache is already hot.
+ * that won't thrash the CMS when the cache is already hot.
  */
 export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult> {
   const regenerated: string[] = [];
@@ -266,7 +267,7 @@ export async function regenerateStrapiCacheIfMissing(): Promise<RegenerateResult
   );
 
   for (const article of articles) {
-    // Slugs come from Strapi and become file-cache paths; skip any that could
+    // Slugs come from the CMS and become file-cache paths; skip any that could
     // escape the cache directory instead of trusting the CMS schema.
     if (!isSafeSlugSegment(article.slug)) {
       errors.push(`Skipped article with unsafe slug "${article.slug}"`);

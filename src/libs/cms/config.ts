@@ -2,7 +2,7 @@
 /**
  * Payload CMS connection settings for the blog.
  *
- * Env vars (read lazily so local `.env` merging in `libs/strapi/_runtime.ts` has run):
+ * Env vars (read lazily so local `.env` merging in `libs/cache/runtime.ts` has run):
  *  - PAYLOAD_URL         CMS origin the server calls. On Datum Compute use the private DNS name of the
  *                        CMS instance (http://<instance>.instances.datum.internal:3000): instances cannot
  *                        reach Datum's own public edge (hairpin), but the private network works.

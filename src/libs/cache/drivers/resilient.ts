@@ -1,9 +1,9 @@
-// src/libs/strapi/drivers/resilient.ts
+// src/libs/cache/drivers/resilient.ts
 /**
  * Wraps a primary cache driver (Redis) with a file backup so transient or
  * permanent primary outages degrade to local file cache instead of crashing SSR.
  */
-import type { CacheDriver, CacheSetOptions } from '@datum-cloud/strapi-revalidate';
+import type { CacheDriver, CacheSetOptions } from '../types';
 
 export interface ResilientCacheDriverOptions {
   /** Label used in warning logs (e.g. "Redis"). */
@@ -29,7 +29,7 @@ export class ResilientCacheDriver implements CacheDriver {
 
   private warn(op: string, err: unknown): void {
     const label = this.options.label ?? 'primary cache';
-    console.warn(`[strapi-runtime] ${label} ${op} failed, using file cache backup:`, err);
+    console.warn(`[cache] ${label} ${op} failed, using file cache backup:`, err);
     if (this.options.debug) {
       console.debug(err);
     }

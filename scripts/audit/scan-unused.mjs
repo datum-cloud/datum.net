@@ -341,8 +341,8 @@ function analyzeJs(corpus) {
     'src/actions/index.ts', // Astro actions entry (convention)
   ]);
   const STUB_NOTES = new Map([
-    ['src/libs/strapi/drivers/redis.ts', 'Likely stub / future Redis driver — confirm before delete'],
-    ['src/libs/strapi/drivers/resilient.ts', 'May be wired only from runtime factory — confirm'],
+    ['src/libs/cache/drivers/redis.ts', 'Likely stub / future Redis driver — confirm before delete'],
+    ['src/libs/cache/drivers/resilient.ts', 'May be wired only from runtime factory — confirm'],
   ]);
 
   const unusedModules = [];

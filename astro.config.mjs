@@ -195,11 +195,7 @@ export default defineConfig({
     layout: 'constrained',
     // `image.domains` is fixed at build time, so the CMS host cannot come from the runtime Secret.
     // Override with PAYLOAD_URL at build time, and update the default when the CMS gets its own hostname.
-    domains: [
-      'grateful-excitement-dfe9d47bad.media.strapiapp.com',
-      'images.lumacdn.com',
-      cmsImageHost,
-    ],
+    domains: ['images.lumacdn.com', cmsImageHost],
   },
   integrations: [
     mdx(),

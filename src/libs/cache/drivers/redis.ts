@@ -1,5 +1,5 @@
 /**
- * Redis CacheDriver implementation for @datum-cloud/strapi-revalidate.
+ * Redis CacheDriver implementation (see ../types.ts).
  *
  * The package ships a Redis driver stub that throws on every method.
  * This implementation provides the actual ioredis-backed behaviour.
@@ -8,7 +8,7 @@
  * `deleteByTag` can remove all associated keys atomically without a
  * full key scan.
  */
-import type { CacheDriver, CacheSetOptions } from '@datum-cloud/strapi-revalidate';
+import type { CacheDriver, CacheSetOptions } from '../types';
 import Redis from 'ioredis';
 
 function tagSetKey(tag: string): string {

@@ -31,6 +31,39 @@ const WELL_KNOWN_TYPES = {
   '/.well-known/oauth-authorization-server': 'application/json',
 };
 
+// Mirror of wantsMarkdownRepresentation in server.mjs (production runs standalone
+// with no build step, so neither file can import the other).
+const AGENT_FETCH_UA = /\b(Claude-User|ChatGPT-User|Perplexity-User)\b/i;
+function wantsMarkdownRepresentation(headers) {
+  const accept = headers['accept'] || '';
+  if (!accept.trim()) return AGENT_FETCH_UA.test(headers['user-agent'] || '');
+  const markdownQ = acceptQuality(accept, 'text/markdown');
+  // An explicit text/markdown range decides on its own (q=0 means "not markdown").
+  if (markdownQ.specificity === 2) return markdownQ.q > 0;
+  const htmlQ = acceptQuality(accept, 'text/html');
+  if (htmlQ.specificity === 2 && htmlQ.q > 0) return false;
+  // UA fallback: only when the most specific matching range (text/*, then */*)
+  // permits markdown, so `text/*;q=0, */*;q=1` and JSON-only requests get HTML.
+  return AGENT_FETCH_UA.test(headers['user-agent'] || '') && markdownQ.q > 0;
+}
+
+// q-value of the most specific Accept range matching `type` (RFC 9110 12.5.1).
+// specificity: 2 exact, 1 type/*, 0 */*, -1 no match (q 0).
+function acceptQuality(accept, type) {
+  const [major] = type.split('/');
+  let best = { q: 0, specificity: -1 };
+  for (const part of accept.toLowerCase().split(',')) {
+    const [rawRange, ...params] = part.trim().split(';');
+    const range = rawRange.trim();
+    const specificity = range === type ? 2 : range === major + '/*' ? 1 : range === '*/*' ? 0 : -1;
+    if (specificity <= best.specificity) continue;
+    const qParam = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
+    const q = qParam ? parseFloat(qParam.slice(2)) : 1;
+    best = { q: Number.isNaN(q) ? 0 : q, specificity };
+  }
+  return best;
+}
+
 // Merge one or more tokens into an existing Vary header value without
 // duplicating anything already present. Kept in sync with the identical
 // helper in server.mjs (that one runs standalone in production with no
@@ -87,14 +120,13 @@ function wellKnownDevPlugin() {
         // the client sends Accept: text/markdown. In production server.mjs handles
         // this; this branch makes it work in the Vite dev server where raw request
         // headers are accessible but Astro middleware cannot read them.
-        const accept = req.headers['accept'] || '';
-        if (accept.includes('text/markdown') && url) {
+        if (wantsMarkdownRepresentation(req.headers) && url) {
           const mdPath = url.endsWith('/') ? url + 'index.md' : url + '.md';
           const filePath = join(process.cwd(), 'public', mdPath);
           if (existsSync(filePath)) {
             res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
             res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-            res.setHeader('Vary', mergeVary(res.getHeader('Vary'), ['Accept']));
+            res.setHeader('Vary', mergeVary(res.getHeader('Vary'), ['Accept', 'User-Agent']));
             createReadStream(filePath).pipe(res);
             return;
           }
@@ -120,7 +152,7 @@ function wellKnownDevPlugin() {
               return origWriteHead(404, {
                 'Content-Type': 'text/markdown; charset=utf-8',
                 'Content-Length': body404.length,
-                Vary: mergeVary(null, ['Accept']),
+                Vary: mergeVary(null, ['Accept', 'User-Agent']),
               });
             }
             return origWriteHead(statusCode, headers);

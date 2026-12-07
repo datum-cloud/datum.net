@@ -8,3 +8,4 @@ Crawl-delay: 10
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 
 Sitemap: https://www.datum.net/sitemap.xml
+Schemamap: https://www.datum.net/schemamap.xml

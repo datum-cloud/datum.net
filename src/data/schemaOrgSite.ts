@@ -51,6 +51,21 @@ export const organizationSchema = {
     postalCode: '10006',
     addressCountry: 'US',
   },
+  // Product terms for the brand: Datum alone is ambiguous in search, so crawlers
+  // (and agent-readiness scanners) read these to pair the name with what it does.
+  knowsAbout: [
+    'network cloud',
+    'AI networking',
+    'AI edge',
+    'connected infrastructure',
+    'QUIC connectors',
+    'DNS',
+    'HTTP proxy',
+    'Kubernetes control plane',
+    'open source cloud',
+  ],
+  keywords:
+    'Datum network cloud, AI networking, AI edge, connected infrastructure, QUIC connectors, DNS, open source cloud',
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Datum Cloud',

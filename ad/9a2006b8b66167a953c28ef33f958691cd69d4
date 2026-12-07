@@ -1,0 +1,26 @@
+pnpm-workspace.yaml
+  s_5b7d6438428cf6::t_6794c9be12a259 40-41
+pnpm-lock.yaml
+  s_5b7d6438428cf6::t_3a43a9c5637abb 190,8711
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ad9a2006b8b66167a953c28ef33f958691cd69d4",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_5b7d6438428cf6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e0d62f5-0010-455e-a38b-9a1e59484beb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

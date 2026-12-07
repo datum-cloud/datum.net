@@ -22,6 +22,11 @@ beforeEach(() => {
 test('accepts plain file names only', () => {
   assert.equal(isSafeMediaFilename('blog_15_71121f2ae5.png'), true);
   assert.equal(isSafeMediaFilename('a.b-c_d.webp'), true);
+  // Admin uploads keep the uploader's file name.
+  assert.equal(isSafeMediaFilename('Frame 2147236639.png'), true);
+  assert.equal(isSafeMediaFilename('photo (1).jpg'), true);
+  assert.equal(isSafeMediaFilename('café+logo,v2.png'), true);
+  assert.equal(isSafeMediaFilename("Linux_Network_Administrator's_Guide.png"), true);
   for (const bad of [
     '',
     '../x.png',
@@ -30,9 +35,15 @@ test('accepts plain file names only', () => {
     '..',
     '.hidden',
     'a..b.png',
-    'x y.png',
+    ' x.png',
+    'x.png ',
     'x%2f.png',
+    'x%20y.png',
     'a\0b.png',
+    'a\nb.png',
+    'a\tb.png',
+    'a?b.png',
+    'a#b.png',
   ]) {
     assert.equal(isSafeMediaFilename(bad), false, JSON.stringify(bad));
   }
@@ -42,6 +53,7 @@ test('extracts the file name from public CMS URLs and relative media paths', () 
   assert.equal(cmsMediaFilename('https://cms.test/api/media/file/cover_1.png'), 'cover_1.png');
   assert.equal(cmsMediaFilename('/api/media/file/cover_1.png'), 'cover_1.png');
   assert.equal(cmsMediaFilename('https://cms.test/api/media/file/cover_1.png?x=1'), 'cover_1.png');
+  assert.equal(cmsMediaFilename('/api/media/file/Frame%202147236639.png'), 'Frame 2147236639.png');
 });
 
 test('ignores other hosts, other paths and unsafe names', () => {

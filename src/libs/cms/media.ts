@@ -16,11 +16,17 @@ const MEDIA_PATH_PREFIX = '/api/media/file/';
 /** Widths the proxy will produce. A fixed list keeps anonymous callers from forcing arbitrary resizes. */
 export const CMS_IMAGE_WIDTHS = [68, 136, 400, 717, 1200, 1600, 2400] as const;
 
-const SAFE_FILENAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/;
+// Letters and digits (any script), then also spaces and `._-()+,'’`. Admin uploads keep the uploader's
+// file name, so names like `Frame 2147236639.png`, `photo (1).jpg` or `Linux_Network_Administrator's_Guide.png`
+// (imported from Strapi) are normal.
+const SAFE_FILENAME = /^[\p{L}\p{N}][\p{L}\p{N} ._()+,'’-]{0,200}$/u;
 
-/** A single path segment of plain characters: no slashes, no `..`, nothing that could escape the media path. */
+/**
+ * A single path segment: no slashes, backslashes, `%`, control characters or `..`, no leading dot and no
+ * trailing space, so nothing can escape the media path or be decoded twice.
+ */
 export function isSafeMediaFilename(name: string): boolean {
-  return SAFE_FILENAME.test(name) && !name.includes('..');
+  return SAFE_FILENAME.test(name) && !name.includes('..') && !name.endsWith(' ');
 }
 
 /** File name of a CMS media URL (absolute on the public origin, or `/api/media/file/...`), else `null`. */

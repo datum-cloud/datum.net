@@ -1,0 +1,21 @@
+tests/e2e/blog-toc.spec.ts
+  s_6f0373e407e11e::t_e52fc6fb5b0a50 1-50
+src/components/blog/ArticleSidebar.astro
+  s_6f0373e407e11e::t_e52fc6fb5b0a50 236-253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d979f827ee74f01b909cca93008016a49dd2bbe1",
+  "prompts": {},
+  "sessions": {
+    "s_6f0373e407e11e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c9ed187d-f006-4973-8c1d-247150dd0f30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

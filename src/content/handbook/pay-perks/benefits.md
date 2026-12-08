@@ -20,9 +20,7 @@ Everyone in the team has unlimited time off. This comes with a commitment to coo
 
 ## Equipment
 
-We offer up to a **$2,500 one-time budget** to get you set up with what you need to be successful, such as a laptop, monitor, docking station, keyboard, mouse, or headphones.
-
-We don't spend money just to spend money, but if you need a new chair or a standing desk, we also provide a one-time budget of up to **$500** per new staff member to put towards doing their best work with a comfortable setup.
+We offer up to a **$4,000 one-time home office budget** to get you set up with what you need to be successful. This includes the purchase of your work computer, plus things like a monitor, docking station, keyboard, mouse, headphones, chair, or standing desk.
 
 ## Country-specific benefits
 

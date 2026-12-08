@@ -59,7 +59,7 @@
     "astro-breadcrumbs": "^3.4.2",
     "astro-compress": "^2.4.4",
     "astro-compressor": "^1.3.0",
-    "astro-mermaid": "^2.2.1",
+    "astro-mermaid": "^2.2.2",
     "astro-seo": "^1.2.0",
     "braces": "file:vendor/braces",
     "cheerio": "^1.2.0",

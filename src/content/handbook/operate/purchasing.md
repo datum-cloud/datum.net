@@ -26,7 +26,7 @@ For expenses that are under $75 (one time) or under $20/month recurring that we 
 
 ## Saving receipts
 
-Make sure you keep copies of invoices/receipts for charges $25 or more on Ramp. If you expense something on a company card and cannot provide an invoice/receipt, this may be deducted from your pay. You are required to upload your receipt(s)/invoice(s) to Ramp within 14 days; if you're unable to meet this deadline, please reach out to the Finance team.
+Make sure you keep copies of invoices/receipts for charges $75 or more on Ramp. If you expense something on a company card and cannot provide an invoice/receipt, this may be deducted from your pay. You are required to upload your receipt(s)/invoice(s) to Ramp within 14 days; if you're unable to meet this deadline, please reach out to the Finance team.
 
 ## Ramp
 
@@ -34,7 +34,7 @@ Ramp allows the Finance team to track overall spending within the company, and s
 
 - For subscriptions, you can [use a virtual card](https://support.ramp.com/hc/en-us/articles/360051208534-How-to-use-Ramp-funds-physical-cards-and-virtual-cards#01K8K32499QAZ74YDFFWEX4WS6) and assign your subscriptions to that virtual card so all those charges will come from that spend limit and not your default card limit.
 
-- You only need to submit receipts for purchases of $25 or more. Please do so within 14 days. You can either upload the receipt/invoice to Ramp using their web app, phone app, Slack, email receipts\@ramp.com or text/SMS it to Ramp. 
+- You only need to submit receipts for purchases of $75 or more. Please do so within 14 days. You can either upload the receipt/invoice to Ramp using their web app, phone app, Slack, email receipts\@ramp.com or text/SMS it to Ramp. 
 
 - Please do not upload cropped images that show just the amount. It must be itemized. 
 
@@ -60,7 +60,7 @@ If your purchase fits within the policy below, there is no need to ask. We canno
 
 ## Equipment
 
-Datum is a remote-first company. This means it's important you have a good setup at home to be as productive as possible. If you need something to do your job and you don’t already have it (e.g. a good desk or chair), we will help to provide it.
+Datum is a remote-first company. This means it's important you have a good setup at home to be as productive as possible. If you need something to do your job and you don’t already have it (e.g. a good desk or chair), we will help to provide it. Everyone gets a one-time $4,000 home office budget, which includes the purchase of your work computer (see [Benefits](/handbook/pay-perks/benefits#equipment)).
 
 ## Laptops
 

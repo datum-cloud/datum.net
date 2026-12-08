@@ -21,10 +21,10 @@ All US-based employees use Ramp for expense management, which includes travel re
 
 **Flights** - When taking to the skies, please keep the following in mind:
 * Economy class for all flights (premium economy for flights over 6 hours).
-* Fly direct when the price is reasonable. Max ~$600 roundtrip.
+* Fly direct when the price is reasonable. Max $750 roundtrip.
 * Use Ramp Travel or book through any site with your Ramp card
 * Book as far in advance as possible to get the best price
-* Typical domestic flights should be under $600 roundtrip
+* Typical domestic flights should be under $750 roundtrip
 * One checked bag covered for trips over 3 nights (keep receipts for fees)
 
 **Hotels** - When booking hotels, here’s what we recommend:
@@ -52,7 +52,7 @@ For use of your personal car, we reimburse at IRS rate ($0.67/mile in 2025). Ple
 **Eating while traveling for work**
 * $75/day (domestic) or $100/day (international)
 * These are maximums, not entitlements, so please use good judgment
-* Upload receipts for meals over $25, including names of fellow diners
+* Upload receipts for meals of $75 or more, including names of fellow diners
 * Alcohol is fine when dining with clients, prospects, or team. Please drink responsibly.
 
 **Other travel**

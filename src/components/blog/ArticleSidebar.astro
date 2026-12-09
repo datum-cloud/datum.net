@@ -233,15 +233,24 @@ const AuthorTag = authorHref ? 'a' : 'div';
     };
     setActive(headings[0].id);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length > 0) setActive(visible[0].target.id);
-      },
-      { rootMargin: '0px 0px -70% 0px' }
-    );
+    // The active section is the last heading that has scrolled above a line at 10% of the
+    // viewport. Recomputed from live positions on every callback: the entries only hold headings
+    // whose state just changed, so picking from them misses headings already in the zone. The
+    // line sits near the top because a clicked heading lands at the very top, and the heading
+    // after a short section must not overtake it.
+    const ACTIVE_LINE = 0.1; // keep in sync with the -90% bottom rootMargin below
+    const update = () => {
+      const line = window.innerHeight * ACTIVE_LINE;
+      let current = headings[0];
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > line) break;
+        current = heading;
+      }
+      setActive(current.id);
+    };
+
+    // The zone's bottom edge is the active line, so every crossing of it fires a callback.
+    const observer = new IntersectionObserver(update, { rootMargin: '0px 0px -90% 0px' });
     headings.forEach((heading) => observer.observe(heading));
   }
 

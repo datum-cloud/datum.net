@@ -11,10 +11,8 @@ import LocationsMap from '@components/locations/LocationsMap.astro';
 import LocationsList from '@components/locations/LocationsList.astro';
 import ServiceSelect from '@components/locations/ServiceSelect.astro';
 import { getNetworkLocations } from '@libs/networkLocationsApi';
-import SecondaryTabNav from '@components/SecondaryTabNav.astro';
 import SectionGroup from '@components/SectionGroup.astro';
 import ModuleConnector from '@components/home/ModuleConnector.astro';
-import navigation from '@data/navigation.json';
 
 import { getCollectionEntry } from '@utils/collectionUtils';
 
@@ -52,15 +50,7 @@ const jsonLd = {
       title={title}
       description={fm.description}
       showSectionLines={true}
-    >
-      <SecondaryTabNav
-        slot="before-content"
-        ariaLabel="Product"
-        mobileLabel="Product"
-        items={navigation.productTabs}
-        variant="locations"
-      />
-    </Hero>
+    />
 
     <section
       class="section--block border-silver-mist bg-platinum section--block--x-pad overflow-hidden border-t"

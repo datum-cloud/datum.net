@@ -11,7 +11,7 @@
     { "text": "Dedicated", "href": "/dedicated-cloud" },
     { "text": "Use Cases", "href": "/use-cases" },
     {
-      "text": "Resources",
+      "text": "Developers",
       "href": "#",
       "isMegaDropdown": true,
       "theme": "dark",
@@ -21,10 +21,8 @@
           "items": [
             { "text": "Docs", "href": "/docs" },
             { "text": "Guides", "href": "/docs/guides" },
-            { "text": "Releases", "href": "/releases" },
-            { "text": "Blog", "href": "/blog" },
             { "text": "Changelog", "href": "/changelog" },
-            { "text": "About us", "href": "/about" }
+            { "text": "Roadmap", "href": "/roadmap" }
           ]
         },
         {
@@ -40,6 +38,7 @@
         }
       ]
     },
+    { "text": "Blog", "href": "/blog" },
     { "text": "Pricing", "href": "/pricing" }
   ],
   "right": [

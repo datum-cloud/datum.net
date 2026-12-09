@@ -184,7 +184,7 @@ Private IPv6 networks for your workloads, built on Datum's global backbone using
 
 ### 6. Datum Compute (Preview)
 
-Runs your apps as isolated Instances in the Datum locations you choose, from a standard container image or a fast-starting unikernel.
+Runs your apps as isolated Instances in the Datum locations you choose, in standard containers or fast-starting MicroVMs.
 
 - **Access is gated:** a project needs approved access before it can deploy; request it with \`datumctl compute access request\` (Datum reviews requests manually)
 - Instances attach to gVPC networks and can be served publicly through the ALB

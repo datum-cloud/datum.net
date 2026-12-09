@@ -1,0 +1,19 @@
+src/pages/locations.astro
+  s_635b28d4a18d2e::t_84ca182012e258 53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "547687cee8deba7a471afc4dd0d9eacf240819e9",
+  "prompts": {},
+  "sessions": {
+    "s_635b28d4a18d2e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "35ee5dae-4bfb-481e-a8a3-b22e0d03113a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

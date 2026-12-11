@@ -333,8 +333,10 @@ const { class: className } = Astro.props as { class?: string };
         if (data.calendly) {
           const a = document.createElement('a');
           a.href = data.calendly;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
+          if (!data.calendly.startsWith('/')) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
           a.className = 'hello-modal--btn-primary';
           a.innerHTML = `${CALENDAR_SVG}<span>Schedule a call</span>`;
           actions.appendChild(a);

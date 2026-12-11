@@ -27,6 +27,16 @@ const cardMembers: StrapiAuthorFull[] = await Promise.all(
   })
 );
 
+// These members' "Schedule a call" button points to the Dedicated Cloud contact
+// form instead of the Calendly link stored in Strapi.
+const SCHEDULE_CALL_FORM_URL = '/dedicated-cloud#contact';
+const scheduleCallFormSlugs = new Set([
+  'zachary-smith',
+  'jacob-smith',
+  'drew-raines',
+  'manish-singh',
+]);
+
 const helloMembersData = cardMembers.map((member, index) => ({
   slug: member.slug || member.documentId,
   index,
@@ -38,7 +48,10 @@ const helloMembersData = cardMembers.map((member, index) => ({
     avatar: member.avatar ? { src: getStrapiMediaUrl(member.avatar.url) } : undefined,
     location: member.location,
     timezone: member.timezone,
-    calendly: member.calendly,
+    calendly:
+      member.slug && scheduleCallFormSlugs.has(member.slug)
+        ? SCHEDULE_CALL_FORM_URL
+        : member.calendly,
     discord: member.social?.discord,
     linkedin: member.social?.linkedin,
     email: member.social?.email,

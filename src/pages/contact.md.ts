@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
           '',
           'Connect with a founder for coffee, questions or idea sharing.',
           '',
-          '[Book a time](https://link.datum.net/founders)',
+          '[Book a time](https://www.datum.net/dedicated-cloud#contact)',
         ].join('\n'),
       ],
       sourceUrl: canonicalUrl,

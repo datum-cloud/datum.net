@@ -1,0 +1,70 @@
+package.json
+  s_b09e5957efb80b::t_400eaf43083f52 36-37
+src/static/styles/components-blog.css
+  s_b09e5957efb80b::t_f396de0c7dce5c 474-484
+  s_b09e5957efb80b::t_f72a69304d10cf 239-242,244-246,248-274,276-343,345-373,376-383,385-396,398-424,426-427,429-439,441-446,448-449,451-453,455-462,464-473
+  s_b09e5957efb80b::t_303b7c39bf7dad 243,247,275,344,374-375,384,397,425,428,440,447,450,454,463
+src/libs/strapi/blogIndexData.ts
+  s_b09e5957efb80b::t_6402712616a231 1-30,35-36,39-60,62-63,68-83,87,89-92
+  s_b09e5957efb80b::t_383e67e6f27ae1 31-34,61,64-67,86
+  s_b09e5957efb80b::t_aac30c0a6384be 37-38,84-85,88
+src/types/strapi.ts
+  s_b09e5957efb80b::t_5247508f4d9236 86-91,117-119
+src/components/blog/BlogFilterBar.astro
+  s_b09e5957efb80b::t_98afc822482c51 4-6,35,45,54,62-64,72,82
+  s_b09e5957efb80b::t_e149ec119f2ece 1-3,7,14-22,24-34,36-39,44,46-53,55-61,65-71,73-81,83-85,93-94,100-103,108
+  s_b09e5957efb80b::t_11b133a91f3257 8-13
+  s_b09e5957efb80b::t_303b7c39bf7dad 23,40-43,86-92,95-99
+  s_b09e5957efb80b::t_f396de0c7dce5c 104-107
+src/libs/strapi/articles.ts
+  s_b09e5957efb80b::t_ccefbe81d86407 7-8,38-42,190-191,206
+tests/blogIndex.test.ts
+  s_b09e5957efb80b::t_56382db08b20e6 1-68,81-85,93-94,102-114,121-128
+  s_b09e5957efb80b::t_303b7c39bf7dad 69-80,86-92,95-101,115-120
+src/pages/blog.astro
+  s_b09e5957efb80b::t_e241f0087c93b0 9,12,17-20,73
+src/pages/blog/[slug].astro
+  s_b09e5957efb80b::t_303b7c39bf7dad 329-331
+  s_b09e5957efb80b::t_29651f2c18560c 36,38,54,60-64,328,333
+src/libs/blogIndex.ts
+  s_b09e5957efb80b::t_de8872dba391a4 6
+  s_b09e5957efb80b::t_2249bee7132dec 1-5,7-144
+src/components/blog/BlogIndex.astro
+  s_b09e5957efb80b::t_303b7c39bf7dad 20
+  s_b09e5957efb80b::t_3818d5fb6cb565 1-4,6-19,21-22,26-29,31-38,40,42-47,49-50,68,79-82,106-107,112
+  s_b09e5957efb80b::t_f396de0c7dce5c 71-75,84-105,108-110,113-114,118-129,131,133,135-143,145,147-175,177,183-202,204-212,214-222,224-225,227-231,238-240
+  s_b09e5957efb80b::t_d64eba51b3fe97 5,23-25
+  s_b09e5957efb80b::t_1d02373cf65305 30,41
+  s_b09e5957efb80b::t_aac30c0a6384be 48
+  s_b09e5957efb80b::t_98afc822482c51 39,51-67,69-70,76-78,83,111
+  s_b09e5957efb80b::t_daa2ac7e8a35b3 115-117,130,132,134,144,146,176,178-182,203,213,223,226,232-237
+src/components/blog/BlogIndexPagination.astro
+  s_b09e5957efb80b::t_303b7c39bf7dad 13-15,22-33
+  s_b09e5957efb80b::t_f396de0c7dce5c 43-49,60-66
+  s_b09e5957efb80b::t_98afc822482c51 21
+  s_b09e5957efb80b::t_2199a70eadd004 1-12,16-20,34-42,50-59,67-76
+src/components/blog/BlogPostCard.astro
+  s_b09e5957efb80b::t_303b7c39bf7dad 16
+  s_b09e5957efb80b::t_622e905f8604ac 1-15,17-90,96-104
+  s_b09e5957efb80b::t_f396de0c7dce5c 91-95
+src/pages/blog/category/[slug]/[page].astro
+  s_b09e5957efb80b::t_015697db2fe324 8-9,14-18,20,25-26,36
+src/pages/blog/category/[slug].astro
+  s_b09e5957efb80b::t_015697db2fe324 8-9,12,14-18,20,25-26,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8aa4ec4376c69f8aa3590fe44b60d06aa4d13e5e",
+  "prompts": {},
+  "sessions": {
+    "s_b09e5957efb80b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a4a2790-3b57-464a-a9eb-89c03a165d8d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

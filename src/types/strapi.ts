@@ -83,6 +83,12 @@ export interface StrapiCategory {
   slug: string;
 }
 
+/** Topic tag on a blog post (product line or theme). */
+export interface StrapiTag {
+  name: string;
+  slug: string;
+}
+
 export interface StrapiSeo {
   metaTitle?: string;
   metaDescription?: string;
@@ -108,6 +114,9 @@ export interface StrapiArticle {
   cover?: StrapiImage;
   author?: StrapiAuthor;
   category?: StrapiCategory;
+  tags?: StrapiTag[];
+  /** Editor-picked hero on the blog index. */
+  featured?: boolean;
   seo?: StrapiSeo;
   readingTimeMinutes?: number;
 }

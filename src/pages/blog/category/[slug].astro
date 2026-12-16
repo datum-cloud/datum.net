@@ -4,46 +4,26 @@ export const prerender = false;
 
 import '@styles/page-blog.css';
 import Layout from '@layouts/Layout.astro';
-import Hero from '@components/Hero.astro';
 import Footer from '@components/Footer.astro';
-import ModuleConnector from '@components/home/ModuleConnector.astro';
-import SectionLine from '@components/SectionLine.astro';
-import { fetchStrapiArticlesByCategory } from '@libs/strapi';
-import { normalizeArticle } from '@/src/types/strapi';
-import BlogItemStrapi from '@components/blog/BlogItemStrapi.astro';
-import BlogPagination from '@components/blog/BlogPagination.astro';
-import config from '@data/siteConfig.json';
+import BlogIndex from '@components/blog/BlogIndex.astro';
+import { loadBlogIndex } from '@libs/strapi/blogIndexData';
 
 const { slug } = Astro.params;
+const currentPage = 1;
 
-const rawArticles = await fetchStrapiArticlesByCategory(slug as string);
+const blogIndex = await loadBlogIndex({
+  categorySlug: slug as string,
+  pathPage: currentPage,
+  searchParams: Astro.url.searchParams,
+});
 
-const categoryName = rawArticles[0]?.category?.name || (slug as string);
-
-if (rawArticles.length === 0) {
+if (blogIndex.notFound || !blogIndex.activeCategory) {
   return Astro.redirect('/404');
 }
 
-const posts = rawArticles.map(normalizeArticle);
-
-// Set up pagination
-const pageSize = config.pageSize;
-const currentPage = 1;
-const totalItems = posts.length;
-const totalPages = Math.ceil(totalItems / pageSize);
-const currentPageData = posts.slice(0, pageSize);
-
-// Pagination setup
-const baseUrl = `/blog/category/${slug}`;
-const prevUrl = undefined; // First page
-const nextUrl = totalPages > 1 ? `${baseUrl}/${currentPage + 1}` : undefined;
-
-const icon = 'book-image';
-
 // SEO
-const title = categoryName;
-const description = `Articles about ${categoryName} from Datum Blog`;
-const subtitle = 'Blog';
+const title = blogIndex.activeCategory.name;
+const description = `Articles about ${title} from Datum Blog`;
 ---
 
 <Layout
@@ -53,48 +33,7 @@ const subtitle = 'Blog';
   meta={{}}
 >
   <section class="datum-container">
-    <div class="relative">
-      <Hero
-        class="light"
-        iconName={icon}
-        title={title}
-        subtitle={subtitle}
-        showSectionLines
-        sectionLines={{ left: true, right: true, top: true }}
-      />
-      <ModuleConnector />
-    </div>
-
-    <div class="relative">
-      <div class="section--block section--block--x-pad section--block--pad bg-midnight-fjord dark">
-        <div class="max-width-nav relative">
-          <SectionLine left top class="bg-app---dark---utility-2" />
-          <div class="max-width relative">
-            <!-- Hidden meta tag to identify this as a category page -->
-            <span style="display: none;">category</span>
-
-            <!-- Blog List -->
-            <div class="blog-list">
-              {currentPageData.map((post) => <BlogItemStrapi post={post} baseUrl="/blog" />)}
-            </div>
-
-            <!-- Pagination -->
-            {
-              totalPages > 1 && (
-                <BlogPagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  baseUrl={baseUrl}
-                  prevUrl={prevUrl}
-                  nextUrl={nextUrl}
-                />
-              )
-            }
-          </div>
-        </div>
-      </div>
-      <ModuleConnector barClass="bg-app---dark---utility-2" />
-    </div>
+    <BlogIndex data={blogIndex} heading={title} />
 
     <Footer />
   </section>

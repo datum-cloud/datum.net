@@ -1,0 +1,104 @@
+---
+// src/components/blog/BlogPostCard.astro
+// Blog index card (Figma 370:26907) and featured hero (Figma 370:26817): category + read time,
+// title, author, teaser with "Read more", and topic tags.
+import { Image } from 'astro:assets';
+import Icon from '@components/Icon.astro';
+import type { BlogPost } from '@libs/blogIndex';
+
+interface Props {
+  post: BlogPost;
+  variant?: 'card' | 'hero';
+  /** Eager-load the cover (above-the-fold hero). */
+  priority?: boolean;
+}
+
+const { post, variant = 'card', priority = false } = Astro.props as Props;
+const href = `/blog/${post.slug}`;
+const isHero = variant === 'hero';
+const TitleTag = isHero ? 'h2' : 'h3';
+---
+
+<article class:list={['blog-post-card', { 'blog-post-card--hero': isHero }]}>
+  {
+    post.thumbnail && (
+      <a href={href} class="blog-post-card--image" tabindex="-1" aria-hidden="true">
+        <Image
+          src={post.thumbnail}
+          alt=""
+          width={864}
+          height={540}
+          widths={[400, 640, 864]}
+          sizes={isHero ? '(max-width: 768px) 100vw, 626px' : '(max-width: 768px) 100vw, 396px'}
+          format="webp"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : 'auto'}
+        />
+      </a>
+    )
+  }
+
+  <div class="blog-post-card--body">
+    <div class="blog-post-card--heading">
+      <p class="blog-post-card--eyebrow">
+        {
+          post.category && (
+            <>
+              <a href={`/blog/category/${post.category.slug}`}>{post.category.name}</a>
+              <span aria-hidden="true">•</span>
+            </>
+          )
+        }
+        <span>{post.readingTimeMinutes} minute read</span>
+      </p>
+
+      <TitleTag class="blog-post-card--title">
+        <a href={href}>{post.title}</a>
+      </TitleTag>
+
+      {
+        post.author && (
+          <div class="blog-post-card--author">
+            {post.author.avatarUrl && (
+              <Image
+                src={post.author.avatarUrl}
+                alt=""
+                width={34}
+                height={34}
+                class="blog-post-card--avatar"
+                loading="lazy"
+              />
+            )}
+            <span>{post.author.name}</span>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="blog-post-card--teaser">
+      {post.description && <p class="blog-post-card--excerpt">{post.description}</p>}
+      <a href={href} class="blog-post-card--more">
+        Read more<span class="sr-only">: {post.title}</span>
+        <Icon name="arrow-right" size="sm" />
+      </a>
+    </div>
+
+    {
+      post.tags.length > 0 && (
+        <ul class="blog-post-card--tags" aria-label="Topics">
+          {post.tags.map((tag) => (
+            <li>
+              <a
+                href={`/blog?topic=${encodeURIComponent(tag.slug)}`}
+                class="blog-tag"
+                data-blog-link
+              >
+                {tag.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>

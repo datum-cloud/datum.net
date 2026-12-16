@@ -33,9 +33,9 @@ import { getBlogListingPageFromNumericSlug, isNumericBlogSlug } from '@utils/blo
 
 // Additional imports for paginated blog listing
 import GlobalSection from '@components/GlobalSection.astro';
-import BlogStrapiPage from '@components/blog/BlogStrapi.astro';
+import BlogIndex from '@components/blog/BlogIndex.astro';
 import { getCollectionEntry } from '@utils/collectionUtils';
-import config from '@data/siteConfig.json';
+import { loadBlogIndex, type BlogIndexData } from '@libs/strapi/blogIndexData';
 
 // Strapi content — server cache invalidates on webhook; keep CDN/browser TTLs short
 Astro.response.headers.set('Cache-Control', STRAPI_SSR_CACHE_CONTROL);
@@ -51,14 +51,17 @@ if (isNumericBlogSlug(slugStr) && slugStr === '1') {
 let isPageNumber = false;
 let article: Awaited<ReturnType<typeof ensureStrapiArticleDetail>> = null;
 let blogPage: Awaited<ReturnType<typeof getCollectionEntry>> | null = null;
+let blogIndex: BlogIndexData | null = null;
 
 if (listingPageFromSlug !== null) {
   article = await ensureStrapiArticleDetail(slugStr);
   if (!article) {
     isPageNumber = true;
-    const allArticles = await fetchStrapiArticles();
-    const totalPages = Math.ceil(allArticles.length / config.pageSize);
-    if (listingPageFromSlug > totalPages) {
+    blogIndex = await loadBlogIndex({
+      pathPage: listingPageFromSlug,
+      searchParams: Astro.url.searchParams,
+    });
+    if (blogIndex.notFound) {
       return Astro.redirect('/404');
     }
     blogPage = await getCollectionEntry('pages', 'blog');
@@ -322,30 +325,12 @@ const { blocks: contentBlocks, headings: articleHeadings } = processedBlocks.red
       meta={{ og: { image: defaultOgImage } }}
     >
       <section class="datum-container">
-        <div class="relative">
-          <Hero
-            class="light"
-            iconName="book-image"
-            title={blogPage?.data?.title}
-            subtitle={blogPage?.data?.subtitle ?? 'Blog'}
-            description={blogPage?.data?.description ?? ''}
-            showSectionLines
-            sectionLines={{ left: true, right: true, top: true }}
+        {blogIndex && (
+          <BlogIndex
+            data={blogIndex}
+            heading={`${blogPage?.data?.title ?? 'Blog'} — Page ${parsedPage}`}
           />
-          <ModuleConnector />
-        </div>
-
-        <div class="relative">
-          <div class="section--block section--block--x-pad bg-midnight-fjord dark">
-            <div class="max-width-nav relative py-10 md:py-16 lg:py-20 xl:py-28">
-              <SectionLine left top bottom class="bg-app---dark---utility-2" />
-              <div class="max-width">
-                <BlogStrapiPage page={parsedPage} />
-              </div>
-            </div>
-          </div>
-          <ModuleConnector barClass="bg-app---dark---utility-2" />
-        </div>
+        )}
 
         <GlobalSection />
 

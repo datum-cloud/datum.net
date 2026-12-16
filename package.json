@@ -33,7 +33,8 @@
     "test:markdown": "node --test tests/markdownFrontmatter.test.ts",
     "test:security": "node --test tests/securityGuards.test.ts",
     "test:locations": "node --test tests/networkLocations.test.ts",
-    "test:unit": "pnpm run test:changelog && pnpm run test:newsletter && pnpm run test:article && pnpm run test:markdown && pnpm run test:security && pnpm run test:locations"
+    "test:blog": "node --test tests/blogIndex.test.ts",
+    "test:unit": "pnpm run test:changelog && pnpm run test:newsletter && pnpm run test:article && pnpm run test:markdown && pnpm run test:security && pnpm run test:locations && pnpm run test:blog"
   },
   "dependencies": {
     "@alpinejs/collapse": "^3.17.6",

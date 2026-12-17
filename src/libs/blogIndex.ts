@@ -1,0 +1,144 @@
+/**
+ * Blog index rules (issue #1953): hero selection, category/topic/search filters,
+ * pagination and shareable URLs. Pure functions so pages and tests share one
+ * source of truth; Strapi mapping lives in `toBlogPost`.
+ */
+import type { StrapiArticle } from '../types/strapi';
+
+export const PER_PAGE_OPTIONS = [6, 12, 24] as const;
+export const DEFAULT_PER_PAGE = PER_PAGE_OPTIONS[0];
+
+export interface BlogTerm {
+  name: string;
+  slug: string;
+}
+
+export interface BlogPost {
+  slug: string;
+  title: string;
+  description: string;
+  /** ISO date string. */
+  date: string;
+  readingTimeMinutes: number;
+  category?: BlogTerm;
+  tags: BlogTerm[];
+  author?: { name: string; avatarUrl?: string };
+  thumbnail?: string;
+  featured: boolean;
+}
+
+export interface BlogFilters {
+  category?: string;
+  topic?: string;
+  q?: string;
+}
+
+export interface BlogIndexQuery {
+  page: number;
+  perPage: number;
+  topic?: string;
+  q?: string;
+}
+
+export interface Page<T> {
+  items: T[];
+  page: number;
+  totalPages: number;
+  total: number;
+  outOfRange: boolean;
+}
+
+/** Map a Strapi list article to the index shape. `mediaUrl` resolves Strapi-relative URLs. */
+export function toBlogPost(
+  article: StrapiArticle,
+  mediaUrl: (url: string | undefined) => string | undefined
+): BlogPost {
+  const cover = article.cover;
+  return {
+    slug: article.slug,
+    title: article.title,
+    description: article.description ?? '',
+    date: article.originalPublishedAt ?? '',
+    readingTimeMinutes: article.readingTimeMinutes ?? 1,
+    category: article.category?.slug
+      ? { name: article.category.name, slug: article.category.slug }
+      : undefined,
+    tags: (article.tags ?? []).filter((t) => t.slug).map(({ name, slug }) => ({ name, slug })),
+    author: article.author?.name
+      ? { name: article.author.name, avatarUrl: mediaUrl(article.author.avatar?.url) }
+      : undefined,
+    thumbnail:
+      mediaUrl(cover?.formats?.medium?.url) ??
+      mediaUrl(cover?.formats?.small?.url) ??
+      mediaUrl(cover?.url),
+    featured: article.featured === true,
+  };
+}
+
+/** Editor-flagged post wins; otherwise the newest (input is newest-first). */
+export function pickFeatured(posts: readonly BlogPost[]): BlogPost | undefined {
+  return posts.find((p) => p.featured) ?? posts[0];
+}
+
+export function filterPosts(posts: readonly BlogPost[], filters: BlogFilters): BlogPost[] {
+  const q = filters.q?.trim().toLowerCase();
+  return posts.filter((p) => {
+    if (filters.category && p.category?.slug !== filters.category) return false;
+    if (filters.topic && !p.tags.some((t) => t.slug === filters.topic)) return false;
+    if (!q) return true;
+    const haystack = [p.title, p.description, p.author?.name ?? '', ...p.tags.map((t) => t.name)]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(q);
+  });
+}
+
+export function paginate<T>(items: readonly T[], page: number, perPage: number): Page<T> {
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const start = (page - 1) * perPage;
+  return {
+    items: items.slice(start, start + perPage),
+    page,
+    totalPages,
+    total,
+    outOfRange: page > totalPages,
+  };
+}
+
+export function parseBlogIndexQuery(params: URLSearchParams, pathPage: number): BlogIndexQuery {
+  const per = Number(params.get('per'));
+  const perPage = (PER_PAGE_OPTIONS as readonly number[]).includes(per) ? per : DEFAULT_PER_PAGE;
+  const topic = params.get('topic')?.trim() || undefined;
+  const q = params.get('q')?.trim().slice(0, 100) || undefined;
+  return {
+    page: Number.isInteger(pathPage) && pathPage > 0 ? pathPage : 1,
+    perPage,
+    ...(topic ? { topic } : {}),
+    ...(q ? { q } : {}),
+  };
+}
+
+/** `/base` for page 1, `/base/N` otherwise, plus only non-default query params. */
+export function buildBlogIndexUrl(base: string, query: BlogIndexQuery): string {
+  const path = query.page > 1 ? `${base}/${query.page}` : base;
+  const params = new URLSearchParams();
+  if (query.topic) params.set('topic', query.topic);
+  if (query.q) params.set('q', query.q);
+  if (query.perPage !== DEFAULT_PER_PAGE) params.set('per', String(query.perPage));
+  const qs = params.toString();
+  return qs ? `${path}?${qs}` : path;
+}
+
+function uniqueTerms(terms: BlogTerm[]): BlogTerm[] {
+  const bySlug = new Map(terms.map((t) => [t.slug, t]));
+  return [...bySlug.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function categoriesOf(posts: readonly BlogPost[]): BlogTerm[] {
+  return uniqueTerms(posts.flatMap((p) => (p.category ? [p.category] : [])));
+}
+
+export function topicsOf(posts: readonly BlogPost[]): BlogTerm[] {
+  return uniqueTerms(posts.flatMap((p) => p.tags));
+}

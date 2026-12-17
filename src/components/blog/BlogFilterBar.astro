@@ -1,0 +1,108 @@
+---
+// src/components/blog/BlogFilterBar.astro
+// Category tabs, topic dropdown, search and post count (Figma 370:26865).
+// Plain links + a GET form so every filtered view is a shareable URL without JS; with JS,
+// BlogIndex swaps the `data-blog-swap` regions in place (the search form is never replaced,
+// so typing keeps focus).
+import Icon from '@components/Icon.astro';
+import {
+  DEFAULT_PER_PAGE,
+  buildBlogIndexUrl,
+  type BlogIndexQuery,
+  type BlogTerm,
+} from '@libs/blogIndex';
+
+interface Props {
+  categories: BlogTerm[];
+  topics: BlogTerm[];
+  activeCategory?: string;
+  query: BlogIndexQuery;
+  total: number;
+}
+
+const { categories, topics, activeCategory, query, total } = Astro.props as Props;
+
+// Switching category or topic starts again from page 1 but keeps the other filters.
+const keep = { ...query, page: 1 };
+const categoryBase = (slug?: string) => (slug ? `/blog/category/${slug}` : '/blog');
+const currentBase = categoryBase(activeCategory);
+const activeTopic = topics.find((t) => t.slug === query.topic);
+const tabs = [{ name: 'All', slug: undefined }, ...categories];
+---
+
+<div class="blog-filter-bar">
+  <div class="blog-filter-bar--row">
+    <nav class="blog-filter-bar--tabs" aria-label="Blog categories" data-blog-swap="tabs">
+      {
+        tabs.map((tab) => (
+          <a
+            href={buildBlogIndexUrl(categoryBase(tab.slug), keep)}
+            class:list={[
+              'blog-filter-tab',
+              { 'blog-filter-tab--active': tab.slug === activeCategory },
+            ]}
+            aria-current={tab.slug === activeCategory ? 'page' : undefined}
+            data-blog-link
+          >
+            {tab.name}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="blog-filter-bar--tools">
+      <details class="blog-topic-menu" data-blog-swap="topic">
+        <summary>
+          <span class="opacity-60">Topic:</span>
+          {activeTopic?.name ?? 'All'}
+          <Icon name="chevron-down" size="sm" />
+        </summary>
+        <ul class="blog-topic-menu--list">
+          <li>
+            <a href={buildBlogIndexUrl(currentBase, { ...keep, topic: undefined })} data-blog-link>
+              All topics
+            </a>
+          </li>
+          {
+            topics.map((topic) => (
+              <li>
+                <a
+                  href={buildBlogIndexUrl(currentBase, { ...keep, topic: topic.slug })}
+                  aria-current={topic.slug === query.topic ? 'true' : undefined}
+                  data-blog-link
+                >
+                  {topic.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+
+      <form class="blog-search" action={currentBase} method="get" role="search" data-blog-search>
+        <label>
+          <span class="sr-only">Search the blog</span>
+          <Icon name="search" size="sm" />
+          <input
+            type="search"
+            name="q"
+            value={query.q ?? ''}
+            placeholder="Search"
+            maxlength="100"
+          />
+        </label>
+        {query.topic && <input type="hidden" name="topic" value={query.topic} />}
+        {
+          query.perPage !== DEFAULT_PER_PAGE && (
+            <input type="hidden" name="per" value={query.perPage} />
+          )
+        }
+      </form>
+    </div>
+  </div>
+
+  <p class="blog-filter-bar--count" aria-live="polite" data-blog-swap="count">
+    {total}
+    {total === 1 ? 'post' : 'posts'}:
+  </p>
+</div>

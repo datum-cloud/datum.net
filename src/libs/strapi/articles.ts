@@ -4,8 +4,8 @@
  *
  * GraphQL + cache duties live in `_runtime.ts` (via `@datum-cloud/strapi-revalidate`);
  * this file owns the datum-specific list transform: dropping rich-text blocks,
- * preserving cover formats only for the top-3 newest articles, and computing
- * reading time before caching.
+ * slimming cover formats to small/medium (every blog index card shows one), and
+ * computing reading time before caching.
  *
  * Cache keys are unchanged from the pre-package layout:
  *   `strapi-articles`           — full list (tagged `articles`)
@@ -35,6 +35,11 @@ export const ARTICLES_QUERY = `
       slug
       description
       originalPublishedAt
+      featured
+      tags {
+        name
+        slug
+      }
       blocks {
         __typename
         ... on ComponentSharedRichText {
@@ -182,13 +187,10 @@ function isValidCachedArticles(data: unknown): data is StrapiArticle[] {
 }
 
 /**
- * Strip rich-text blocks and preserve only top-3 cover metadata to keep the
- * list-cache small. Reading time is computed from blocks before they're dropped.
- * Articles are assumed sorted newest-first by the GraphQL query.
+ * Strip rich-text blocks and slim cover metadata to small/medium formats to keep
+ * the list-cache small. Reading time is computed from blocks before they're dropped.
  */
 function transformArticleList(articles: StrapiArticle[]): StrapiArticle[] {
-  const topCoverIds = new Set(articles.slice(0, 3).map((a) => a.documentId));
-
   return articles.map((article) => {
     const bodyContent = (article.blocks || [])
       .map((block) => block.body || '')
@@ -201,7 +203,7 @@ function transformArticleList(articles: StrapiArticle[]): StrapiArticle[] {
 
     const base: StrapiArticle = { ...rest, readingTimeMinutes };
 
-    if (topCoverIds.has(article.documentId) && cover) {
+    if (cover) {
       base.cover = {
         url: cover.url,
         alternativeText: cover.alternativeText,

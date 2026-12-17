@@ -1,0 +1,76 @@
+---
+// src/components/blog/BlogIndexPagination.astro
+// "Blogs per page" select + "Page X of Y" with prev/next (Figma 370:27157).
+import Icon from '@components/Icon.astro';
+import { PER_PAGE_OPTIONS, buildBlogIndexUrl, type BlogIndexQuery } from '@libs/blogIndex';
+
+interface Props {
+  base: string;
+  query: BlogIndexQuery;
+  totalPages: number;
+}
+
+const { base, query, totalPages } = Astro.props as Props;
+const prevUrl =
+  query.page > 1 ? buildBlogIndexUrl(base, { ...query, page: query.page - 1 }) : undefined;
+const nextUrl =
+  query.page < totalPages ? buildBlogIndexUrl(base, { ...query, page: query.page + 1 }) : undefined;
+---
+
+<nav class="blog-index-pagination" aria-label="Blog pagination">
+  <form class="blog-index-pagination--per" action={base} method="get">
+    <label>
+      Blogs per page
+      <select name="per">
+        {
+          PER_PAGE_OPTIONS.map((n) => (
+            <option value={n} selected={n === query.perPage}>
+              {n}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+    {query.topic && <input type="hidden" name="topic" value={query.topic} />}
+    {query.q && <input type="hidden" name="q" value={query.q} />}
+    <noscript><button type="submit">Apply</button></noscript>
+  </form>
+
+  <div class="blog-index-pagination--pages">
+    <span>Page {query.page} of {totalPages}</span>
+    {
+      prevUrl ? (
+        <a
+          href={prevUrl}
+          class="blog-index-pagination--btn"
+          rel="prev"
+          aria-label="Previous page"
+          data-blog-link
+        >
+          <Icon name="arrow-left" size="sm" />
+        </a>
+      ) : (
+        <span class="blog-index-pagination--btn" aria-disabled="true">
+          <Icon name="arrow-left" size="sm" />
+        </span>
+      )
+    }
+    {
+      nextUrl ? (
+        <a
+          href={nextUrl}
+          class="blog-index-pagination--btn"
+          rel="next"
+          aria-label="Next page"
+          data-blog-link
+        >
+          <Icon name="arrow-right" size="sm" />
+        </a>
+      ) : (
+        <span class="blog-index-pagination--btn" aria-disabled="true">
+          <Icon name="arrow-right" size="sm" />
+        </span>
+      )
+    }
+  </div>
+</nav>

@@ -13,6 +13,7 @@ import {
   pickFeatured,
   MAX_FEATURED,
   rowCategoriesOf,
+  RETIRED_CATEGORY_SLUGS,
   categoriesOf,
   toBlogPost,
   topicsOf,
@@ -183,4 +184,14 @@ test('a post is filed under its CMS Blog Type, not the legacy Category, so tabs 
 
   const untyped = { ...article, blogType: undefined } as StrapiArticle;
   assert.equal(toBlogPost(untyped, (url) => url).category, undefined);
+});
+
+test('old Category links land on /blog instead of a 404, but no current Blog Type is ever redirected', () => {
+  // Shared links and search results still point at the retired Category pages.
+  for (const slug of ['under-the-hood', 'open-source', 'network-security']) {
+    assert.ok(RETIRED_CATEGORY_SLUGS.has(slug), slug);
+  }
+  for (const slug of ['engineering', 'product', 'perspectives', 'community', 'company']) {
+    assert.ok(!RETIRED_CATEGORY_SLUGS.has(slug), `${slug} is a live Blog Type`);
+  }
 });

@@ -125,6 +125,17 @@ export function blogTypePath(slug?: string): string {
   return slug ? `/blog/${slug}` : '/blog';
 }
 
+/**
+ * Target for a retired `/blog/category/<slug>` URL: the Blog Type page when the old slug
+ * is now a type with posts, otherwise the main index.
+ */
+export function legacyCategoryRedirect(
+  slug: string | undefined,
+  types: readonly BlogTerm[]
+): string {
+  return slug && types.some((t) => t.slug === slug) ? blogTypePath(slug) : blogTypePath();
+}
+
 export function buildBlogIndexUrl(base: string, query: BlogIndexQuery): string {
   const path = query.page > 1 ? `${base}/${query.page}` : base;
   const params = new URLSearchParams();

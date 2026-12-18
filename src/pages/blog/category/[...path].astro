@@ -1,0 +1,16 @@
+---
+// src/pages/blog/category/[...path].astro
+// Retired Category URLs (/blog/category/<slug>[/<page>]) 301 to the Blog Type page when the
+// slug is now a type with posts, otherwise to /blog, so shared links and search results keep working.
+export const prerender = false;
+
+import { categoriesOf, legacyCategoryRedirect, toBlogPost } from '@libs/blogIndex';
+import { fetchStrapiArticles, getStrapiMediaUrl } from '@libs/strapi';
+
+const [slug] = (Astro.params.path ?? '').split('/');
+const types = categoriesOf(
+  (await fetchStrapiArticles()).map((a) => toBlogPost(a, getStrapiMediaUrl))
+);
+
+return Astro.redirect(legacyCategoryRedirect(slug || undefined, types), 301);
+---

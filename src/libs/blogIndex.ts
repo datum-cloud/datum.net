@@ -5,6 +5,19 @@
  */
 import type { StrapiArticle } from '../types/strapi';
 
+/**
+ * Legacy Strapi Category slugs replaced by Blog Types. Their old `/blog/category/*` URLs
+ * 301 to `/blog` so shared links and search results don't 404.
+ */
+export const RETIRED_CATEGORY_SLUGS: ReadonlySet<string> = new Set([
+  'business-strategy',
+  'cloud-infrastructure',
+  'network-architecture',
+  'network-security',
+  'open-source',
+  'under-the-hood',
+]);
+
 export const PER_PAGE_OPTIONS = [6, 12, 24] as const;
 export const DEFAULT_PER_PAGE = PER_PAGE_OPTIONS[0];
 
@@ -60,8 +73,8 @@ export function toBlogPost(
     description: article.description ?? '',
     date: article.originalPublishedAt ?? '',
     readingTimeMinutes: article.readingTimeMinutes ?? 1,
-    category: article.category?.slug
-      ? { name: article.category.name, slug: article.category.slug }
+    category: article.blogType?.slug
+      ? { name: article.blogType.name, slug: article.blogType.slug }
       : undefined,
     tags: (article.tags ?? []).filter((t) => t.slug).map(({ name, slug }) => ({ name, slug })),
     author: article.author?.name
@@ -75,9 +88,16 @@ export function toBlogPost(
   };
 }
 
-/** Editor-flagged post wins; otherwise the newest (input is newest-first). */
-export function pickFeatured(posts: readonly BlogPost[]): BlogPost | undefined {
-  return posts.find((p) => p.featured) ?? posts[0];
+/** Most slides the featured spot shows, so posts left flagged by mistake don't pile up. */
+export const MAX_FEATURED = 5;
+
+/**
+ * Editor-flagged posts (newest first, capped); more than one renders as a slider.
+ * With none flagged, the newest post, so the spot is never empty (input is newest-first).
+ */
+export function pickFeatured(posts: readonly BlogPost[]): BlogPost[] {
+  const flagged = posts.filter((p) => p.featured).slice(0, MAX_FEATURED);
+  return flagged.length > 0 ? flagged : posts.slice(0, 1);
 }
 
 export function filterPosts(posts: readonly BlogPost[], filters: BlogFilters): BlogPost[] {
@@ -141,4 +161,15 @@ export function categoriesOf(posts: readonly BlogPost[]): BlogTerm[] {
 
 export function topicsOf(posts: readonly BlogPost[]): BlogTerm[] {
   return uniqueTerms(posts.flatMap((p) => p.tags));
+}
+
+/** Blog Types switched on in the CMS (`showRowOnBlogIndex`) for their own row under the grid. */
+export function rowCategoriesOf(articles: readonly StrapiArticle[]): BlogTerm[] {
+  return uniqueTerms(
+    articles.flatMap(({ blogType }) =>
+      blogType?.slug && blogType.showRowOnBlogIndex
+        ? [{ name: blogType.name, slug: blogType.slug }]
+        : []
+    )
+  );
 }

@@ -6,10 +6,15 @@ import '@styles/page-blog.css';
 import Layout from '@layouts/Layout.astro';
 import Footer from '@components/Footer.astro';
 import BlogIndex from '@components/blog/BlogIndex.astro';
+import { RETIRED_CATEGORY_SLUGS } from '@libs/blogIndex';
 import { loadBlogIndex } from '@libs/strapi/blogIndexData';
 
 const { slug } = Astro.params;
 const currentPage = 1;
+
+if (RETIRED_CATEGORY_SLUGS.has(slug as string)) {
+  return Astro.redirect('/blog', 301);
+}
 
 const blogIndex = await loadBlogIndex({
   categorySlug: slug as string,

@@ -11,10 +11,15 @@ import {
   paginate,
   parseBlogIndexQuery,
   pickFeatured,
+  MAX_FEATURED,
+  rowCategoriesOf,
+  RETIRED_CATEGORY_SLUGS,
   categoriesOf,
+  toBlogPost,
   topicsOf,
   type BlogPost,
 } from '../src/libs/blogIndex.ts';
+import type { StrapiArticle } from '../src/types/strapi.ts';
 
 const post = (slug: string, extra: Partial<BlogPost> = {}): BlogPost => ({
   slug,
@@ -40,14 +45,53 @@ const POSTS: BlogPost[] = [
   post('oldest', { author: { name: 'Felix Widjaja' } }),
 ];
 
-test('the editor-flagged post is the hero even when a newer post exists', () => {
-  assert.equal(pickFeatured(POSTS)?.slug, 'middle');
+test('every editor-flagged post goes in the featured spot, newest first, even when newer posts exist', () => {
+  // Editors pick the posts worth featuring; more than one turns the spot into a slider.
+  const flagged = POSTS.map((p) => (p.slug === 'oldest' ? { ...p, featured: true } : p));
+  assert.deepEqual(
+    pickFeatured(flagged).map((p) => p.slug),
+    ['middle', 'oldest']
+  );
 });
 
-test('with nothing flagged, the hero falls back to the newest post so the slot is never empty', () => {
+test('the featured slider is capped so posts left flagged by mistake cannot pile up', () => {
+  const many = Array.from({ length: MAX_FEATURED + 2 }, (_, i) =>
+    post(`f${i}`, { featured: true })
+  );
+  assert.deepEqual(
+    pickFeatured(many).map((p) => p.slug),
+    many.slice(0, MAX_FEATURED).map((p) => p.slug),
+    'keeps the newest flagged posts'
+  );
+});
+
+test('with nothing flagged, the featured spot falls back to the newest post so it is never empty', () => {
   const unflagged = POSTS.map((p) => ({ ...p, featured: false }));
-  assert.equal(pickFeatured(unflagged)?.slug, 'newest');
-  assert.equal(pickFeatured([]), undefined);
+  assert.deepEqual(
+    pickFeatured(unflagged).map((p) => p.slug),
+    ['newest']
+  );
+  assert.deepEqual(pickFeatured([]), []);
+});
+
+test('only Blog Types switched on in the CMS get their own row, so editors can turn the Engineering row off', () => {
+  const article = (slug: string, blogType: StrapiArticle['blogType']) =>
+    ({ documentId: slug, slug, title: slug, blogType }) as StrapiArticle;
+  const articles = [
+    article('a', { ...eng, showRowOnBlogIndex: true }),
+    article('b', { ...eng, showRowOnBlogIndex: true }),
+    article('c', { ...community, showRowOnBlogIndex: false }),
+    article('d', { ...community }),
+    article('e', undefined),
+  ];
+  assert.deepEqual(rowCategoriesOf(articles), [eng]);
+
+  const engOff = articles.map((a) =>
+    a.blogType?.slug === 'engineering'
+      ? { ...a, blogType: { ...eng, showRowOnBlogIndex: false } }
+      : a
+  );
+  assert.deepEqual(rowCategoriesOf(engOff), []);
 });
 
 test('category, topic and search narrow the list together', () => {
@@ -125,4 +169,29 @@ test('URLs keep the existing /blog/N paths and only carry non-default params', (
 test('filter bar options come from posts that exist, so no tab or topic leads to an empty page', () => {
   assert.deepEqual(categoriesOf(POSTS), [community, eng]);
   assert.deepEqual(topicsOf(POSTS), [vpc, ipv6]);
+});
+
+test('a post is filed under its CMS Blog Type, not the legacy Category, so tabs match the design', () => {
+  // Legacy `category` stays in Strapi until every post has a Blog Type; it must not leak into the index.
+  const article = {
+    documentId: 'd1',
+    title: 'T',
+    slug: 'typed',
+    blogType: { name: 'Engineering', slug: 'engineering' },
+    category: { name: 'Under the Hood', slug: 'under-the-hood' },
+  } as StrapiArticle;
+  assert.deepEqual(toBlogPost(article, (url) => url).category, eng);
+
+  const untyped = { ...article, blogType: undefined } as StrapiArticle;
+  assert.equal(toBlogPost(untyped, (url) => url).category, undefined);
+});
+
+test('old Category links land on /blog instead of a 404, but no current Blog Type is ever redirected', () => {
+  // Shared links and search results still point at the retired Category pages.
+  for (const slug of ['under-the-hood', 'open-source', 'network-security']) {
+    assert.ok(RETIRED_CATEGORY_SLUGS.has(slug), slug);
+  }
+  for (const slug of ['engineering', 'product', 'perspectives', 'community', 'company']) {
+    assert.ok(!RETIRED_CATEGORY_SLUGS.has(slug), `${slug} is a live Blog Type`);
+  }
 });

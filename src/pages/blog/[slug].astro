@@ -110,8 +110,8 @@ const authorAvatar = article?.author?.avatar
   ? getStrapiMediaUrl(article.author.avatar.url)
   : undefined;
 // Get category data
-const categoryName = article?.category?.name || '';
-// const categorySlug = article?.category?.slug || '';
+const categoryName = article?.blogType?.name || '';
+// const categorySlug = article?.blogType?.slug || '';
 
 // Parallelize independent data fetches to avoid sequential waterfall
 const [authorBgColor, allArticles] = await Promise.all([
@@ -485,7 +485,7 @@ const { blocks: contentBlocks, headings: articleHeadings } = processedBlocks.red
               />
             </div>
           </section>
-          <ModuleConnector />
+          <ModuleConnector right />
         </div>
 
         <Footer />

@@ -1,0 +1,19 @@
+src/static/styles/components-blog.css
+  s_e2d735f474f6c5::t_80fdcb2b428b59 142-144,149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8f3a134da8fbf1e8d5e052b0e75645779f54b5df",
+  "prompts": {},
+  "sessions": {
+    "s_e2d735f474f6c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab9c2b6c-08c1-43ba-ae45-d247cf1fa8dc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

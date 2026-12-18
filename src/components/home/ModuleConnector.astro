@@ -11,11 +11,15 @@
 // rather than a single instance spanning the whole page, so it can be
 // suppressed (via `class`) over WhatIsDatum at `lg`+, where that module
 // shows its own blueprint-grid SVG corner instead of a plain line.
-const { class: className = '', barClass = '' } = Astro.props;
+//
+// `right` adds a matching bar for the top-right `.section-line--right`; the
+// flex row keeps both bars on the same line so each sticks at `top-0`.
+const { class: className = '', barClass = '', right = false } = Astro.props;
 ---
 
 <div class:list={['module-connector', className]} aria-hidden="true">
-  <div class="max-width-nav relative h-full">
+  <div class:list={['max-width-nav relative h-full', right && 'flex justify-between']}>
     <span class:list={['module-connector-bar', barClass]}></span>
+    {right && <span class:list={['module-connector-bar', barClass]} />}
   </div>
 </div>

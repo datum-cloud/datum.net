@@ -4,6 +4,7 @@
 // the spotlight category row. Data comes from loadBlogIndex() in the page.
 import Hero from '@components/Hero.astro';
 import Icon from '@components/Icon.astro';
+import ModuleConnector from '@components/home/ModuleConnector.astro';
 import SectionEyebrow from '@components/SectionEyebrow.astro';
 import SectionLine from '@components/SectionLine.astro';
 import BlogPostCard from './BlogPostCard.astro';
@@ -24,7 +25,7 @@ const { featured, page, spotlight } = data;
 <!-- Hero renders the site Announcement + main Nav; the blog hero below replaces its content. -->
 <Hero class="light" hideContent={true} hideHero />
 
-<div class="blog-index">
+<div class="blog-index relative">
   <section class="blog-index--hero" aria-labelledby="blog-index-heading">
     <div class="max-width-nav relative">
       <SectionLine left right top class="bg-glacier-mist-900" />
@@ -109,6 +110,8 @@ const { featured, page, spotlight } = data;
       )
     }
   </div>
+  <!-- Sticky continuation of the top section lines, following the nav down on scroll. -->
+  <ModuleConnector barClass="bg-glacier-mist-900" right />
 </div>
 
 <script>

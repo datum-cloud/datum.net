@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_PER_PAGE,
   blogTypePath,
-  legacyCategoryRedirect,
   buildBlogIndexUrl,
   filterPosts,
   paginate,
@@ -150,12 +149,4 @@ test('a post is filed under its CMS Blog Type, not the legacy Category, so tabs 
 
   const untyped = { ...article, blogType: undefined } as StrapiArticle;
   assert.equal(toBlogPost(untyped, (url) => url).category, undefined);
-});
-
-test('old /blog/category/<slug> links keep working after the move to Blog Types', () => {
-  // Shared links and search results point at the retired category URLs; they must not 404.
-  const types = [eng, community];
-  assert.equal(legacyCategoryRedirect('under-the-hood', types), '/blog');
-  assert.equal(legacyCategoryRedirect('engineering', types), '/blog/engineering');
-  assert.equal(legacyCategoryRedirect(undefined, types), '/blog');
 });

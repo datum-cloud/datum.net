@@ -1,12 +1,13 @@
 ---
 // src/components/blog/BlogIndex.astro
-// Blog index body (Figma 370:26746): featured hero, filter bar, card grid, pagination and
-// the spotlight category row. Data comes from loadBlogIndex() in the page.
+// Blog index body (Figma 370:26746): featured hero/slider, filter bar, card grid, pagination
+// and the Blog Type rows switched on in the CMS. Data comes from loadBlogIndex() in the page.
 import Hero from '@components/Hero.astro';
 import Icon from '@components/Icon.astro';
 import ModuleConnector from '@components/home/ModuleConnector.astro';
 import SectionEyebrow from '@components/SectionEyebrow.astro';
 import SectionLine from '@components/SectionLine.astro';
+import BlogFeatured from './BlogFeatured.astro';
 import BlogPostCard from './BlogPostCard.astro';
 import BlogFilterBar from './BlogFilterBar.astro';
 import BlogIndexPagination from './BlogIndexPagination.astro';
@@ -19,7 +20,7 @@ interface Props {
 }
 
 const { data, heading } = Astro.props as Props;
-const { featured, page, spotlight } = data;
+const { featured, page, spotlights } = data;
 ---
 
 <!-- Hero renders the site Announcement + main Nav; the blog hero below replaces its content. -->
@@ -31,8 +32,8 @@ const { featured, page, spotlight } = data;
       <SectionLine left right top class="bg-glacier-mist-900" />
       <div class="blog-index--hero-inner">
         <SectionEyebrow position="left-top">Blog</SectionEyebrow>
-        <h1 id="blog-index-heading" class:list={{ 'sr-only': !!featured }}>{heading}</h1>
-        {featured && <BlogPostCard post={featured} variant="hero" priority />}
+        <h1 id="blog-index-heading" class:list={{ 'sr-only': featured.length > 0 }}>{heading}</h1>
+        <BlogFeatured posts={featured} />
       </div>
     </div>
   </section>
@@ -83,30 +84,38 @@ const { featured, page, spotlight } = data;
 
   <div data-blog-swap="spotlight">
     {
-      spotlight && spotlight.posts.length > 0 && (
-        <section class="blog-index--spotlight" aria-labelledby="blog-spotlight-heading">
-          <div class="max-width-nav relative">
-            <SectionLine left right top class="bg-glacier-mist-900" />
-            <div class="blog-index--listing-inner">
-              <div class="blog-index--spotlight-header">
-                <h2 id="blog-spotlight-heading">{spotlight.category.name}</h2>
-                <a
-                  href={`/blog/category/${spotlight.category.slug}`}
-                  class="blog-post-card--more"
-                  data-blog-link
-                >
-                  See all {spotlight.category.name} blogs
-                  <Icon name="arrow-right" size="sm" />
-                </a>
+      spotlights.map(
+        (spotlight) =>
+          spotlight.posts.length > 0 && (
+            <section
+              class="blog-index--spotlight"
+              aria-labelledby={`blog-spotlight-heading-${spotlight.category.slug}`}
+            >
+              <div class="max-width-nav relative">
+                <SectionLine left right top class="bg-glacier-mist-900" />
+                <div class="blog-index--listing-inner">
+                  <div class="blog-index--spotlight-header">
+                    <h2 id={`blog-spotlight-heading-${spotlight.category.slug}`}>
+                      {spotlight.category.name}
+                    </h2>
+                    <a
+                      href={`/blog/category/${spotlight.category.slug}`}
+                      class="blog-post-card--more"
+                      data-blog-link
+                    >
+                      See all {spotlight.category.name} blogs
+                      <Icon name="arrow-right" size="sm" />
+                    </a>
+                  </div>
+                  <div class="blog-index--grid">
+                    {spotlight.posts.map((post) => (
+                      <BlogPostCard post={post} />
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div class="blog-index--grid">
-                {spotlight.posts.map((post) => (
-                  <BlogPostCard post={post} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+            </section>
+          )
       )
     }
   </div>

@@ -11,6 +11,8 @@ import {
   paginate,
   parseBlogIndexQuery,
   pickFeatured,
+  MAX_FEATURED,
+  rowCategoriesOf,
   categoriesOf,
   toBlogPost,
   topicsOf,
@@ -42,14 +44,53 @@ const POSTS: BlogPost[] = [
   post('oldest', { author: { name: 'Felix Widjaja' } }),
 ];
 
-test('the editor-flagged post is the hero even when a newer post exists', () => {
-  assert.equal(pickFeatured(POSTS)?.slug, 'middle');
+test('every editor-flagged post goes in the featured spot, newest first, even when newer posts exist', () => {
+  // Editors pick the posts worth featuring; more than one turns the spot into a slider.
+  const flagged = POSTS.map((p) => (p.slug === 'oldest' ? { ...p, featured: true } : p));
+  assert.deepEqual(
+    pickFeatured(flagged).map((p) => p.slug),
+    ['middle', 'oldest']
+  );
 });
 
-test('with nothing flagged, the hero falls back to the newest post so the slot is never empty', () => {
+test('the featured slider is capped so posts left flagged by mistake cannot pile up', () => {
+  const many = Array.from({ length: MAX_FEATURED + 2 }, (_, i) =>
+    post(`f${i}`, { featured: true })
+  );
+  assert.deepEqual(
+    pickFeatured(many).map((p) => p.slug),
+    many.slice(0, MAX_FEATURED).map((p) => p.slug),
+    'keeps the newest flagged posts'
+  );
+});
+
+test('with nothing flagged, the featured spot falls back to the newest post so it is never empty', () => {
   const unflagged = POSTS.map((p) => ({ ...p, featured: false }));
-  assert.equal(pickFeatured(unflagged)?.slug, 'newest');
-  assert.equal(pickFeatured([]), undefined);
+  assert.deepEqual(
+    pickFeatured(unflagged).map((p) => p.slug),
+    ['newest']
+  );
+  assert.deepEqual(pickFeatured([]), []);
+});
+
+test('only Blog Types switched on in the CMS get their own row, so editors can turn the Engineering row off', () => {
+  const article = (slug: string, blogType: StrapiArticle['blogType']) =>
+    ({ documentId: slug, slug, title: slug, blogType }) as StrapiArticle;
+  const articles = [
+    article('a', { ...eng, showRowOnBlogIndex: true }),
+    article('b', { ...eng, showRowOnBlogIndex: true }),
+    article('c', { ...community, showRowOnBlogIndex: false }),
+    article('d', { ...community }),
+    article('e', undefined),
+  ];
+  assert.deepEqual(rowCategoriesOf(articles), [eng]);
+
+  const engOff = articles.map((a) =>
+    a.blogType?.slug === 'engineering'
+      ? { ...a, blogType: { ...eng, showRowOnBlogIndex: false } }
+      : a
+  );
+  assert.deepEqual(rowCategoriesOf(engOff), []);
 });
 
 test('category, topic and search narrow the list together', () => {

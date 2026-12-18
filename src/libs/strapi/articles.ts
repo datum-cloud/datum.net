@@ -67,6 +67,7 @@ export const ARTICLES_QUERY = `
       blogType {
         name
         slug
+        showRowOnBlogIndex
       }
     }
   }

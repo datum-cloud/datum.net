@@ -9,6 +9,7 @@ import {
   paginate,
   parseBlogIndexQuery,
   pickFeatured,
+  rowCategoriesOf,
   toBlogPost,
   topicsOf,
   type BlogIndexQuery,
@@ -18,8 +19,7 @@ import {
 } from '../blogIndex';
 import { fetchStrapiArticles } from './articles';
 
-/** Blog Type surfaced in its own row under the grid (Engineering, per issue #1953). */
-export const SPOTLIGHT_CATEGORY_SLUG = 'engineering';
+/** Latest posts per Blog Type row (rows are switched on per Blog Type in the CMS). */
 const SPOTLIGHT_SIZE = 3;
 
 export interface BlogIndexData {
@@ -32,11 +32,11 @@ export interface BlogIndexData {
    * Shown on every index view so filtering in place never moves the filter bar
    * (the search box would jump while typing if the hero came and went).
    */
-  featured?: BlogPost;
+  featured: BlogPost[];
   page: Page<BlogPost>;
   /** Posts matching the current filters, hero included, so the count is the same on every page. */
   total: number;
-  spotlight?: { category: BlogTerm; posts: BlogPost[] };
+  spotlights: { category: BlogTerm; posts: BlogPost[] }[];
   notFound: boolean;
 }
 
@@ -51,7 +51,8 @@ export async function loadBlogIndex({
   pathPage,
   searchParams,
 }: LoadOptions): Promise<BlogIndexData> {
-  const posts = (await fetchStrapiArticles()).map((a) => toBlogPost(a, getStrapiMediaUrl));
+  const articles = await fetchStrapiArticles();
+  const posts = articles.map((a) => toBlogPost(a, getStrapiMediaUrl));
   const query = parseBlogIndexQuery(searchParams, pathPage);
   const categories = categoriesOf(posts);
   const activeCategory = categories.find((c) => c.slug === categorySlug);
@@ -61,20 +62,19 @@ export async function loadBlogIndex({
   const featured = pickFeatured(posts);
 
   const filtered = filterPosts(posts, { category: categorySlug, topic: query.topic, q: query.q });
-  // In the unfiltered list the hero would repeat, so leave it out there; filtered
-  // results list it like any other match.
-  const listed =
-    isUnfilteredHome && featured ? filtered.filter((p) => p.slug !== featured.slug) : filtered;
+  // In the unfiltered list the featured posts would repeat, so leave them out there;
+  // filtered results list them like any other match.
+  const featuredSlugs = new Set(featured.map((p) => p.slug));
+  const listed = isUnfilteredHome ? filtered.filter((p) => !featuredSlugs.has(p.slug)) : filtered;
   const page = paginate(listed, query.page, query.perPage);
 
-  const spotlightCategory = categories.find((c) => c.slug === SPOTLIGHT_CATEGORY_SLUG);
-  const spotlight =
-    isUnfilteredHome && query.page === 1 && spotlightCategory
-      ? {
-          category: spotlightCategory,
-          posts: filterPosts(posts, { category: SPOTLIGHT_CATEGORY_SLUG }).slice(0, SPOTLIGHT_SIZE),
-        }
-      : undefined;
+  const spotlights =
+    isUnfilteredHome && query.page === 1
+      ? rowCategoriesOf(articles).map((category) => ({
+          category,
+          posts: filterPosts(posts, { category: category.slug }).slice(0, SPOTLIGHT_SIZE),
+        }))
+      : [];
 
   return {
     base,
@@ -86,7 +86,7 @@ export async function loadBlogIndex({
     featured,
     page,
     total: filtered.length,
-    spotlight,
+    spotlights,
     notFound: (categorySlug !== undefined && !activeCategory) || page.outOfRange,
   };
 }

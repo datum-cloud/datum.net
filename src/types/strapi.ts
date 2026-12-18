@@ -82,6 +82,8 @@ export interface StrapiAuthorsResponse {
 export interface StrapiBlogType {
   name: string;
   slug: string;
+  /** Editors' switch for this type's "latest posts" row on the blog index. */
+  showRowOnBlogIndex?: boolean;
 }
 
 /** Topic tag on a blog post (product line or theme). */

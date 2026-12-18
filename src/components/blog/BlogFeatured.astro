@@ -1,0 +1,115 @@
+---
+// src/components/blog/BlogFeatured.astro
+// Featured spot at the top of the blog index (Figma 370:26817). One post renders as the hero;
+// several (flagged `featured` in the CMS) become a scroll-snap slider with prev/next and dots.
+import Icon from '@components/Icon.astro';
+import BlogPostCard from './BlogPostCard.astro';
+import type { BlogPost } from '@libs/blogIndex';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props as Props;
+---
+
+{posts.length === 1 && <BlogPostCard post={posts[0]} variant="hero" priority />}
+
+{
+  posts.length > 1 && (
+    <div
+      class="blog-featured"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured posts"
+      data-blog-featured
+    >
+      <div class="blog-featured--track" data-blog-featured-track>
+        {posts.map((post, i) => (
+          <div
+            class="blog-featured--slide"
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${posts.length}`}
+          >
+            <BlogPostCard post={post} variant="hero" priority={i === 0} />
+          </div>
+        ))}
+      </div>
+
+      <div class="blog-featured--controls">
+        <button
+          type="button"
+          class="blog-featured--btn"
+          aria-label="Previous featured post"
+          data-blog-featured-step="-1"
+        >
+          <Icon name="chevron-left" size="sm" />
+        </button>
+        <div class="blog-featured--dots">
+          {posts.map((post, i) => (
+            <button
+              type="button"
+              class="blog-featured--dot"
+              aria-label={`Show featured post ${i + 1}: ${post.title}`}
+              aria-current={i === 0 ? 'true' : undefined}
+              data-blog-featured-dot={i}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          class="blog-featured--btn"
+          aria-label="Next featured post"
+          data-blog-featured-step="1"
+        >
+          <Icon name="chevron-right" size="sm" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  // Slides are full-width scroll-snap items, so slide N sits at N * track width. Native
+  // scrolling (swipe, trackpad, focus) keeps working; the buttons and dots just drive it.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-blog-featured]')) {
+    const track = root.querySelector<HTMLElement>('[data-blog-featured-track]');
+    if (!track) continue;
+    const count = track.children.length;
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-blog-featured-dot]')];
+    const currentIndex = () => Math.round(track.scrollLeft / track.clientWidth);
+
+    const goTo = (index: number) => {
+      const target = (index + count) % count;
+      track.scrollTo({
+        left: target * track.clientWidth,
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+      });
+    };
+
+    root.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button');
+      if (!button) return;
+      if (button.dataset.blogFeaturedStep) {
+        goTo(currentIndex() + Number(button.dataset.blogFeaturedStep));
+      } else if (button.dataset.blogFeaturedDot) {
+        goTo(Number(button.dataset.blogFeaturedDot));
+      }
+    });
+
+    let frame = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const current = currentIndex();
+        dots.forEach((dot, i) => {
+          if (i === current) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+      });
+    });
+  }
+</script>

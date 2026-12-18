@@ -283,6 +283,44 @@
     }
   }
 
+  /* Featured slider: several CMS-featured posts in the hero spot */
+  .blog-featured {
+    @apply flex flex-col gap-8;
+  }
+
+  .blog-featured--track {
+    @apply flex snap-x snap-mandatory overflow-x-auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      @apply hidden;
+    }
+  }
+
+  .blog-featured--slide {
+    @apply w-full shrink-0 snap-start;
+  }
+
+  .blog-featured--controls {
+    @apply flex items-center gap-4;
+  }
+
+  .blog-featured--btn {
+    @apply border-midnight-fjord/20 hover:bg-midnight-fjord/5 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border transition-colors;
+  }
+
+  .blog-featured--dots {
+    @apply flex items-center gap-2;
+  }
+
+  .blog-featured--dot {
+    @apply bg-midnight-fjord/20 size-2.5 cursor-pointer rounded-full transition-colors;
+
+    &[aria-current='true'] {
+      @apply bg-midnight-fjord;
+    }
+  }
+
   /* Post card + hero */
   .blog-post-card {
     @apply flex flex-col gap-8 md:gap-10;

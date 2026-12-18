@@ -88,9 +88,16 @@ export function toBlogPost(
   };
 }
 
-/** Editor-flagged post wins; otherwise the newest (input is newest-first). */
-export function pickFeatured(posts: readonly BlogPost[]): BlogPost | undefined {
-  return posts.find((p) => p.featured) ?? posts[0];
+/** Most slides the featured spot shows, so posts left flagged by mistake don't pile up. */
+export const MAX_FEATURED = 5;
+
+/**
+ * Editor-flagged posts (newest first, capped); more than one renders as a slider.
+ * With none flagged, the newest post, so the spot is never empty (input is newest-first).
+ */
+export function pickFeatured(posts: readonly BlogPost[]): BlogPost[] {
+  const flagged = posts.filter((p) => p.featured).slice(0, MAX_FEATURED);
+  return flagged.length > 0 ? flagged : posts.slice(0, 1);
 }
 
 export function filterPosts(posts: readonly BlogPost[], filters: BlogFilters): BlogPost[] {
@@ -154,4 +161,15 @@ export function categoriesOf(posts: readonly BlogPost[]): BlogTerm[] {
 
 export function topicsOf(posts: readonly BlogPost[]): BlogTerm[] {
   return uniqueTerms(posts.flatMap((p) => p.tags));
+}
+
+/** Blog Types switched on in the CMS (`showRowOnBlogIndex`) for their own row under the grid. */
+export function rowCategoriesOf(articles: readonly StrapiArticle[]): BlogTerm[] {
+  return uniqueTerms(
+    articles.flatMap(({ blogType }) =>
+      blogType?.slug && blogType.showRowOnBlogIndex
+        ? [{ name: blogType.name, slug: blogType.slug }]
+        : []
+    )
+  );
 }

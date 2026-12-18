@@ -1,0 +1,14 @@
+src/static/styles/components-blog.css
+  h_c7951bc64db670 142-144,149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b143a49dc8045ac77fd46c176f7051f9b41ac1f1",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

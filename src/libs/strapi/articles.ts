@@ -64,7 +64,7 @@ export const ARTICLES_QUERY = `
           alternativeText
         }
       }
-      category {
+      blogType {
         name
         slug
       }
@@ -125,7 +125,7 @@ export const ARTICLE_BY_SLUG_QUERY = `
           alternativeText
         }
       }
-      category {
+      blogType {
         name
         slug
       }
@@ -145,7 +145,7 @@ export const ARTICLE_BY_SLUG_QUERY = `
 /** GraphQL query: articles filtered by category slug. Used by category pages. */
 export const ARTICLES_BY_CATEGORY_QUERY = `
   query GetArticlesByCategory($categorySlug: String!) {
-    articles(filters: { category: { slug: { eq: $categorySlug } } }) {
+    articles(filters: { blogType: { slug: { eq: $categorySlug } } }) {
       documentId
       title
       slug
@@ -168,7 +168,7 @@ export const ARTICLES_BY_CATEGORY_QUERY = `
           alternativeText
         }
       }
-      category {
+      blogType {
         name
         slug
       }
@@ -279,7 +279,7 @@ export async function fetchStrapiArticlesByCategory(
   categorySlug: string
 ): Promise<StrapiArticle[]> {
   const articles = await fetchStrapiArticles();
-  return articles.filter((article) => article.category?.slug === categorySlug);
+  return articles.filter((article) => article.blogType?.slug === categorySlug);
 }
 
 function withReadingTime(article: StrapiArticle): StrapiArticle {

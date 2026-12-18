@@ -69,11 +69,27 @@ if (listingPageFromSlug !== null) {
 } else {
   article = await ensureStrapiArticleDetail(slugStr);
   if (!article) {
-    return Astro.redirect('/404');
+    // Not a post: try a Blog Type listing (/blog/engineering). Posts win on a slug clash.
+    blogIndex = await loadBlogIndex({
+      categorySlug: slugStr,
+      pathPage: 1,
+      searchParams: Astro.url.searchParams,
+    });
+    if (blogIndex.notFound || !blogIndex.activeCategory) {
+      return Astro.redirect('/404');
+    }
+    isPageNumber = true;
   }
 }
 
 const parsedPage = listingPageFromSlug ?? 0;
+const activeType = blogIndex?.activeCategory;
+const listingTitle = activeType
+  ? activeType.name
+  : `${blogPage?.data?.title ?? 'Blog'} — Page ${parsedPage}`;
+const listingDescription = activeType
+  ? `Articles about ${activeType.name} from Datum Blog`
+  : (blogPage?.data?.description ?? '');
 
 // Article-specific data — guarded when rendering a paginated listing
 const fm = article
@@ -110,8 +126,8 @@ const authorAvatar = article?.author?.avatar
   ? getStrapiMediaUrl(article.author.avatar.url)
   : undefined;
 // Get category data
-const categoryName = article?.category?.name || '';
-// const categorySlug = article?.category?.slug || '';
+const categoryName = article?.blogType?.name || '';
+// const categorySlug = article?.blogType?.slug || '';
 
 // Parallelize independent data fetches to avoid sequential waterfall
 const [authorBgColor, allArticles] = await Promise.all([
@@ -319,20 +335,15 @@ const { blocks: contentBlocks, headings: articleHeadings } = processedBlocks.red
 {
   isPageNumber ? (
     <Layout
-      title={`Blog — Page ${parsedPage}`}
-      description={blogPage?.data?.description ?? ''}
-      bodyClass="page-blog"
+      title={activeType ? listingTitle : `Blog — Page ${parsedPage}`}
+      description={listingDescription}
+      bodyClass={activeType ? `page-blog page-blog--strapi-${slugStr}` : 'page-blog'}
       meta={{ og: { image: defaultOgImage } }}
     >
       <section class="datum-container">
-        {blogIndex && (
-          <BlogIndex
-            data={blogIndex}
-            heading={`${blogPage?.data?.title ?? 'Blog'} — Page ${parsedPage}`}
-          />
-        )}
+        {blogIndex && <BlogIndex data={blogIndex} heading={listingTitle} />}
 
-        <GlobalSection />
+        {!activeType && <GlobalSection />}
 
         <Footer />
       </section>

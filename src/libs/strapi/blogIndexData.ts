@@ -4,6 +4,7 @@
  */
 import { getStrapiMediaUrl } from '../../types/strapi';
 import {
+  blogTypePath,
   categoriesOf,
   filterPosts,
   paginate,
@@ -18,8 +19,8 @@ import {
 } from '../blogIndex';
 import { fetchStrapiArticles } from './articles';
 
-/** Category surfaced in its own row under the grid ("Under the hood" in Figma 370:27166). */
-export const SPOTLIGHT_CATEGORY_SLUG = 'under-the-hood';
+/** Blog Type surfaced in its own row under the grid (Engineering, per issue #1953). */
+export const SPOTLIGHT_CATEGORY_SLUG = 'engineering';
 const SPOTLIGHT_SIZE = 3;
 
 export interface BlogIndexData {
@@ -55,7 +56,7 @@ export async function loadBlogIndex({
   const query = parseBlogIndexQuery(searchParams, pathPage);
   const categories = categoriesOf(posts);
   const activeCategory = categories.find((c) => c.slug === categorySlug);
-  const base = categorySlug ? `/blog/category/${categorySlug}` : '/blog';
+  const base = blogTypePath(categorySlug);
 
   const isUnfilteredHome = !categorySlug && !query.topic && !query.q;
   const featured = pickFeatured(posts);

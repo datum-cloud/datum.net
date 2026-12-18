@@ -6,15 +6,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_PER_PAGE,
+  blogTypePath,
   buildBlogIndexUrl,
   filterPosts,
   paginate,
   parseBlogIndexQuery,
   pickFeatured,
   categoriesOf,
+  toBlogPost,
   topicsOf,
   type BlogPost,
 } from '../src/libs/blogIndex.ts';
+import type { StrapiArticle } from '../src/types/strapi.ts';
 
 const post = (slug: string, extra: Partial<BlogPost> = {}): BlogPost => ({
   slug,
@@ -112,17 +115,38 @@ test('URLs keep the existing /blog/N paths and only carry non-default params', (
   assert.equal(buildBlogIndexUrl('/blog', { page: 1, perPage: DEFAULT_PER_PAGE }), '/blog');
   assert.equal(buildBlogIndexUrl('/blog', { page: 2, perPage: DEFAULT_PER_PAGE }), '/blog/2');
   assert.equal(
-    buildBlogIndexUrl('/blog/category/engineering', {
+    buildBlogIndexUrl(blogTypePath('engineering'), {
       page: 3,
       perPage: 12,
       topic: 'ipv6',
       q: 'a&b',
     }),
-    '/blog/category/engineering/3?topic=ipv6&q=a%26b&per=12'
+    '/blog/engineering/3?topic=ipv6&q=a%26b&per=12'
   );
+});
+
+test('each Blog Type lives at /blog/<type>; "All" is /blog', () => {
+  // The old /blog/category/<slug> URLs are retired with the Category collection.
+  assert.equal(blogTypePath('engineering'), '/blog/engineering');
+  assert.equal(blogTypePath(undefined), '/blog');
 });
 
 test('filter bar options come from posts that exist, so no tab or topic leads to an empty page', () => {
   assert.deepEqual(categoriesOf(POSTS), [community, eng]);
   assert.deepEqual(topicsOf(POSTS), [vpc, ipv6]);
+});
+
+test('a post is filed under its CMS Blog Type, not the legacy Category, so tabs match the design', () => {
+  // Legacy `category` stays in Strapi until every post has a Blog Type; it must not leak into the index.
+  const article = {
+    documentId: 'd1',
+    title: 'T',
+    slug: 'typed',
+    blogType: { name: 'Engineering', slug: 'engineering' },
+    category: { name: 'Under the Hood', slug: 'under-the-hood' },
+  } as StrapiArticle;
+  assert.deepEqual(toBlogPost(article, (url) => url).category, eng);
+
+  const untyped = { ...article, blogType: undefined } as StrapiArticle;
+  assert.equal(toBlogPost(untyped, (url) => url).category, undefined);
 });

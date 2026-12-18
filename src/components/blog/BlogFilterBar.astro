@@ -8,6 +8,7 @@ import Icon from '@components/Icon.astro';
 import {
   DEFAULT_PER_PAGE,
   buildBlogIndexUrl,
+  blogTypePath,
   type BlogIndexQuery,
   type BlogTerm,
 } from '@libs/blogIndex';
@@ -24,8 +25,7 @@ const { categories, topics, activeCategory, query, total } = Astro.props as Prop
 
 // Switching category or topic starts again from page 1 but keeps the other filters.
 const keep = { ...query, page: 1 };
-const categoryBase = (slug?: string) => (slug ? `/blog/category/${slug}` : '/blog');
-const currentBase = categoryBase(activeCategory);
+const currentBase = blogTypePath(activeCategory);
 const activeTopic = topics.find((t) => t.slug === query.topic);
 const tabs = [{ name: 'All', slug: undefined }, ...categories];
 ---
@@ -36,7 +36,7 @@ const tabs = [{ name: 'All', slug: undefined }, ...categories];
       {
         tabs.map((tab) => (
           <a
-            href={buildBlogIndexUrl(categoryBase(tab.slug), keep)}
+            href={buildBlogIndexUrl(blogTypePath(tab.slug), keep)}
             class:list={[
               'blog-filter-tab',
               { 'blog-filter-tab--active': tab.slug === activeCategory },

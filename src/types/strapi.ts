@@ -78,7 +78,8 @@ export interface StrapiAuthorsResponse {
   authors: StrapiAuthorFull[];
 }
 
-export interface StrapiCategory {
+/** Blog Type of a post (Engineering, Product, …); drives the blog category tabs and URLs. */
+export interface StrapiBlogType {
   name: string;
   slug: string;
 }
@@ -113,7 +114,7 @@ export interface StrapiArticle {
   blocks?: StrapiBlock[];
   cover?: StrapiImage;
   author?: StrapiAuthor;
-  category?: StrapiCategory;
+  blogType?: StrapiBlogType;
   tags?: StrapiTag[];
   /** Editor-picked hero on the blog index. */
   featured?: boolean;

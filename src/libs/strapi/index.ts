@@ -69,7 +69,7 @@ export type {
   StrapiAuthor,
   StrapiAuthorFull,
   StrapiSocial,
-  StrapiCategory,
+  StrapiBlogType,
   StrapiBlock,
   StrapiArticle,
   StrapiArticlesResponse,

@@ -4,7 +4,7 @@
 // title, author, teaser with "Read more", and topic tags.
 import { Image } from 'astro:assets';
 import Icon from '@components/Icon.astro';
-import { blogTypePath, type BlogPost } from '@libs/blogIndex';
+import type { BlogPost } from '@libs/blogIndex';
 
 interface Props {
   post: BlogPost;
@@ -44,7 +44,7 @@ const TitleTag = isHero ? 'h2' : 'h3';
         {
           post.category && (
             <>
-              <a href={blogTypePath(post.category.slug)}>{post.category.name}</a>
+              <a href={`/blog/category/${post.category.slug}`}>{post.category.name}</a>
               <span aria-hidden="true">•</span>
             </>
           )

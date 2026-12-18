@@ -6,7 +6,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_PER_PAGE,
-  blogTypePath,
   buildBlogIndexUrl,
   filterPosts,
   paginate,
@@ -115,20 +114,14 @@ test('URLs keep the existing /blog/N paths and only carry non-default params', (
   assert.equal(buildBlogIndexUrl('/blog', { page: 1, perPage: DEFAULT_PER_PAGE }), '/blog');
   assert.equal(buildBlogIndexUrl('/blog', { page: 2, perPage: DEFAULT_PER_PAGE }), '/blog/2');
   assert.equal(
-    buildBlogIndexUrl(blogTypePath('engineering'), {
+    buildBlogIndexUrl('/blog/category/engineering', {
       page: 3,
       perPage: 12,
       topic: 'ipv6',
       q: 'a&b',
     }),
-    '/blog/engineering/3?topic=ipv6&q=a%26b&per=12'
+    '/blog/category/engineering/3?topic=ipv6&q=a%26b&per=12'
   );
-});
-
-test('each Blog Type lives at /blog/<type>; "All" is /blog', () => {
-  // The old /blog/category/<slug> URLs are retired with the Category collection.
-  assert.equal(blogTypePath('engineering'), '/blog/engineering');
-  assert.equal(blogTypePath(undefined), '/blog');
 });
 
 test('filter bar options come from posts that exist, so no tab or topic leads to an empty page', () => {

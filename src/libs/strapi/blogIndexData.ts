@@ -4,7 +4,6 @@
  */
 import { getStrapiMediaUrl } from '../../types/strapi';
 import {
-  blogTypePath,
   categoriesOf,
   filterPosts,
   paginate,
@@ -56,7 +55,7 @@ export async function loadBlogIndex({
   const query = parseBlogIndexQuery(searchParams, pathPage);
   const categories = categoriesOf(posts);
   const activeCategory = categories.find((c) => c.slug === categorySlug);
-  const base = blogTypePath(categorySlug);
+  const base = categorySlug ? `/blog/category/${categorySlug}` : '/blog';
 
   const isUnfilteredHome = !categorySlug && !query.topic && !query.q;
   const featured = pickFeatured(posts);

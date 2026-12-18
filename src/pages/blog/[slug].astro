@@ -69,27 +69,11 @@ if (listingPageFromSlug !== null) {
 } else {
   article = await ensureStrapiArticleDetail(slugStr);
   if (!article) {
-    // Not a post: try a Blog Type listing (/blog/engineering). Posts win on a slug clash.
-    blogIndex = await loadBlogIndex({
-      categorySlug: slugStr,
-      pathPage: 1,
-      searchParams: Astro.url.searchParams,
-    });
-    if (blogIndex.notFound || !blogIndex.activeCategory) {
-      return Astro.redirect('/404');
-    }
-    isPageNumber = true;
+    return Astro.redirect('/404');
   }
 }
 
 const parsedPage = listingPageFromSlug ?? 0;
-const activeType = blogIndex?.activeCategory;
-const listingTitle = activeType
-  ? activeType.name
-  : `${blogPage?.data?.title ?? 'Blog'} — Page ${parsedPage}`;
-const listingDescription = activeType
-  ? `Articles about ${activeType.name} from Datum Blog`
-  : (blogPage?.data?.description ?? '');
 
 // Article-specific data — guarded when rendering a paginated listing
 const fm = article
@@ -335,15 +319,20 @@ const { blocks: contentBlocks, headings: articleHeadings } = processedBlocks.red
 {
   isPageNumber ? (
     <Layout
-      title={activeType ? listingTitle : `Blog — Page ${parsedPage}`}
-      description={listingDescription}
-      bodyClass={activeType ? `page-blog page-blog--strapi-${slugStr}` : 'page-blog'}
+      title={`Blog — Page ${parsedPage}`}
+      description={blogPage?.data?.description ?? ''}
+      bodyClass="page-blog"
       meta={{ og: { image: defaultOgImage } }}
     >
       <section class="datum-container">
-        {blogIndex && <BlogIndex data={blogIndex} heading={listingTitle} />}
+        {blogIndex && (
+          <BlogIndex
+            data={blogIndex}
+            heading={`${blogPage?.data?.title ?? 'Blog'} — Page ${parsedPage}`}
+          />
+        )}
 
-        {!activeType && <GlobalSection />}
+        <GlobalSection />
 
         <Footer />
       </section>

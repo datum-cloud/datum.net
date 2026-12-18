@@ -10,7 +10,6 @@ import BlogPostCard from './BlogPostCard.astro';
 import BlogFilterBar from './BlogFilterBar.astro';
 import BlogIndexPagination from './BlogIndexPagination.astro';
 import type { BlogIndexData } from '@libs/strapi/blogIndexData';
-import { blogTypePath } from '@libs/blogIndex';
 
 interface Props {
   data: BlogIndexData;
@@ -91,7 +90,7 @@ const { featured, page, spotlight } = data;
               <div class="blog-index--spotlight-header">
                 <h2 id="blog-spotlight-heading">{spotlight.category.name}</h2>
                 <a
-                  href={blogTypePath(spotlight.category.slug)}
+                  href={`/blog/category/${spotlight.category.slug}`}
                   class="blog-post-card--more"
                   data-blog-link
                 >
@@ -118,9 +117,7 @@ const { featured, page, spotlight } = data;
   // source of truth, and every state keeps a shareable URL (no-JS still works).
   const DEFAULT_PER_PAGE = '6';
   const SEARCH_DEBOUNCE_MS = 300;
-  // /blog, /blog/<n>, /blog/<type>, /blog/<type>/<n>. A numeric first segment is a page, not a type.
-  // Post URLs (/blog/<post>) match too, so a fetched page must also contain the index (see load).
-  const INDEX_PATH = /^(\/blog(?:\/(?!\d+\/?$)[^/]+)?)(?:\/\d+)?\/?$/;
+  const INDEX_PATH = /^(\/blog(?:\/category\/[^/]+)?)(?:\/\d+)?\/?$/;
 
   const root = document.querySelector<HTMLElement>('.blog-index');
   const listing = root?.querySelector<HTMLElement>('[data-blog-listing]');
@@ -166,10 +163,6 @@ const { featured, page, spotlight } = data;
       }
       const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
       if (controller.signal.aborted) return;
-      if (!doc.querySelector('.blog-index')) {
-        location.assign(url);
-        return;
-      }
 
       for (const current of root.querySelectorAll<HTMLElement>('[data-blog-swap]')) {
         const next = doc.querySelector<HTMLElement>(

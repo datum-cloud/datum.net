@@ -120,11 +120,6 @@ export function parseBlogIndexQuery(params: URLSearchParams, pathPage: number): 
 }
 
 /** `/base` for page 1, `/base/N` otherwise, plus only non-default query params. */
-/** Listing path for a Blog Type (`/blog/<type>`), or the main index when no type is given. */
-export function blogTypePath(slug?: string): string {
-  return slug ? `/blog/${slug}` : '/blog';
-}
-
 export function buildBlogIndexUrl(base: string, query: BlogIndexQuery): string {
   const path = query.page > 1 ? `${base}/${query.page}` : base;
   const params = new URLSearchParams();

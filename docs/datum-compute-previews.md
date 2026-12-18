@@ -67,7 +67,7 @@ These facts come from the manual test on `datum/project-9htv9` and the probe in
 | Each workload gets its own generated `*.datumproxy.net` URL; the URL stays until `destroy`         | manual deploy                          |
 | A workload is `datumctl compute deploy <name> ...`; `destroy` removes instances and the URL        | manual deploy                          |
 | Secrets are per project (namespace `default`); any workload in the project can import them         | `--env-from-secret`                    |
-| Basic Authentication is an Envoy `SecurityPolicy` on the workload's `Gateway` plus a Secret        | read from the project                  |
+| Basic Authentication is an Envoy `SecurityPolicy` on the workload's `HTTPRoute` plus a Secret        | read from the project                  |
 | That Secret is named `<workload>-basic-auth` with one key `.htpasswd`, one line `user:{SHA}<hash>` | read from the project (key names only) |
 | `datumctl` has no auth flag on `compute deploy`                                                    | `datumctl compute deploy --help`       |
 | `datumctl compute restart` does a rolling restart of a workload                                    | `datumctl compute --help`              |
@@ -218,7 +218,7 @@ anyone uses them. The console creates two ordinary resources, and
    `.htpasswd` whose value is a single line
    `user:{SHA}<base64 of the SHA-1 of the password>`.
 2. An Envoy Gateway `SecurityPolicy` named after the workload, with
-   `targetRefs` pointing at `Gateway/<workload>` and `spec.basicAuth.users`
+   `targetRefs` pointing at `HTTPRoute/<workload>` and `spec.basicAuth.users`
    referencing the Secret above.
 
 - One shared credential is stored as the environment secret
@@ -227,14 +227,15 @@ anyone uses them. The console creates two ordinary resources, and
   password is committed.
 - The manifest is written to a temporary file with mode `600` and removed after
   the apply. The password is masked in the logs.
-- The Gateway exists only after the workload is created, so the auth is applied
+- The HTTPRoute exists only after the workload is created, so the auth is applied
   right after `compute deploy`, in the same step.
 
 Known limits of Basic Authentication here, from the manual test:
 
-- It covers the whole load balancer. `/livez`, `/readyz` and webhooks get `401`
-  from the public URL. This does not make the backend unhealthy, because the
-  platform checks health internally.
+- It covers every hostname on the workload's proxy route. `/livez`, `/readyz`
+  and webhooks get `401` from the public URL. This does not make the backend
+  unhealthy, because the platform checks health internally. The separate
+  certificate-solver route stays outside the policy.
 - Never register a preview URL as a webhook target.
 
 ### Fail closed
@@ -256,7 +257,7 @@ preview it was updating. Run the workflow again to bring it back.
 
 A first deploy is public while `compute deploy` waits for the rollout, until
 the policy is applied, and until the edge enforces it. That window cannot be closed with `datumctl` 0.21,
-because the Gateway does not exist before the deploy.
+because the HTTPRoute does not exist before the deploy.
 
 ### Cleanup
 

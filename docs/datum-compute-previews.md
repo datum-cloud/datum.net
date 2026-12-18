@@ -67,7 +67,7 @@ These facts come from the manual test on `datum/project-9htv9` and the probe in
 | Each workload gets its own generated `*.datumproxy.net` URL; the URL stays until `destroy`         | manual deploy                          |
 | A workload is `datumctl compute deploy <name> ...`; `destroy` removes instances and the URL        | manual deploy                          |
 | Secrets are per project (namespace `default`); any workload in the project can import them         | `--env-from-secret`                    |
-| Basic Authentication is an Envoy `SecurityPolicy` on the workload's `HTTPRoute` plus a Secret        | read from the project                  |
+| Basic Authentication is an Envoy `SecurityPolicy` on the workload's `HTTPRoute` plus a Secret      | read from the project                  |
 | That Secret is named `<workload>-basic-auth` with one key `.htpasswd`, one line `user:{SHA}<hash>` | read from the project (key names only) |
 | `datumctl` has no auth flag on `compute deploy`                                                    | `datumctl compute deploy --help`       |
 | `datumctl compute restart` does a rolling restart of a workload                                    | `datumctl compute --help`              |

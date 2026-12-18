@@ -1,0 +1,33 @@
+src/libs/strapi/blogIndexData.ts
+  s_e2d735f474f6c5::t_ef3659daac71ed 12,22,35,39,54-55,65-68,71-77,89
+src/libs/blogIndex.ts
+  s_e2d735f474f6c5::t_8b58236a23d16d 78-87,152-161
+  s_e2d735f474f6c5::t_71b4a9e7cc9547 162
+src/static/styles/components-blog.css
+  s_e2d735f474f6c5::t_75fddc1213abb1 286-323
+src/types/strapi.ts
+  s_e2d735f474f6c5::t_8b58236a23d16d 85-86
+src/components/blog/BlogFeatured.astro
+  s_e2d735f474f6c5::t_b49474ad5bde29 1-115
+src/libs/strapi/articles.ts
+  s_e2d735f474f6c5::t_8b58236a23d16d 70
+tests/blogIndex.test.ts
+  s_e2d735f474f6c5::t_75fddc1213abb1 57-59
+  s_e2d735f474f6c5::t_3c576d2598a357 14-15,47-56,60-64,67,69-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dd369ad592ff14e314e8c48f19b1408144ff5875",
+  "prompts": {},
+  "sessions": {
+    "s_e2d735f474f6c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab9c2b6c-08c1-43ba-ae45-d247cf1fa8dc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

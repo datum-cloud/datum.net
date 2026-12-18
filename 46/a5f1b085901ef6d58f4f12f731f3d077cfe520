@@ -1,0 +1,29 @@
+src/components/home/HomeHero.astro
+  s_81eeacf5ccf9bf::t_853baf83ab6216 48-49,51
+  s_81eeacf5ccf9bf::t_74adea42ead1d3 43-44,46-47
+  s_81eeacf5ccf9bf::t_184570b3597465 45,50
+src/components/blog/BlogIndex.astro
+  s_81eeacf5ccf9bf::t_c03686db7aa354 113-114
+  s_81eeacf5ccf9bf::t_09be80f95b891f 7
+  s_81eeacf5ccf9bf::t_77ed12860eb914 28
+src/components/home/ModuleConnector.astro
+  s_81eeacf5ccf9bf::t_35390a93555b3f 14-17,21,23
+src/pages/blog/[slug].astro
+  s_81eeacf5ccf9bf::t_0608732dbf89ed 488
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "46a5f1b085901ef6d58f4f12f731f3d077cfe520",
+  "prompts": {},
+  "sessions": {
+    "s_81eeacf5ccf9bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8e96ee45-ec72-4c1c-9b07-9af7d5c94243",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

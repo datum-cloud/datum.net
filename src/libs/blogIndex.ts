@@ -5,6 +5,19 @@
  */
 import type { StrapiArticle } from '../types/strapi';
 
+/**
+ * Legacy Strapi Category slugs replaced by Blog Types. Their old `/blog/category/*` URLs
+ * 301 to `/blog` so shared links and search results don't 404.
+ */
+export const RETIRED_CATEGORY_SLUGS: ReadonlySet<string> = new Set([
+  'business-strategy',
+  'cloud-infrastructure',
+  'network-architecture',
+  'network-security',
+  'open-source',
+  'under-the-hood',
+]);
+
 export const PER_PAGE_OPTIONS = [6, 12, 24] as const;
 export const DEFAULT_PER_PAGE = PER_PAGE_OPTIONS[0];
 

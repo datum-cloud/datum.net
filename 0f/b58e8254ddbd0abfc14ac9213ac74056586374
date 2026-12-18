@@ -1,0 +1,25 @@
+src/pages/blog/category/[...path].astro
+  s_becc798e1ad4d9::t_e139ded642ade4 1-7,9-10,14-16
+  s_becc798e1ad4d9::t_07fc46fe93c62a 8,11-13
+tests/blogIndex.test.ts
+  s_becc798e1ad4d9::t_0cf2a21929e1b0 10,154-160
+  s_becc798e1ad4d9::t_b33afd2af35e85 161
+src/libs/blogIndex.ts
+  s_becc798e1ad4d9::t_2330ee78148f29 128-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0fb58e8254ddbd0abfc14ac9213ac74056586374",
+  "prompts": {},
+  "sessions": {
+    "s_becc798e1ad4d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e0afa68f-3c15-47d2-be72-eab9cf0af0f9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

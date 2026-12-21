@@ -13,6 +13,7 @@ import {
   pickFeatured,
   MAX_FEATURED,
   rowCategoriesOf,
+  spotlightOf,
   RETIRED_CATEGORY_SLUGS,
   categoriesOf,
   toBlogPost,
@@ -194,4 +195,20 @@ test('old Category links land on /blog instead of a 404, but no current Blog Typ
   for (const slug of ['engineering', 'product', 'perspectives', 'community', 'company']) {
     assert.ok(!RETIRED_CATEGORY_SLUGS.has(slug), `${slug} is a live Blog Type`);
   }
+});
+
+test('the Engineering row is titled "Under the hood" (Figma) and shows its three newest posts', () => {
+  // Input is newest-first, as fetchStrapiArticles returns it; the row must not reorder.
+  const engPosts = ['e1', 'e2', 'e3', 'e4'].map((slug) => post(slug, { category: eng }));
+  const row = spotlightOf([post('c1', { category: community }), ...engPosts], eng);
+  assert.equal(row.title, 'Under the hood');
+  assert.equal(row.category, eng, '"See all" still links to and names the Blog Type');
+  assert.deepEqual(
+    row.posts.map((p) => p.slug),
+    ['e1', 'e2', 'e3']
+  );
+});
+
+test('other Blog Types switched on in the CMS keep their own name as the row title', () => {
+  assert.equal(spotlightOf([post('c1', { category: community })], community).title, 'Community');
 });

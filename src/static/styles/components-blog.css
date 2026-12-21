@@ -246,7 +246,7 @@
   }
 
   .blog-index--hero {
-    @apply bg-canyon-highlight-panel border-glacier-mist-900 border-b;
+    @apply bg-blush-quartz/30 border-silver-mist border-b;
   }
 
   .blog-index--hero-inner {
@@ -274,7 +274,12 @@
   }
 
   .blog-index--spotlight {
-    @apply border-glacier-mist-900 border-t;
+    @apply border-silver-mist border-t;
+
+    /* Lines cross the border: same length above it as below (Figma 370:27167). */
+    > div > .section-line--top {
+      @apply -top-5 h-10 md:-top-10 md:h-20 lg:-top-15 lg:h-30 xl:-top-20 xl:h-40;
+    }
   }
 
   .blog-index--spotlight-header {
@@ -337,7 +342,7 @@
     }
 
     .blog-post-card--title {
-      @apply datum-text-7xl;
+      @apply datum-text-7xl font-normal;
     }
 
     .blog-post-card--heading {
@@ -406,6 +411,10 @@
     @apply hover:underline hover:underline-offset-4;
   }
 
+  .blog-more-arrow {
+    @apply shrink-0 -scale-x-100;
+  }
+
   .blog-post-card--tags {
     @apply flex flex-wrap gap-2;
   }
@@ -421,7 +430,7 @@
   }
 
   .blog-filter-bar--row {
-    @apply border-glacier-mist-900 flex flex-col gap-4 border-b pb-5 lg:flex-row lg:items-center lg:justify-between;
+    @apply border-silver-mist flex flex-col gap-4 border-b pb-5 lg:flex-row lg:items-center lg:justify-between;
   }
 
   .blog-filter-bar--tabs {
@@ -484,23 +493,35 @@
 
   /* Pagination */
   .blog-index-pagination {
-    @apply datum-text-sm border-glacier-mist-900 flex flex-wrap items-center justify-between gap-4 border-t pt-5;
+    @apply border-silver-mist text-app---dark---utility-2 flex flex-wrap items-center justify-between gap-4 border-t pt-5 text-[13px] leading-[18px];
   }
 
   .blog-index-pagination--per label {
-    @apply flex items-center gap-4;
+    @apply flex items-center gap-[18px];
+  }
+
+  .blog-index-pagination--select {
+    @apply relative inline-flex w-[79px] items-center;
 
     select {
-      @apply border-glacier-mist-900 h-9 rounded-md border bg-white px-3 pr-8;
+      @apply border-app---dark---utility-5 bg-glacier-mist-700/50 text-midnight-fjord h-9 w-full cursor-pointer appearance-none rounded-md border py-1 pr-8 pl-3;
+    }
+
+    svg {
+      @apply text-midnight-fjord pointer-events-none absolute right-3 size-3.5;
     }
   }
 
   .blog-index-pagination--pages {
-    @apply flex items-center gap-4;
+    @apply flex items-center gap-[18px];
+  }
+
+  .blog-index-pagination--nav {
+    @apply flex items-center gap-[7px];
   }
 
   .blog-index-pagination--btn {
-    @apply border-glacier-mist-900 inline-flex size-9 items-center justify-center rounded-md border bg-white transition-colors duration-200;
+    @apply border-app---dark---utility-5 inline-flex h-9 items-center justify-center rounded-md border bg-white px-3.5 transition-colors duration-200;
 
     &:is(a) {
       @apply hover:border-canyon-clay---links;

@@ -3,7 +3,7 @@
 // Blog index card (Figma 370:26907) and featured hero (Figma 370:26817): category + read time,
 // title, author, teaser with "Read more", and topic tags.
 import { Image } from 'astro:assets';
-import Icon from '@components/Icon.astro';
+import MoreArrow from '@assets/icons/blog-more-arrow.svg';
 import type { BlogPost } from '@libs/blogIndex';
 
 interface Props {
@@ -78,8 +78,8 @@ const TitleTag = isHero ? 'h2' : 'h3';
     <div class="blog-post-card--teaser">
       {post.description && <p class="blog-post-card--excerpt">{post.description}</p>}
       <a href={href} class="blog-post-card--more">
-        Read more<span class="sr-only">: {post.title}</span>
-        <Icon name="arrow-right" size="sm" />
+        <span>Read more<span class="sr-only">: {post.title}</span></span>
+        <MoreArrow class="blog-more-arrow" aria-hidden="true" />
       </a>
     </div>
 

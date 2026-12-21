@@ -173,3 +173,25 @@ export function rowCategoriesOf(articles: readonly StrapiArticle[]): BlogTerm[] 
     )
   );
 }
+
+/** Latest posts per Blog Type row under the grid. */
+const SPOTLIGHT_SIZE = 3;
+
+/** Row headings that differ from the Blog Type name (Figma 370:27170). */
+const SPOTLIGHT_TITLES: Readonly<Record<string, string>> = { engineering: 'Under the hood' };
+
+export interface Spotlight {
+  category: BlogTerm;
+  /** Row heading; the "See all" link still uses the category name. */
+  title: string;
+  posts: BlogPost[];
+}
+
+/** A Blog Type row: its newest posts (input is newest-first) under its heading. */
+export function spotlightOf(posts: readonly BlogPost[], category: BlogTerm): Spotlight {
+  return {
+    category,
+    title: SPOTLIGHT_TITLES[category.slug] ?? category.name,
+    posts: filterPosts(posts, { category: category.slug }).slice(0, SPOTLIGHT_SIZE),
+  };
+}

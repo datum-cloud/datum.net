@@ -2,7 +2,7 @@
 // the rules that decide what a reader sees: editors pick the hero with the CMS `featured`
 // flag (not recency), filters narrow by category, topic tag and search, and every filtered
 // view keeps a shareable URL with only the parameters that differ from the defaults.
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_PER_PAGE,
@@ -207,6 +207,57 @@ test('the Engineering row is titled "Under the hood" (Figma) and shows its three
     row.posts.map((p) => p.slug),
     ['e1', 'e2', 'e3']
   );
+});
+
+describe('"Under the hood" row: only the 3 newest Engineering posts', () => {
+  // Readers use the row to catch up on recent Engineering writing, so it must show exactly
+  // the three latest Engineering posts by publish date, whatever else is on the blog.
+  const at = (day: number) => `2026-12-${String(day).padStart(2, '0')}T00:00:00.000Z`;
+  const engAt = (slug: string, day: number) => post(slug, { category: eng, date: at(day) });
+
+  test('picks the newest by publish date, not by the order posts arrive in', () => {
+    // Out of order on purpose: an editor backdating a post or a reordered CMS response
+    // must not push an older post into the row.
+    const posts = [
+      engAt('e10', 10),
+      engAt('e18', 18),
+      engAt('e02', 2),
+      engAt('e15', 15),
+      engAt('e12', 12),
+    ];
+    assert.deepEqual(
+      spotlightOf(posts, eng).posts.map((p) => p.slug),
+      ['e18', 'e15', 'e12']
+    );
+  });
+
+  test('never includes other Blog Types, even when they are newer', () => {
+    const posts = [
+      post('community-new', { category: community, date: at(20) }),
+      post('untyped-new', { date: at(19) }),
+      engAt('e05', 5),
+      engAt('e03', 3),
+      engAt('e04', 4),
+      engAt('e01', 1),
+    ];
+    const row = spotlightOf(posts, eng).posts;
+    assert.ok(
+      row.every((p) => p.category?.slug === 'engineering'),
+      'only Engineering posts'
+    );
+    assert.deepEqual(
+      row.map((p) => p.slug),
+      ['e05', 'e04', 'e03']
+    );
+  });
+
+  test('shows fewer than 3 when there are fewer Engineering posts, without filling from other types', () => {
+    const posts = [post('c1', { category: community, date: at(9) }), engAt('e07', 7)];
+    assert.deepEqual(
+      spotlightOf(posts, eng).posts.map((p) => p.slug),
+      ['e07']
+    );
+  });
 });
 
 test('other Blog Types switched on in the CMS keep their own name as the row title', () => {

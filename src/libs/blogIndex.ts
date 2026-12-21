@@ -187,11 +187,16 @@ export interface Spotlight {
   posts: BlogPost[];
 }
 
-/** A Blog Type row: its newest posts (input is newest-first) under its heading. */
+/** Publish time for sorting; posts without a date sort last. */
+const publishedAt = (post: BlogPost): number => Date.parse(post.date) || 0;
+
+/** A Blog Type row: its newest posts by publish date, under its heading. */
 export function spotlightOf(posts: readonly BlogPost[], category: BlogTerm): Spotlight {
   return {
     category,
     title: SPOTLIGHT_TITLES[category.slug] ?? category.name,
-    posts: filterPosts(posts, { category: category.slug }).slice(0, SPOTLIGHT_SIZE),
+    posts: filterPosts(posts, { category: category.slug })
+      .sort((a, b) => publishedAt(b) - publishedAt(a))
+      .slice(0, SPOTLIGHT_SIZE),
   };
 }

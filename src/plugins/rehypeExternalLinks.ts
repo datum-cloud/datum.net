@@ -1,6 +1,6 @@
 // src/plugins/rehypeExternalLinks.ts
 import type { Element, Root } from 'hast';
-import { isExternalHref } from '@utils/urlUtils';
+import { isExternalHref } from '../utils/urlUtils.ts';
 
 const visitElements = (node: Root | Element, visit: (element: Element) => void): void => {
   for (const child of node.children) {

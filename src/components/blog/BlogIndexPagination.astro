@@ -1,30 +1,49 @@
 ---
 // src/components/blog/BlogIndexPagination.astro
 // "Blogs per page" select + "Page X of Y" with prev/next (Figma 370:27157).
+// Labs (issue #1958) reuses it with its own label, options, URL builder and hidden params.
 import Icon from '@components/Icon.astro';
 import { PER_PAGE_OPTIONS, buildBlogIndexUrl, type BlogIndexQuery } from '@libs/blogIndex';
 
 interface Props {
+  /** Form action for the per-page select. */
   base: string;
-  query: BlogIndexQuery;
+  query: { page: number; perPage: number; topic?: string; q?: string };
   totalPages: number;
+  label?: string;
+  perPageLabel?: string;
+  perPageOptions?: readonly number[];
+  /** URL of another page of the same listing; defaults to the blog's URL rules. */
+  pageUrl?: (page: number) => string;
+  /** Query params the per-page form keeps; defaults to the blog's topic and q. */
+  hiddenParams?: Record<string, string | undefined>;
 }
 
-const { base, query, totalPages } = Astro.props as Props;
-const prevUrl =
-  query.page > 1 ? buildBlogIndexUrl(base, { ...query, page: query.page - 1 }) : undefined;
-const nextUrl =
-  query.page < totalPages ? buildBlogIndexUrl(base, { ...query, page: query.page + 1 }) : undefined;
+const {
+  base,
+  query,
+  totalPages,
+  label = 'Blog pagination',
+  perPageLabel = 'Blogs per page',
+  perPageOptions = PER_PAGE_OPTIONS,
+  pageUrl = (page: number) => buildBlogIndexUrl(base, { ...(query as BlogIndexQuery), page }),
+  hiddenParams = { topic: query.topic, q: query.q },
+} = Astro.props as Props;
+const prevUrl = query.page > 1 ? pageUrl(query.page - 1) : undefined;
+const nextUrl = query.page < totalPages ? pageUrl(query.page + 1) : undefined;
+const hidden = Object.entries(hiddenParams).filter(
+  (entry): entry is [string, string] => !!entry[1]
+);
 ---
 
-<nav class="blog-index-pagination" aria-label="Blog pagination">
+<nav class="blog-index-pagination" aria-label={label}>
   <form class="blog-index-pagination--per" action={base} method="get">
     <label>
-      Blogs per page
+      {perPageLabel}
       <span class="blog-index-pagination--select">
         <select name="per">
           {
-            PER_PAGE_OPTIONS.map((n) => (
+            perPageOptions.map((n) => (
               <option value={n} selected={n === query.perPage}>
                 {n}
               </option>
@@ -34,8 +53,7 @@ const nextUrl =
         <Icon name="chevron-down" size="sm" />
       </span>
     </label>
-    {query.topic && <input type="hidden" name="topic" value={query.topic} />}
-    {query.q && <input type="hidden" name="q" value={query.q} />}
+    {hidden.map(([name, value]) => <input type="hidden" name={name} value={value} />)}
     <noscript><button type="submit">Apply</button></noscript>
   </form>
 

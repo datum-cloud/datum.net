@@ -1,7 +1,8 @@
 ---
 // src/components/blog/ArticleSidebar.astro
 // Left column of the blog detail page (Figma 13:146793): back link, author, TL;DR, an
-// "On this page" nav, agent tools and share links.
+// "On this page" nav, agent tools and share links. Labs reuses it with its own back link,
+// author suffix and tools (issue #1958).
 
 import { Image } from 'astro:assets';
 import Icon from '@components/Icon.astro';
@@ -11,6 +12,15 @@ import googleSvg from '@assets/icons/ai/google.svg?raw';
 import xSvg from '@assets/icons/x.svg?raw';
 import linkedinSvg from '@assets/icons/linkedin.svg?raw';
 import type { ArticleHeading } from '@utils/articleHeadings';
+
+export interface SidebarTool {
+  label: string;
+  href: string;
+  /** Raw SVG markup. */
+  icon?: string;
+  /** Icon from the site icon set, used when `icon` is not given (default: external-link). */
+  iconName?: string;
+}
 
 interface Props {
   title: string;
@@ -23,6 +33,16 @@ interface Props {
   authorHref?: string;
   authorAvatar?: string;
   authorBgColor?: string;
+  backHref?: string;
+  backLabel?: string;
+  /** Hide the back link (Labs posts use a breadcrumb above the columns instead). */
+  showBack?: boolean;
+  /** Rendered after the author name, e.g. ", assisted by Patch". */
+  authorSuffix?: string;
+  toolsLabel?: string;
+  /** Replaces "Copy as markdown" and the default agent links. */
+  tools?: SidebarTool[];
+  showShare?: boolean;
 }
 
 const {
@@ -36,6 +56,13 @@ const {
   authorHref,
   authorAvatar,
   authorBgColor,
+  backHref = '/blog',
+  backLabel = 'Back to Blog',
+  showBack = true,
+  authorSuffix,
+  toolsLabel = 'Agent tools:',
+  tools,
+  showShare = true,
 } = Astro.props as Props;
 
 const askPrompt = encodeURIComponent(
@@ -68,10 +95,14 @@ const AuthorTag = authorHref ? 'a' : 'div';
 
 <aside class="blog-aside" data-blog-sidebar data-page-url={pageUrl} data-markdown-url={markdownUrl}>
   <div class="blog-aside-content">
-    <a href="/blog" class="blog-aside-back">
-      <Icon name="arrow-left" size="sm" />
-      Back to Blog
-    </a>
+    {
+      showBack && (
+        <a href={backHref} class="blog-aside-back">
+          <Icon name="arrow-left" size="sm" />
+          {backLabel}
+        </a>
+      )
+    }
 
     {
       authorName && (
@@ -93,7 +124,7 @@ const AuthorTag = authorHref ? 'a' : 'div';
             )}
           </span>
           <span class="blog-aside-author-text">
-            <span class="blog-aside-author-name">{authorName}</span>
+            <span class="blog-aside-author-name">{`${authorName}${authorSuffix ?? ''}`}</span>
             {authorTitle && <span class="blog-aside-author-title">{authorTitle}</span>}
           </span>
         </AuthorTag>
@@ -129,48 +160,82 @@ const AuthorTag = authorHref ? 'a' : 'div';
     }
 
     <section class="blog-aside-section">
-      <p class="blog-aside-label">Agent tools:</p>
-      <ul class="blog-aside-list">
-        <li>
-          <button type="button" class="blog-aside-link" data-copy-markdown>
-            <Icon name="copy" size="sm" />
-            <span data-copy-label>Copy as markdown</span>
-          </button>
-        </li>
-        {
-          agentTools.map((tool) => (
+      <p class="blog-aside-label">{toolsLabel}</p>
+      {
+        tools ? (
+          <ul class="blog-aside-list">
+            {tools.map((tool) => (
+              <li>
+                <a
+                  href={tool.href}
+                  class="blog-aside-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {tool.icon ? (
+                    <span class="blog-aside-icon" set:html={tool.icon} />
+                  ) : (
+                    <Icon name={tool.iconName ?? 'external-link'} size="sm" />
+                  )}
+                  <span>{tool.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul class="blog-aside-list">
             <li>
-              <a href={tool.href} class="blog-aside-link" target="_blank" rel="noopener noreferrer">
-                <span class="blog-aside-icon" set:html={tool.icon} />
-                <span>{tool.label}</span>
-              </a>
+              <button type="button" class="blog-aside-link" data-copy-markdown>
+                <Icon name="copy" size="sm" />
+                <span data-copy-label>Copy as markdown</span>
+              </button>
             </li>
-          ))
-        }
-      </ul>
+            {agentTools.map((tool) => (
+              <li>
+                <a
+                  href={tool.href}
+                  class="blog-aside-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="blog-aside-icon" set:html={tool.icon} />
+                  <span>{tool.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </section>
 
-    <section class="blog-aside-section">
-      <p class="blog-aside-label">Share:</p>
-      <ul class="blog-aside-list">
-        {
-          shareLinks.map((link) => (
+    {
+      showShare && (
+        <section class="blog-aside-section">
+          <p class="blog-aside-label">Share:</p>
+          <ul class="blog-aside-list">
+            {shareLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="blog-aside-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="blog-aside-icon" set:html={link.icon} />
+                  <span>{link.label}</span>
+                </a>
+              </li>
+            ))}
             <li>
-              <a href={link.href} class="blog-aside-link" target="_blank" rel="noopener noreferrer">
-                <span class="blog-aside-icon" set:html={link.icon} />
-                <span>{link.label}</span>
-              </a>
+              <button type="button" class="blog-aside-link" data-copy-url>
+                <Icon name="copy" size="sm" />
+                <span data-copy-label>Copy URL</span>
+              </button>
             </li>
-          ))
-        }
-        <li>
-          <button type="button" class="blog-aside-link" data-copy-url>
-            <Icon name="copy" size="sm" />
-            <span data-copy-label>Copy URL</span>
-          </button>
-        </li>
-      </ul>
-    </section>
+          </ul>
+        </section>
+      )
+    }
   </div>
 </aside>
 

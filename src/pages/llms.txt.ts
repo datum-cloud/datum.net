@@ -103,6 +103,7 @@ export const GET: APIRoute = async () => {
     llmsContent += `- Full site content at ${siteUrl}/llms-full.txt\n`;
     llmsContent += `- Full documentation content at ${siteUrl}/docs/llms-full.txt\n`;
     llmsContent += `- [Blog index](${siteUrl}/blog/llms.txt) - every blog post with date and one-line description; each post is also available as Markdown at ${siteUrl}/blog/{slug}.md\n`;
+    llmsContent += `- [Datum Labs](${siteUrl}/labs.md) - hands-on, lab-tested shorts showing real patterns running on Datum, each with a copyable reference; each short is also available as Markdown at ${siteUrl}/labs/{slug}.md\n`;
     llmsContent += `- [Brand guidelines](${buildUrl('brand')}) - logos, color palette, typography, graphics, templates, and social assets\n`;
 
     // Return the response as plain text

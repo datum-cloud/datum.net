@@ -1,0 +1,87 @@
+---
+// src/components/labs/LabsToolbar.astro
+// Top of the Labs results column (Figma 331:22508): post count, sort menu and search.
+// Search is a GET form; the "Ask Patch" assistant replaces it only when `showPatch` is on.
+import Icon from '@components/Icon.astro';
+import {
+  DEFAULT_LABS_PER_PAGE,
+  LABS_SORTS,
+  buildLabsUrl,
+  type LabsQuery,
+  type LabsSort,
+} from '@libs/labs/labsIndex';
+
+interface Props {
+  query: LabsQuery;
+  total: number;
+  /** Id of the Patch panel; when set, "Search" opens Patch instead of the keyword search. */
+  patchTarget?: string;
+}
+
+const { query, total, patchTarget } = Astro.props as Props;
+const SORT_LABELS: Record<LabsSort, string> = { newest: 'Newest', oldest: 'Oldest' };
+---
+
+<div class="labs-toolbar">
+  <p class="labs-toolbar--count" aria-live="polite">
+    {`${total} ${total === 1 ? 'post' : 'posts'}`}
+  </p>
+
+  <details class="blog-topic-menu labs-toolbar--sort">
+    <summary>
+      <span class="opacity-60">Sort:</span>
+      {SORT_LABELS[query.sort]}
+      <Icon name="chevron-down" size="sm" />
+    </summary>
+    <ul class="blog-topic-menu--list labs-toolbar--sort-list">
+      {
+        LABS_SORTS.map((sort) => (
+          <li>
+            <a
+              href={buildLabsUrl({ ...query, sort, page: 1 })}
+              aria-current={sort === query.sort ? 'true' : undefined}
+            >
+              {SORT_LABELS[sort]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+
+  {
+    patchTarget ? (
+      <button
+        type="button"
+        class="labs-toolbar--patch-trigger"
+        data-patch-open={patchTarget}
+        aria-controls={patchTarget}
+        aria-expanded="false"
+      >
+        <Icon name="search" size="sm" />
+        Search
+      </button>
+    ) : (
+      <form class="blog-search labs-toolbar--search" action="/labs" method="get" role="search">
+        <label>
+          <span class="sr-only">Search Labs</span>
+          <Icon name="search" size="sm" />
+          <input
+            type="search"
+            name="q"
+            value={query.q ?? ''}
+            placeholder="Search"
+            maxlength="100"
+            aria-label="Search Labs"
+          />
+        </label>
+        {query.product && <input type="hidden" name="product" value={query.product} />}
+        {query.ecosystem && <input type="hidden" name="ecosystem" value={query.ecosystem} />}
+        {query.sort !== 'newest' && <input type="hidden" name="sort" value={query.sort} />}
+        {query.perPage !== DEFAULT_LABS_PER_PAGE && (
+          <input type="hidden" name="per" value={query.perPage} />
+        )}
+      </form>
+    )
+  }
+</div>

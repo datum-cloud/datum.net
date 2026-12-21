@@ -1,0 +1,204 @@
+---
+// src/pages/labs/[slug].astro
+// Datum Labs post (issue #1958, Figma 364:21942): the blog post template with a capture status
+// line above the title, tags, "Tools" in the sidebar (agents + edit on GitHub) and related
+// docs/shorts at the end. Content comes from github.com/datum-labs/shorts.
+export const prerender = false;
+
+import '@styles/page-labs.css';
+import Layout from '@layouts/Layout.astro';
+import Hero from '@components/Hero.astro';
+import Footer from '@components/Footer.astro';
+import SectionLine from '@components/SectionLine.astro';
+import MediaLightbox from '@components/MediaLightbox.astro';
+import DiagramTabs from '@components/DiagramTabs.astro';
+import ModuleConnector from '@components/home/ModuleConnector.astro';
+import ArticleSidebar from '@components/blog/ArticleSidebar.astro';
+import ArticleImageFit from '@components/blog/ArticleImageFit.astro';
+import LabsPostCard from '@components/labs/LabsPostCard.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import { labsStatusParts, relatedLabsPosts } from '@libs/labs/labsIndex';
+import { loadShorts } from '@libs/labs/shortsSource';
+import { renderLabsMarkdown } from '@libs/labs/labsMarkdown';
+import { resolveLabsAuthors } from '@libs/labs/labsAuthors';
+import { addHeadingIds } from '@utils/articleHeadings';
+import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
+
+const slug = Astro.params.slug ?? '';
+const posts = await loadShorts();
+const post = posts.find((p) => p.slug === slug);
+if (!post) {
+  // An empty 404 makes Astro serve the site's 404 page with a real 404 status.
+  return new Response(null, { status: 404, statusText: 'Not found' });
+}
+
+Astro.response.headers.set('Cache-Control', STRAPI_SSR_CACHE_CONTROL);
+
+const { html, headings } = addHeadingIds(await renderLabsMarkdown(post.markdown));
+const related = relatedLabsPosts(posts, post);
+const authors = await resolveLabsAuthors(
+  [post, ...related].flatMap((p) => (p.author ? [p.author.name] : []))
+);
+const author = post.author ? authors.get(post.author.name) : undefined;
+
+const pageUrl = `https://www.datum.net/labs/${post.slug}`;
+const statusParts = labsStatusParts(post);
+// Figma: "Labs / <product>" above the columns; a short with no product ends on its title.
+const breadcrumbs = [
+  { text: 'Labs', href: '/labs' },
+  { text: post.product?.name ?? post.title, href: `/labs/${post.slug}` },
+];
+const tools = [
+  {
+    label: 'Have your agents run it',
+    href: post.referenceUrl ?? post.sourceUrl,
+    iconName: 'bot',
+  },
+  { label: 'Edit on GitHub', href: post.sourceUrl, iconName: 'square-pen' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: post.title,
+  description: post.summary,
+  url: pageUrl,
+  ...(post.date ? { datePublished: post.date } : {}),
+  ...(post.author ? { author: { '@type': 'Person', name: post.author.name } } : {}),
+  ...(post.preview ? { image: post.preview } : {}),
+  publisher: { '@id': 'https://www.datum.net/#organization' },
+  isPartOf: { '@type': 'CollectionPage', '@id': 'https://www.datum.net/labs#webpage' },
+};
+---
+
+<Layout
+  title={`${post.title} – Datum Labs`}
+  description={post.summary}
+  article={true}
+  publishDate={post.date || undefined}
+  author={post.author?.name}
+  bodyClass={`page-labs page-labs--post`}
+  jsonLd={jsonLd}
+>
+  <section class="datum-container">
+    <Hero class="light" hideContent={true} hideHero />
+
+    <div class="relative">
+      <section class="section--block section--block--x-pad bg-white">
+        <div class="max-width-nav spacing-pad relative">
+          <SectionLine left right top />
+          <div class="max-width-nopad">
+            <Breadcrumbs items={breadcrumbs} class="breadcrumbs--canyon labs-breadcrumbs" />
+          </div>
+          <div class="max-width-nopad blog-detail labs-detail pb-14 md:pb-20 lg:pb-28">
+            <ArticleSidebar
+              title={post.title}
+              pageUrl={pageUrl}
+              markdownUrl={`/labs/${post.slug}.md`}
+              tldr={post.summary}
+              headings={headings}
+              authorName={post.author?.name}
+              authorSuffix={post.author?.assistedByPatch ? ', assisted by Patch' : undefined}
+              authorTitle={author?.title}
+              authorHref={author?.href}
+              authorAvatar={author?.avatarUrl}
+              authorBgColor={author?.bgColor}
+              showBack={false}
+              toolsLabel="Tools:"
+              tools={tools}
+              showShare={false}
+            />
+
+            <article class="blog-article labs-article">
+              <header class="blog-article-header">
+                {
+                  statusParts.length > 0 && (
+                    <p class="blog-article-meta labs-article-status">
+                      {statusParts.map((part, i) => (
+                        <>
+                          {i > 0 && <span aria-hidden="true">•</span>}
+                          <span>{part}</span>
+                        </>
+                      ))}
+                    </p>
+                  )
+                }
+                <h1 class="blog-article-title labs-article-title">{post.title}</h1>
+                {
+                  post.tags.length > 0 && (
+                    <ul class="labs-post-card--tags labs-article-tags" aria-label="Tags">
+                      {post.tags.map((tag) => (
+                        <li>
+                          <a href={`/labs?q=${encodeURIComponent(tag)}`} class="blog-tag">
+                            {tag}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )
+                }
+              </header>
+
+              <div class="blog-article-content">
+                <div set:html={html} />
+              </div>
+
+              {
+                post.relatedDocs.length > 0 && (
+                  <section class="labs-related" aria-labelledby="labs-related-docs">
+                    <h2 id="labs-related-docs" class="labs-related--label">
+                      Related docs:
+                    </h2>
+                    <ul class="labs-related--docs">
+                      {post.relatedDocs.map((doc) => (
+                        <li>
+                          <a href={doc.url}>{doc.title}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )
+              }
+
+              {
+                related.length > 0 && (
+                  <section class="labs-related" aria-labelledby="labs-related-shorts">
+                    <h2 id="labs-related-shorts" class="labs-related--label">
+                      Related shorts:
+                    </h2>
+                    <div class="labs-related--shorts">
+                      {related.map((p) => (
+                        <LabsPostCard
+                          post={p}
+                          author={p.author ? authors.get(p.author.name) : undefined}
+                          headingLevel="h3"
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )
+              }
+            </article>
+          </div>
+
+          <DiagramTabs />
+          <ArticleImageFit />
+          <MediaLightbox
+            selector=".blog-article-content img"
+            videoSelector=""
+            diagramSelector=".blog-article-content pre.mermaid"
+          />
+        </div>
+      </section>
+      <ModuleConnector right />
+    </div>
+
+    <Footer
+      showIllustration
+      ctaTitleLead="Launch an Instance,"
+      ctaTitleAccent="for free!"
+      ctaTitle=""
+      ctaDescription="Try Datum Compute, or have your agent do it for you"
+    />
+  </section>
+</Layout>

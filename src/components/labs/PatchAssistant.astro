@@ -1,0 +1,189 @@
+---
+// src/components/labs/PatchAssistant.astro
+// "Ask Patch" panel for the Labs index (issue #1958; Figma 367:23291 open, 368:24153 chat).
+// Built but not shipped: LabsIndex mounts it only when `showPatchAssistant()` allows it.
+// The trigger lives in LabsToolbar (`[data-patch-open]`); this component is the panel.
+// There is no backend yet: `sendToPatch` answers with a placeholder.
+import Icon from '@components/Icon.astro';
+import mascot from '@assets/images/labs/patch/patch-mascot.svg';
+import grid from '@assets/images/labs/patch/grid.svg';
+import closeIcon from '@assets/images/labs/patch/close.svg';
+import squareA from '@assets/images/labs/patch/square-a.svg';
+import squareB from '@assets/images/labs/patch/square-b.svg';
+import squareC from '@assets/images/labs/patch/square-c.svg';
+
+interface Props {
+  placeholder?: string;
+}
+
+const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.props as Props;
+---
+
+<section
+  class="patch"
+  id="patch-assistant"
+  data-patch-assistant
+  data-state="idle"
+  aria-label="Ask Patch"
+>
+  <div class="patch-panel" hidden>
+    <div class="patch-decor" aria-hidden="true">
+      <img class="patch-decor--grid" src={grid.src} alt="" loading="lazy" />
+      <img class="patch-decor--square patch-decor--square-a" src={squareA.src} alt="" />
+      <img class="patch-decor--square patch-decor--square-b" src={squareB.src} alt="" />
+      <img class="patch-decor--square patch-decor--square-c" src={squareC.src} alt="" />
+    </div>
+
+    <button type="button" class="patch-close" aria-label="Close Patch" data-patch-close>
+      <img src={closeIcon.src} alt="" width="24" height="24" />
+    </button>
+
+    <div class="patch-intro" data-patch-view="open">
+      <h2 class="patch-title">Ask Patch</h2>
+      <img class="patch-mascot" src={mascot.src} alt="" width="74" height="91" />
+      <form class="patch-ask" data-patch-form>
+        <input
+          type="text"
+          name="message"
+          class="patch-ask--input"
+          placeholder={placeholder}
+          aria-label="Ask Patch"
+          autocomplete="off"
+          maxlength="2000"
+          required
+        />
+        <button type="submit" class="patch-ask--submit">
+          Ask Patch
+          <Icon name="arrow-right" size="sm" />
+        </button>
+      </form>
+    </div>
+
+    <div class="patch-chat" data-patch-view="chat" hidden>
+      <ol class="patch-messages" aria-live="polite" data-patch-messages></ol>
+      <div class="patch-composer-wrap">
+        <img
+          class="patch-mascot patch-mascot--chat"
+          src={mascot.src}
+          alt=""
+          width="52"
+          height="64"
+        />
+        <form class="patch-composer" data-patch-form>
+          <textarea
+            name="message"
+            class="patch-composer--input"
+            rows="1"
+            aria-label="Message Patch"
+            placeholder="Reply"
+            maxlength="2000"
+            required></textarea>
+          <div class="patch-composer--actions">
+            <button type="submit" class="patch-composer--send" aria-label="Send">
+              <Icon name="arrow-up" size="sm" />
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type State = 'idle' | 'open' | 'chat';
+
+  const PLACEHOLDER_ANSWER =
+    "Patch is still in the lab and can't answer yet. In the meantime, browse the shorts below.";
+
+  /** The one place a Patch backend gets wired in. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the backend will use it
+  async function sendToPatch(message: string): Promise<string> {
+    return PLACEHOLDER_ANSWER;
+  }
+
+  function init(root: HTMLElement) {
+    const panel = root.querySelector<HTMLElement>('.patch-panel');
+    const intro = root.querySelector<HTMLElement>('[data-patch-view="open"]');
+    const chat = root.querySelector<HTMLElement>('[data-patch-view="chat"]');
+    const list = root.querySelector<HTMLOListElement>('[data-patch-messages]');
+    const askInput = intro?.querySelector<HTMLInputElement>('input[name="message"]');
+    const composer = chat?.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+    const triggers = document.querySelectorAll<HTMLElement>(`[data-patch-open="${root.id}"]`);
+    if (!panel || !intro || !chat || !list || !askInput || !composer) return;
+
+    let lastTrigger: HTMLElement | null = null;
+
+    const setState = (state: State) => {
+      root.dataset.state = state;
+      panel.hidden = state === 'idle';
+      intro.hidden = state !== 'open';
+      chat.hidden = state !== 'chat';
+      triggers.forEach((t) => t.setAttribute('aria-expanded', String(state !== 'idle')));
+    };
+
+    const open = (trigger: HTMLElement) => {
+      lastTrigger = trigger;
+      setState(list.children.length > 0 ? 'chat' : 'open');
+      (list.children.length > 0 ? composer : askInput).focus();
+    };
+
+    const close = () => {
+      setState('idle');
+      lastTrigger?.focus();
+    };
+
+    const addMessage = (role: 'user' | 'patch', text: string) => {
+      const item = document.createElement('li');
+      item.className = `patch-message patch-message--${role}`;
+      item.textContent = text;
+      list.append(item);
+      item.scrollIntoView({ block: 'nearest' });
+    };
+
+    const submit = async (field: HTMLInputElement | HTMLTextAreaElement) => {
+      const message = field.value.trim();
+      if (!message) return;
+      field.value = '';
+      if (field === composer) composer.style.height = '';
+      addMessage('user', message);
+      setState('chat');
+      composer.focus();
+      addMessage('patch', await sendToPatch(message));
+    };
+
+    triggers.forEach((trigger) => trigger.addEventListener('click', () => open(trigger)));
+    root.querySelector('[data-patch-close]')?.addEventListener('click', close);
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && root.dataset.state !== 'idle') {
+        event.preventDefault();
+        close();
+      }
+    });
+
+    for (const form of root.querySelectorAll<HTMLFormElement>('[data-patch-form]')) {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const field = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+          '[name="message"]'
+        );
+        if (field) void submit(field);
+      });
+    }
+
+    // The reply box grows with the message (Figma 368:25140); Enter sends, Shift+Enter breaks.
+    composer.addEventListener('input', () => {
+      composer.style.height = 'auto';
+      composer.style.height = `${composer.scrollHeight}px`;
+    });
+    composer.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        composer.form?.requestSubmit();
+      }
+    });
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-patch-assistant]')) {
+    init(root);
+  }
+</script>

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { fetchStrapiArticleSitemapRows } from '@libs/strapi/articles';
+import { loadShorts } from '@libs/labs/shortsSource';
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -28,6 +29,7 @@ const STATIC_ROUTES = [
   '/events/alt-cloud-meetups',
   '/events/community-huddles',
   '/handbook',
+  '/labs',
   '/locations',
   '/open-source',
   '/platform',
@@ -87,6 +89,18 @@ async function fetchBlogEntries(): Promise<SitemapEntry[]> {
         url: `${SITE_URL}/blog/${a.slug}`,
         lastmod: toISODate(a.originalPublishedAt),
       }));
+  } catch {
+    return [];
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Datum Labs: shorts from github.com/datum-labs/shorts
+// ---------------------------------------------------------------------------
+async function fetchLabsEntries(): Promise<SitemapEntry[]> {
+  try {
+    const shorts = await loadShorts();
+    return shorts.map((p) => ({ url: `${SITE_URL}/labs/${p.slug}`, lastmod: p.date || undefined }));
   } catch {
     return [];
   }
@@ -160,10 +174,11 @@ async function fetchContentCollectionEntries(): Promise<SitemapEntry[]> {
 // Route handler
 // ---------------------------------------------------------------------------
 export const GET: APIRoute = async () => {
-  const [blogEntries, docEntries, collectionEntries] = await Promise.all([
+  const [blogEntries, docEntries, collectionEntries, labsEntries] = await Promise.all([
     fetchBlogEntries(),
     fetchDocEntries(),
     fetchContentCollectionEntries(),
+    fetchLabsEntries(),
   ]);
 
   const staticEntries: SitemapEntry[] = STATIC_ROUTES.map((path) => ({
@@ -173,7 +188,13 @@ export const GET: APIRoute = async () => {
   // Merge and deduplicate by URL
   const seen = new Set<string>();
   const all: SitemapEntry[] = [];
-  for (const entry of [...staticEntries, ...collectionEntries, ...blogEntries, ...docEntries]) {
+  for (const entry of [
+    ...staticEntries,
+    ...collectionEntries,
+    ...blogEntries,
+    ...labsEntries,
+    ...docEntries,
+  ]) {
     if (!seen.has(entry.url)) {
       seen.add(entry.url);
       all.push(entry);

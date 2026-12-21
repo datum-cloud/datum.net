@@ -1,0 +1,107 @@
+---
+// src/components/labs/LabsIndex.astro
+// Labs index body (Figma 329:21353): docs-style layout with product/ecosystem filters on the
+// left and the results column (count, sort, search, cards, pagination) on the right.
+import Hero from '@components/Hero.astro';
+import SectionLine from '@components/SectionLine.astro';
+import ModuleConnector from '@components/home/ModuleConnector.astro';
+import BlogIndexPagination from '@components/blog/BlogIndexPagination.astro';
+import LabsFilterSidebar from './LabsFilterSidebar.astro';
+import LabsToolbar from './LabsToolbar.astro';
+import LabsPostCard from './LabsPostCard.astro';
+import PatchAssistant from './PatchAssistant.astro';
+import { showPatchAssistant } from '@libs/labs/config';
+import {
+  LABS_PER_PAGE_OPTIONS,
+  buildLabsUrl,
+  hasLabsFilters,
+  type LabsIndex,
+  type LabsQuery,
+} from '@libs/labs/labsIndex';
+import type { LabsAuthorInfo } from '@libs/labs/labsAuthors';
+
+interface Props {
+  index: LabsIndex;
+  query: LabsQuery;
+  authors: Map<string, LabsAuthorInfo>;
+}
+
+const { index, query, authors } = Astro.props as Props;
+const { page } = index;
+const showPatch = showPatchAssistant(Astro.url, import.meta.env.DEV);
+---
+
+<Hero class="light" hideContent={true} hideHero />
+
+<div class="labs-index relative">
+  <div class="max-width-nav relative">
+    <SectionLine left right top />
+    <div class="labs-index--layout max-width-full">
+      <LabsFilterSidebar query={query} products={index.products} ecosystems={index.ecosystems} />
+
+      <section class="labs-index--main" aria-labelledby="labs-index-heading">
+        <h1 id="labs-index-heading" class="sr-only">Labs</h1>
+        <LabsToolbar
+          query={query}
+          total={index.total}
+          patchTarget={showPatch ? 'patch-assistant' : undefined}
+        />
+        {showPatch && <PatchAssistant />}
+
+        {
+          page.items.length > 0 ? (
+            <div class="labs-index--list">
+              {page.items.map((post) => (
+                <LabsPostCard
+                  post={post}
+                  author={post.author ? authors.get(post.author.name) : undefined}
+                  featured={post.slug === index.featuredSlug}
+                />
+              ))}
+            </div>
+          ) : (
+            <p class="labs-index--empty">
+              {hasLabsFilters(query) ? (
+                <>
+                  No posts match these filters. <a href="/labs">See all posts</a>
+                </>
+              ) : (
+                'No posts to show yet. Check back soon.'
+              )}
+            </p>
+          )
+        }
+
+        {
+          page.totalPages > 1 && (
+            <BlogIndexPagination
+              base="/labs"
+              query={query}
+              totalPages={page.totalPages}
+              label="Labs pagination"
+              perPageLabel="Posts per page"
+              perPageOptions={LABS_PER_PAGE_OPTIONS}
+              pageUrl={(n: number) => buildLabsUrl({ ...query, page: n })}
+              hiddenParams={{
+                product: query.product,
+                ecosystem: query.ecosystem,
+                q: query.q,
+                sort: query.sort === 'newest' ? undefined : query.sort,
+              }}
+            />
+          )
+        }
+      </section>
+    </div>
+  </div>
+  <ModuleConnector right />
+</div>
+
+<script>
+  // Changing "Posts per page" reloads the listing (the <noscript> button covers no-JS).
+  for (const select of document.querySelectorAll<HTMLSelectElement>(
+    '.labs-index .blog-index-pagination--per select'
+  )) {
+    select.addEventListener('change', () => select.form?.requestSubmit());
+  }
+</script>

@@ -1,0 +1,48 @@
+---
+// src/pages/labs/index.astro
+// Datum Labs index (issue #1958): hands-on shorts rendered from github.com/datum-labs/shorts.
+export const prerender = false;
+
+import '@styles/page-labs.css';
+import Layout from '@layouts/Layout.astro';
+import Footer from '@components/Footer.astro';
+import GlobalSection from '@components/GlobalSection.astro';
+import LabsIndex from '@components/labs/LabsIndex.astro';
+import { buildLabsIndex, buildLabsUrl, parseLabsQuery } from '@libs/labs/labsIndex';
+import { loadShorts } from '@libs/labs/shortsSource';
+import { resolveLabsAuthors } from '@libs/labs/labsAuthors';
+import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
+
+Astro.response.headers.set('Cache-Control', STRAPI_SSR_CACHE_CONTROL);
+
+const query = parseLabsQuery(Astro.url.searchParams);
+const index = buildLabsIndex(await loadShorts(), query);
+if (index.page.outOfRange) {
+  return Astro.redirect(buildLabsUrl({ ...query, page: index.page.totalPages }));
+}
+const authors = await resolveLabsAuthors(
+  index.page.items.flatMap((p) => (p.author ? [p.author.name] : []))
+);
+
+const title = 'Datum Labs – Hands-on, lab-tested patterns running on Datum';
+const description =
+  'Short, visual walkthroughs of real patterns running on Datum Cloud, each with diagrams, terminal recordings and a reference config you can copy.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': 'https://www.datum.net/labs#webpage',
+  url: 'https://www.datum.net/labs',
+  name: title,
+  description,
+  isPartOf: { '@id': 'https://www.datum.net/#organization' },
+  inLanguage: 'en-US',
+};
+---
+
+<Layout title={title} description={description} bodyClass="page-labs" jsonLd={jsonLd}>
+  <section class="datum-container">
+    <LabsIndex index={index} query={query} authors={authors} />
+    <GlobalSection />
+    <Footer />
+  </section>
+</Layout>

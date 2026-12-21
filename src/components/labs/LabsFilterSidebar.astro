@@ -1,0 +1,59 @@
+---
+// src/components/labs/LabsFilterSidebar.astro
+// Left column of the Labs index (Figma 329:21421): "Labs" eyebrow, then Datum product and
+// ecosystem filters as plain links, so every filtered view is a shareable URL without JS.
+// Reuses the blog sidebar's label/link styles.
+import SectionEyebrow from '@components/SectionEyebrow.astro';
+import { buildLabsUrl, type LabsQuery, type LabsTerm } from '@libs/labs/labsIndex';
+
+interface Props {
+  query: LabsQuery;
+  products: LabsTerm[];
+  ecosystems: LabsTerm[];
+}
+
+const { query, products, ecosystems } = Astro.props as Props;
+
+// Picking a filter starts again from page 1 but keeps the other filters, search and sort.
+const sections = [
+  { key: 'product', label: 'Datum products', terms: products, active: query.product },
+  { key: 'ecosystem', label: 'Ecosystem', terms: ecosystems, active: query.ecosystem },
+] as const;
+const urlFor = (key: 'product' | 'ecosystem', slug?: string) =>
+  buildLabsUrl({ ...query, page: 1, [key]: slug });
+---
+
+<aside class="labs-sidebar">
+  <SectionEyebrow>Labs</SectionEyebrow>
+
+  {
+    sections.map(
+      (section) =>
+        section.terms.length > 0 && (
+          <nav
+            class="labs-sidebar--section"
+            aria-label={section.label}
+            data-labs-filter={section.key}
+          >
+            <p class="labs-sidebar--heading">{section.label}</p>
+            <ul>
+              {[{ name: 'All', slug: undefined }, ...section.terms].map((term) => {
+                const active = term.slug === section.active;
+                return (
+                  <li>
+                    <a
+                      href={urlFor(section.key, term.slug)}
+                      class:list={['labs-sidebar--link', { 'labs-sidebar--link--active': active }]}
+                      aria-current={active ? 'page' : undefined}
+                    >
+                      {term.name}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )
+    )
+  }
+</aside>

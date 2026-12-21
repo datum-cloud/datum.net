@@ -1,0 +1,343 @@
+/* Datum Labs (issue #1958). Builds on components-blog.css: the post page reuses the blog
+   detail layout and sidebar; the index reuses blog tags, sort menu, search and pagination. */
+@layer components {
+  .labs-index {
+    @apply text-midnight-fjord bg-white;
+  }
+
+  /* Figma 329:21420: 259px filter column with a right rule, results column beside it. */
+  .labs-index--layout {
+    @apply flex flex-col md:grid md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[16.1875rem_minmax(0,1fr)];
+  }
+
+  .labs-sidebar {
+    @apply border-silver-mist flex flex-col gap-6 border-b pt-8 pb-6 md:gap-8 md:border-r md:border-b-0 md:pr-7 md:pb-7 md:pl-8;
+  }
+
+  .labs-sidebar--section {
+    @apply flex flex-col gap-0.5;
+
+    ul {
+      @apply m-0 flex list-none flex-wrap gap-x-3 gap-y-0.5 p-0 md:flex-col;
+    }
+  }
+
+  .labs-sidebar--heading {
+    @apply text-midnight-fjord m-0 py-[7px] text-[11px] leading-4 font-medium tracking-[0.5px] uppercase;
+  }
+
+  .labs-sidebar--link {
+    @apply text-midnight-fjord inline-flex rounded-[3px] py-[3px] pr-2 text-[13px] leading-[18px] no-underline opacity-80 transition-opacity duration-150;
+    @apply focus-visible:outline-canyon-clay---links hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  .labs-sidebar--link--active {
+    @apply bg-canyon-clay---links px-2 text-white opacity-100;
+  }
+
+  .labs-index--main {
+    @apply flex min-w-0 flex-col pt-8 pb-14 md:pt-20 md:pr-0 md:pl-10 lg:pb-20 lg:pl-20;
+  }
+
+  .labs-toolbar {
+    @apply datum-text-sm flex flex-wrap items-center gap-x-8 gap-y-2 pb-4;
+  }
+
+  .labs-toolbar--count {
+    @apply font-alliance m-0 flex-1 text-lg leading-[26px] font-semibold;
+  }
+
+  .labs-toolbar--search input {
+    @apply w-20 focus:w-44;
+  }
+
+  .labs-index--list {
+    @apply flex flex-col;
+  }
+
+  .labs-index--empty {
+    @apply datum-text-lg border-silver-mist border-t py-10 opacity-80;
+
+    a {
+      @apply text-canyon-clay---links underline underline-offset-4;
+    }
+  }
+
+  /* Card (Figma 329:21511) */
+  .labs-post-card {
+    @apply border-silver-mist flex flex-col gap-6 border-t py-8 sm:flex-row sm:gap-8;
+  }
+
+  .labs-post-card--media {
+    @apply flex w-full shrink-0 flex-col sm:w-50;
+  }
+
+  .labs-post-card--image {
+    @apply block aspect-[200/125] overflow-hidden rounded-[9px] bg-[#f9f9f8];
+
+    img {
+      @apply size-full object-cover object-top transition-transform duration-300 ease-out;
+    }
+  }
+
+  .labs-post-card--media:hover img {
+    @apply scale-[1.02];
+  }
+
+  .labs-post-card--featured .labs-post-card--image {
+    @apply rounded-b-none;
+  }
+
+  .labs-post-card--band {
+    @apply font-dejavu bg-canyon-clay---links block rounded-b-[9px] p-2 text-center text-sm leading-[14px] text-white uppercase;
+  }
+
+  .labs-post-card--body {
+    @apply flex min-w-0 flex-1 flex-col gap-3;
+  }
+
+  .labs-post-card--eyebrow {
+    @apply font-dejavu text-canyon-clay---links m-0 text-sm leading-[14px] uppercase;
+  }
+
+  .labs-post-card--title {
+    @apply font-alliance m-0 text-xl leading-7 font-semibold text-balance;
+
+    a {
+      @apply hover:text-canyon-clay---links no-underline transition-colors duration-200;
+    }
+  }
+
+  .labs-post-card--summary {
+    @apply datum-text-base m-0 line-clamp-2 text-pretty opacity-80;
+  }
+
+  .labs-post-card--author {
+    @apply datum-text-sm flex items-center gap-4;
+  }
+
+  .labs-post-card--tags {
+    @apply m-0 flex list-none flex-wrap gap-2 p-0;
+  }
+
+  .labs-index .blog-index-pagination {
+    @apply border-silver-mist mt-8;
+  }
+
+  /* Post (Figma 364:21942) */
+  /* Breadcrumb band between the section lines, then the blog detail columns in the same container. */
+  /* "Labs / Datum Compute" (Figma 364:22593): grey underlined parent, wide slash, canyon current. */
+  nav.breadcrumbs.labs-breadcrumbs {
+    @apply text-app---dark---utility-3 px-0 py-5 font-medium 2xl:px-0;
+
+    ol,
+    li {
+      @apply gap-3.5;
+    }
+
+    li:not(:last-child)::after {
+      @apply text-app---dark---utility-3;
+    }
+
+    a {
+      @apply text-app---dark---utility-3 hover:text-midnight-fjord;
+    }
+  }
+
+  .labs-detail {
+    @apply pt-6 md:pt-8 xl:pt-12.5;
+  }
+
+  .labs-detail .blog-aside-content {
+    @apply gap-8;
+  }
+
+  .labs-detail .blog-aside-author {
+    @apply mt-0;
+  }
+
+  .labs-detail .blog-aside-section--tldr {
+    @apply border-t-0 pt-0;
+  }
+
+  .labs-detail .blog-aside-section + .blog-aside-section {
+    @apply mt-2;
+  }
+
+  .labs-article-title {
+    @apply max-w-none;
+  }
+
+  .labs-article .blog-article-header {
+    @apply lg:mb-8;
+  }
+
+  /* Inline code reads as body text in the design: no backticks around it. */
+  .labs-article .blog-article-content :not(pre) > code {
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+
+  /* Figures: image on #f9f9f8 with rounded top, caption box under it (366:23084). */
+  .labs-article .blog-article-content figure {
+    @apply overflow-hidden rounded-[9px] bg-[#f9f9f8];
+
+    img {
+      @apply m-0 w-full rounded-none;
+    }
+
+    figcaption {
+      @apply border-glacier-mist-900 text-midnight-fjord/60 m-0 border-t px-6 py-4 text-left text-base leading-6 not-italic;
+    }
+  }
+
+  .labs-article-status {
+    @apply flex-wrap gap-x-5 gap-y-1;
+  }
+
+  .labs-article-tags {
+    @apply mt-6 md:mt-8;
+  }
+
+  .labs-related {
+    @apply border-silver-mist mt-12 flex flex-col gap-6 border-t pt-12;
+  }
+
+  .labs-related--label {
+    @apply datum-text-lg m-0 font-normal;
+  }
+
+  .labs-related--docs {
+    @apply m-0 flex list-disc flex-col gap-3 pl-7;
+
+    a {
+      @apply datum-text-lg hover:text-canyon-clay---links font-medium underline underline-offset-4;
+    }
+  }
+
+  .labs-related--shorts .labs-post-card {
+    @apply border-t-0 py-6;
+  }
+
+  /* Ask Patch (Figma 367:23291 open, 368:24153 chat). Hidden until LabsIndex mounts it. */
+  .labs-toolbar--patch-trigger {
+    @apply text-midnight-fjord/50 hover:text-midnight-fjord flex cursor-pointer items-center gap-2 py-2 transition-colors;
+  }
+
+  .patch {
+    @apply mb-2;
+
+    [hidden] {
+      @apply hidden;
+    }
+  }
+
+  .patch-panel {
+    @apply bg-aurora-moss/30 relative flex flex-col items-center overflow-hidden px-5 py-12 md:p-16;
+  }
+
+  .patch-decor {
+    @apply pointer-events-none absolute inset-0 hidden md:block;
+  }
+
+  .patch-decor--grid {
+    @apply absolute -top-32 left-[73%] size-146 max-w-none;
+  }
+
+  .patch-decor--square {
+    @apply absolute size-12 mix-blend-multiply;
+  }
+
+  .patch-decor--square-a {
+    @apply top-5 left-[82%];
+  }
+
+  .patch-decor--square-b {
+    @apply top-17 left-[96%];
+  }
+
+  .patch-decor--square-c {
+    @apply top-35 left-[88%] -scale-y-100 rotate-180;
+  }
+
+  .patch-close {
+    @apply absolute top-3 right-3 z-10 inline-flex size-6 cursor-pointer items-center justify-center rounded-full opacity-80 transition-opacity hover:opacity-100;
+    @apply focus-visible:outline-pine-forge focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  .patch-intro {
+    @apply relative flex w-full max-w-175 flex-col gap-3;
+  }
+
+  .patch-title {
+    @apply font-alliance m-0 text-xl leading-7 font-semibold;
+  }
+
+  /* Patch peeks over the input from behind it (the input sits on top). */
+  .patch-mascot {
+    @apply pointer-events-none absolute -top-6 right-9 z-0 hidden h-[91px] w-[74px] sm:block;
+  }
+
+  .patch-ask {
+    @apply border-silver-mist relative z-10 flex items-center gap-3 rounded-md border bg-white p-2 sm:gap-5;
+  }
+
+  .patch-ask--input {
+    @apply datum-text-base text-app---dark---utility-2 placeholder:text-app---dark---utility-2/60 min-w-0 flex-1 bg-transparent py-2 pl-2 outline-none;
+  }
+
+  .patch-ask--submit,
+  .patch-composer--send {
+    @apply bg-pine-forge hover:bg-pine-forge/90 inline-flex shrink-0 cursor-pointer items-center justify-center text-white transition-colors;
+    @apply focus-visible:outline-pine-forge focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  .patch-ask--submit {
+    @apply datum-text-sm h-10 gap-2 rounded-[5px] px-4 sm:px-6;
+  }
+
+  .patch-chat {
+    @apply relative flex w-full max-w-175 flex-col gap-12;
+  }
+
+  .patch-messages {
+    @apply m-0 flex list-none flex-col gap-12 p-0;
+  }
+
+  .patch-message {
+    @apply datum-text-sm text-midnight-fjord whitespace-pre-wrap;
+  }
+
+  .patch-message--user {
+    @apply bg-aurora-moss max-w-150 self-end rounded-[9px] p-4;
+  }
+
+  .patch-composer-wrap {
+    @apply relative;
+  }
+
+  .patch-composer {
+    @apply border-silver-mist relative z-10 flex flex-col gap-4 rounded-2xl border bg-white p-6;
+    box-shadow:
+      0 4px 16px 0 rgb(0 0 0 / 5%),
+      1px 8px 8px 0 rgb(0 0 0 / 2%);
+  }
+
+  .patch-mascot--chat {
+    @apply -top-13 right-14 h-16 w-[52px];
+  }
+
+  .patch-composer--input {
+    @apply datum-text-sm text-midnight-fjord max-h-60 w-full resize-none bg-transparent outline-none;
+  }
+
+  .patch-composer--actions {
+    @apply flex justify-end;
+  }
+
+  .patch-composer--send {
+    @apply border-pine-forge size-8 rounded-md border;
+  }
+}

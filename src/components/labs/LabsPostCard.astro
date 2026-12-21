@@ -1,0 +1,74 @@
+---
+// src/components/labs/LabsPostCard.astro
+// Labs list card (Figma 329:21511): preview diagram left, product eyebrow, title, summary,
+// author (+ "assisted by Patch") and tags. Featured posts get the "Featured" band under the image.
+import type { LabsPost } from '@libs/labs/labsIndex';
+import type { LabsAuthorInfo } from '@libs/labs/labsAuthors';
+
+interface Props {
+  post: LabsPost;
+  author?: LabsAuthorInfo;
+  /** Show the "Featured" band (pinned post on the unfiltered index). */
+  featured?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, author, featured = false, headingLevel = 'h2' } = Astro.props as Props;
+const href = `/labs/${post.slug}`;
+const Heading = headingLevel;
+const authorLabel = post.author
+  ? `${post.author.name}${post.author.assistedByPatch ? ', assisted by Patch' : ''}`
+  : undefined;
+---
+
+<article class:list={['labs-post-card', { 'labs-post-card--featured': featured }]}>
+  <a href={href} class="labs-post-card--media" tabindex="-1" aria-hidden="true">
+    <span class="labs-post-card--image">
+      {post.preview && <img src={post.preview} alt="" loading="lazy" decoding="async" />}
+    </span>
+    {featured && <span class="labs-post-card--band">Featured</span>}
+  </a>
+
+  <div class="labs-post-card--body">
+    {post.product && <p class="labs-post-card--eyebrow">{post.product.name}</p>}
+
+    <div class="labs-post-card--heading">
+      <Heading class="labs-post-card--title">
+        <a href={href}>{post.title}</a>
+      </Heading>
+      {post.summary && <p class="labs-post-card--summary">{post.summary}</p>}
+    </div>
+
+    {
+      authorLabel && (
+        <div class="labs-post-card--author">
+          <span
+            class="blog-article-author-avatar"
+            style={author?.bgColor ? `background-color: ${author.bgColor}` : undefined}
+          >
+            {author?.avatarUrl ? (
+              <img src={author.avatarUrl} alt="" width="34" height="34" loading="lazy" />
+            ) : (
+              <span class="blog-aside-author-initial">{post.author?.name.charAt(0)}</span>
+            )}
+          </span>
+          <span>{authorLabel}</span>
+        </div>
+      )
+    }
+
+    {
+      post.tags.length > 0 && (
+        <ul class="labs-post-card--tags" aria-label="Tags">
+          {post.tags.map((tag) => (
+            <li>
+              <a href={`/labs?q=${encodeURIComponent(tag)}`} class="blog-tag">
+                {tag}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>

@@ -41,6 +41,17 @@ export interface NavMainItem {
   /** Feature cards shown alongside the dropdown's section columns (e.g. Locations, Essentials). */
   asideCards?: NavItem[];
   children?: NavSection[];
+  /** Adds a "Latest in Labs" column with the newest short (Developers). */
+  latestLabs?: boolean;
+  /** Row under the columns: a prompt, a link, and optionally a live status pill. */
+  footer?: NavMenuFooter;
+}
+
+export interface NavMenuFooter {
+  text?: string;
+  link?: { text: string; href: string };
+  /** Status page; the pill reads its state from Hyperping in the browser. */
+  status?: { href: string };
 }
 
 export interface NavFooterSection {

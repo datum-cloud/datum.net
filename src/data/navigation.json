@@ -19,24 +19,41 @@
         {
           "title": "For humans",
           "items": [
-            { "text": "Docs", "href": "/docs" },
-            { "text": "Guides", "href": "/docs/guides" },
-            { "text": "Changelog", "href": "/changelog" },
-            { "text": "Roadmap", "href": "/roadmap" }
+            { "text": "Docs", "href": "/docs", "desc": "Concepts and API reference" },
+            { "text": "Guides", "href": "/docs/guides", "desc": "Step-by-step how-tos" },
+            { "text": "Labs", "desc": "Lab-tested patterns in the wild", "href": "/labs" },
+            { "text": "Changelog", "href": "/changelog", "desc": "Everything we shipped" },
+            { "text": "Roadmap", "href": "/roadmap", "desc": "What’s coming next" }
           ]
         },
         {
           "title": "For agents",
           "href": "/docs/agents/overview",
           "items": [
-            { "text": "datumctl (CLI)", "href": "/docs/datumctl/overview" },
-            { "text": "Skills", "href": "/docs/agents/skills" },
-            { "text": "MCP", "href": "/docs/datum-mcp" },
-            { "text": "Recipes", "href": "https://agents.datum.net/recipes", "isExternal": true },
-            { "text": "llms.txt", "href": "/llms.txt", "isExternal": true }
+            { "text": "datumctl", "href": "/docs/datumctl/overview", "desc": "The CLI" },
+            { "text": "MCP", "href": "/docs/datum-mcp", "desc": "Connect your agent" },
+            { "text": "Skills", "href": "/docs/agents/skills", "desc": "Teach agents Datum" },
+            {
+              "text": "Recipes",
+              "href": "https://agents.datum.net/recipes",
+              "isExternal": true,
+              "desc": "Prompts that ship"
+            },
+            {
+              "text": "llms.txt",
+              "href": "/llms.txt",
+              "isExternal": true,
+              "desc": "Machine-readable site"
+            }
           ]
         }
-      ]
+      ],
+      "latestLabs": true,
+      "footer": {
+        "text": "New to Datum? Start with the quickstart, or hand it to your agent.",
+        "link": { "text": "Developers home", "href": "/developers" },
+        "status": { "href": "https://www.datumstatus.net" }
+      }
     },
     { "text": "Blog", "href": "/blog" },
     { "text": "Pricing", "href": "/pricing" }

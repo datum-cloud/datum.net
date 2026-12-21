@@ -1,0 +1,32 @@
+---
+// src/components/labs/LabsNavCard.astro
+// "Latest in Labs" card in the Developers mega-menu (Figma 486:36522). Spans, not headings:
+// the nav renders on every page ahead of the page's own h1.
+import type { LabsPost } from '@libs/labs/labsIndex';
+
+interface Props {
+  post: LabsPost;
+}
+
+const { post } = Astro.props as Props;
+const tags = post.tags.slice(0, 3);
+---
+
+<a class="nav-labs-card" href={`/labs/${post.slug}`} data-astro-prefetch="hover">
+  <span class="nav-labs-card--media">
+    {post.preview && <img src={post.preview} alt="" loading="lazy" decoding="async" />}
+  </span>
+  <span class="nav-labs-card--body">
+    {post.product && <span class="nav-labs-card--eyebrow">{post.product.name}</span>}
+    <span class="nav-labs-card--title">{post.title}</span>
+    {
+      tags.length > 0 && (
+        <span class="nav-labs-card--tags">
+          {tags.map((tag) => (
+            <span class="nav-labs-card--tag">{tag}</span>
+          ))}
+        </span>
+      )
+    }
+  </span>
+</a>

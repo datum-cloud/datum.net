@@ -271,6 +271,100 @@
     @apply hover:bg-app---dark---utility-1 gap-0 rounded-md px-4 py-2.5 text-white hover:text-white [&>span:not(.nav-dropdown-badge)]:border-b-0;
   }
 
+  /* The Developers panel is 764px wide; below 1440px it would run off the right edge when
+     hung from its trigger's left edge, so centre it on the trigger instead. */
+  .nav-dropdown-parent--developers {
+    @apply max-[90rem]:left-1/2 max-[90rem]:-translate-x-1/2;
+  }
+
+  /* Described links (Developers, Figma 486:36387): label over a muted one-line description. */
+  .nav-dropdown-link-text {
+    @apply flex flex-col;
+  }
+
+  .nav-dropdown-desc {
+    @apply text-app---dark---utility-4 font-alliance text-(length:--12px) leading-(--16px) whitespace-nowrap;
+  }
+
+  /* "Latest in Labs" column */
+  .nav-dropdown-labs {
+    @apply w-60 gap-6;
+  }
+
+  .nav-labs-card {
+    @apply mx-4 flex flex-col overflow-hidden rounded-md transition-opacity duration-150 hover:opacity-90;
+    @apply focus-visible:ring-aurora-moss focus-visible:ring-offset-midnight-fjord focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none;
+  }
+
+  .nav-labs-card--media {
+    @apply block aspect-[626/391.25] w-full overflow-hidden bg-[#f9f9f8];
+
+    img {
+      @apply size-full object-cover object-top;
+    }
+  }
+
+  .nav-labs-card--body {
+    @apply bg-app---dark---utility-1 flex flex-col gap-1 p-4;
+  }
+
+  .nav-labs-card--eyebrow {
+    @apply font-dejavu text-blush-quartz text-[10px] leading-3.5 uppercase;
+  }
+
+  .nav-labs-card--title {
+    @apply font-alliance text-(length:--14px) leading-(--21px) whitespace-normal text-white;
+  }
+
+  .nav-labs-card--tags {
+    @apply mt-2 flex flex-wrap gap-2;
+  }
+
+  .nav-labs-card--tag {
+    @apply inline-flex h-6 items-center rounded-full border border-[#e8e7e4]/20 px-2 text-[10px] leading-4 text-white/60;
+  }
+
+  /* Footer row: prompt + Developers home on the left, live status on the right */
+  .nav-dropdown-footer {
+    @apply border-app---dark---utility-2 mx-4 mt-10 flex items-start justify-between gap-1 border-t pt-3;
+  }
+
+  .nav-dropdown-footer-intro {
+    @apply flex flex-col py-2.5;
+  }
+
+  .nav-dropdown-footer-text {
+    @apply text-app---dark---utility-4 font-alliance m-0 text-(length:--12px) leading-(--16px);
+  }
+
+  .nav-dropdown-footer-link {
+    @apply font-alliance inline-flex items-center gap-1 text-(length:--14px) leading-(--21px) text-white hover:text-white/80;
+  }
+
+  .nav-status {
+    @apply text-glacier-mist-700 font-alliance mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-[#e8e7e4]/15 px-2 py-0.5 text-[11px] leading-4 whitespace-nowrap hover:bg-[#e8e7e4]/25;
+  }
+
+  .nav-status-dot {
+    @apply size-1.5 rounded-full bg-[#90969c] ring-2 ring-[#90969c]/30;
+  }
+
+  .nav-status[data-state='up'] .nav-status-dot {
+    @apply bg-aurora-moss ring-aurora-moss/30;
+  }
+
+  .nav-status[data-state='incident'] .nav-status-dot {
+    @apply bg-[#ffaf36] ring-[#ffaf36]/30;
+  }
+
+  .nav-status[data-state='outage'] .nav-status-dot {
+    @apply bg-[#e95858] ring-[#e95858]/30;
+  }
+
+  .nav-status[data-state='maintenance'] .nav-status-dot {
+    @apply bg-[#0070f3] ring-[#0070f3]/30;
+  }
+
   /* Aside feature cards (e.g. Locations, Essentials in the Platform dropdown) */
   .nav-dropdown-aside {
     @apply flex w-64 shrink-0 flex-col gap-4;

@@ -3,6 +3,9 @@ import Icon from '@components/Icon.astro';
 import navigation from '@data/navigation.json';
 import type { NavData, NavMainItem } from '@/src/types/navigation';
 import { filterNavMain } from '@utils/navigationUtils';
+import LabsNavCard from '@components/labs/LabsNavCard.astro';
+import { sortLabsPosts, type LabsPost } from '@libs/labs/labsIndex';
+import { loadShorts } from '@libs/labs/shortsSource';
 
 const navData = navigation as NavData;
 const mainNav = filterNavMain(navData.main);
@@ -17,6 +20,17 @@ const { items = mainNav, class: className = '' }: Props = Astro.props;
 
 // Get current URL path
 const currentPath = Astro.url.pathname;
+
+// Newest Labs short for menus with `latestLabs` (Developers). loadShorts is cached and never
+// throws on a GitHub outage; the column is left out when there is nothing to show.
+let latestLabs: LabsPost | undefined;
+if (items.some((item) => item.latestLabs)) {
+  try {
+    latestLabs = sortLabsPosts(await loadShorts(), 'newest')[0];
+  } catch {
+    latestLabs = undefined;
+  }
+}
 
 // Helper function to check if a path is active
 function isActivePath(href: string, currentPath: string): boolean {
@@ -173,14 +187,19 @@ function navDropdownParentClass(text: string): string {
                                     <Icon name={subItem.icon} size="md" />
                                   </div>
                                 )}
-                                <span class="inline-flex items-center gap-1.5">
-                                  {subItem.text}
-                                  {subItem.isExternal && (
-                                    <Icon
-                                      name="external-link"
-                                      size="sm"
-                                      class="nav-dropdown-external-icon"
-                                    />
+                                <span class="nav-dropdown-link-text">
+                                  <span class="inline-flex items-center gap-1.5">
+                                    {subItem.text}
+                                    {subItem.isExternal && (
+                                      <Icon
+                                        name="external-link"
+                                        size="sm"
+                                        class="nav-dropdown-external-icon"
+                                      />
+                                    )}
+                                  </span>
+                                  {subItem.desc && (
+                                    <span class="nav-dropdown-desc">{subItem.desc}</span>
                                   )}
                                 </span>
                                 {subItem.label && (
@@ -193,7 +212,48 @@ function navDropdownParentClass(text: string): string {
                       </ul>
                     </li>
                   ))}
+                  {item.latestLabs && latestLabs && (
+                    <li class="nav-dropdown-section nav-dropdown-mega-section nav-dropdown-labs">
+                      <p class="nav-dropdown-title">
+                        <span>Latest in Labs</span>
+                      </p>
+                      <LabsNavCard post={latestLabs} />
+                    </li>
+                  )}
                 </ul>
+
+                {item.footer && (
+                  <div class="nav-dropdown-footer">
+                    <div class="nav-dropdown-footer-intro">
+                      {item.footer.text && (
+                        <p class="nav-dropdown-footer-text">{item.footer.text}</p>
+                      )}
+                      {item.footer.link && (
+                        <a
+                          href={item.footer.link.href}
+                          class="nav-dropdown-footer-link"
+                          data-astro-prefetch="hover"
+                        >
+                          {item.footer.link.text}
+                          <Icon name="arrow-right" size="sm" />
+                        </a>
+                      )}
+                    </div>
+                    {item.footer.status && (
+                      <a
+                        href={item.footer.status.href}
+                        class="nav-status"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-nav-status
+                        data-state="unknown"
+                      >
+                        <span class="nav-status-dot" aria-hidden="true" />
+                        <span data-nav-status-text>System status</span>
+                      </a>
+                    )}
+                  </div>
+                )}
 
                 {item.asideCards && (
                   <ul class="nav-dropdown-aside">
@@ -227,3 +287,44 @@ function navDropdownParentClass(text: string): string {
     }
   </ul>
 </div>
+
+<script>
+  // Live state for the menu's status pill, from the same Hyperping status page the footer
+  // badge uses. Fetched once, on first open, so closed menus cost nothing.
+  const LABELS: Record<string, string> = {
+    up: 'All systems normal',
+    incident: 'Under investigation',
+    outage: 'System outage',
+    maintenance: 'Under maintenance',
+  };
+
+  async function loadStatus(pill: HTMLAnchorElement) {
+    const host = new URL(pill.href).host;
+    try {
+      const res = await fetch(
+        `https://api.hyperping.io/v2/${encodeURIComponent(host)}/status.json`
+      );
+      if (!res.ok) return;
+      const { indicator } = (await res.json()) as { indicator?: string };
+      const label = indicator ? LABELS[indicator] : undefined;
+      if (!label) return;
+      pill.dataset.state = indicator;
+      const text = pill.querySelector('[data-nav-status-text]');
+      if (text) text.textContent = label;
+    } catch {
+      // Leave the neutral "System status" link.
+    }
+  }
+
+  for (const pill of document.querySelectorAll<HTMLAnchorElement>('[data-nav-status]')) {
+    const menu = pill.closest('.nav-dropdown');
+    if (!menu) continue;
+    const start = () => {
+      menu.removeEventListener('pointerenter', start);
+      menu.removeEventListener('focusin', start);
+      void loadStatus(pill);
+    };
+    menu.addEventListener('pointerenter', start);
+    menu.addEventListener('focusin', start);
+  }
+</script>

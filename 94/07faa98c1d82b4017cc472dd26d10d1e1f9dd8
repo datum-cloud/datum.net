@@ -1,0 +1,43 @@
+src/libs/strapi/blogIndexData.ts
+  s_e2d735f474f6c5::t_2447b02b80a22d 13,20,38-39,73
+src/libs/blogIndex.ts
+  s_e2d735f474f6c5::t_2447b02b80a22d 176-197
+src/components/blog/BlogPostCard.astro
+  s_e2d735f474f6c5::t_6eb270ec095abe 81
+  s_e2d735f474f6c5::t_2944dcb0f89546 6,82
+src/static/assets/icons/blog-more-arrow.svg
+  s_e2d735f474f6c5::t_6b4d57e7d67003 1-6
+src/components/blog/BlogIndexPagination.astro
+  s_e2d735f474f6c5::t_e0713917f81cd6 24-35
+  s_e2d735f474f6c5::t_f2a58d79ebf7b6 44-79
+src/components/blog/BlogIndex.astro
+  s_e2d735f474f6c5::t_6c3c660f46294f 32,43,95,123
+  s_e2d735f474f6c5::t_2447b02b80a22d 99
+  s_e2d735f474f6c5::t_2944dcb0f89546 10,107
+tests/blogIndex.test.ts
+  s_e2d735f474f6c5::t_86192548c77800 16,199-214
+src/static/styles/components-blog.css
+  s_e2d735f474f6c5::t_7d5c9aeebedb7e 249,277-282,345,414-417,433,496,500-504,507-511,516,518,524
+  s_e2d735f474f6c5::t_f2a58d79ebf7b6 517,519-520
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9407faa98c1d82b4017cc472dd26d10d1e1f9dd8",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_e2d735f474f6c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ab9c2b6c-08c1-43ba-ae45-d247cf1fa8dc",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

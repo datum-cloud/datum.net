@@ -17,6 +17,7 @@ import {
   RETIRED_CATEGORY_SLUGS,
   categoriesOf,
   toBlogPost,
+  toBlogPosts,
   topicsOf,
   type BlogPost,
 } from '../src/libs/blogIndex.ts';
@@ -262,4 +263,69 @@ describe('"Under the hood" row: only the 3 newest Engineering posts', () => {
 
 test('other Blog Types switched on in the CMS keep their own name as the row title', () => {
   assert.equal(spotlightOf([post('c1', { category: community })], community).title, 'Community');
+});
+
+describe('blog grid order: newest first on All and every category page', () => {
+  // Readers expect the latest writing first. The order must come from each post's publish
+  // date, not from the CMS response order, so a reordered or unsorted response can't shuffle
+  // the blog.
+  const article = (slug: string, day: number, type?: string) =>
+    ({
+      documentId: slug,
+      slug,
+      title: slug,
+      originalPublishedAt: `2026-12-${String(day).padStart(2, '0')}T00:00:00.000Z`,
+      blogType: type ? { name: type, slug: type } : undefined,
+    }) as StrapiArticle;
+  // Deliberately out of order.
+  const ARTICLES = [
+    article('d05', 5, 'engineering'),
+    article('d20', 20, 'community'),
+    article('d01', 1),
+    article('d12', 12, 'engineering'),
+    article('d16', 16, 'engineering'),
+    article('d09', 9, 'community'),
+  ];
+  const posts = toBlogPosts(ARTICLES, (url) => url);
+
+  test('All lists every post newest first', () => {
+    assert.deepEqual(
+      posts.map((p) => p.slug),
+      ['d20', 'd16', 'd12', 'd09', 'd05', 'd01']
+    );
+  });
+
+  test('a category page keeps newest first', () => {
+    assert.deepEqual(
+      filterPosts(posts, { category: 'engineering' }).map((p) => p.slug),
+      ['d16', 'd12', 'd05']
+    );
+    assert.deepEqual(
+      filterPosts(posts, { category: 'community' }).map((p) => p.slug),
+      ['d20', 'd09']
+    );
+  });
+
+  test('pages continue the same order, so page 2 starts where page 1 ended', () => {
+    assert.deepEqual(
+      [1, 2, 3].map((n) => paginate(posts, n, 2).items.map((p) => p.slug)),
+      [
+        ['d20', 'd16'],
+        ['d12', 'd09'],
+        ['d05', 'd01'],
+      ]
+    );
+  });
+
+  test('with nothing flagged, the featured spot falls back to the newest post by date', () => {
+    assert.deepEqual(
+      pickFeatured(posts).map((p) => p.slug),
+      ['d20']
+    );
+  });
+
+  test('sorting does not change the CMS list it was given', () => {
+    toBlogPosts(ARTICLES, (url) => url);
+    assert.equal(ARTICLES[0].slug, 'd05');
+  });
 });

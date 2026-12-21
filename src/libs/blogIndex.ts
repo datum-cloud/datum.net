@@ -88,12 +88,30 @@ export function toBlogPost(
   };
 }
 
+/** Publish time for sorting; posts without a date sort last. */
+const publishedAt = (post: BlogPost): number => Date.parse(post.date) || 0;
+
+/** Sort comparator: newest publish date first. */
+const newestFirst = (a: BlogPost, b: BlogPost): number => publishedAt(b) - publishedAt(a);
+
+/**
+ * Map the Strapi article list to index posts, newest first by publish date. Every view
+ * (All, category pages, featured fallback) keeps this order, so it doesn't depend on the
+ * CMS response order.
+ */
+export function toBlogPosts(
+  articles: readonly StrapiArticle[],
+  mediaUrl: (url: string | undefined) => string | undefined
+): BlogPost[] {
+  return articles.map((a) => toBlogPost(a, mediaUrl)).sort(newestFirst);
+}
+
 /** Most slides the featured spot shows, so posts left flagged by mistake don't pile up. */
 export const MAX_FEATURED = 5;
 
 /**
  * Editor-flagged posts (newest first, capped); more than one renders as a slider.
- * With none flagged, the newest post, so the spot is never empty (input is newest-first).
+ * With none flagged, the newest post, so the spot is never empty (input is from toBlogPosts).
  */
 export function pickFeatured(posts: readonly BlogPost[]): BlogPost[] {
   const flagged = posts.filter((p) => p.featured).slice(0, MAX_FEATURED);
@@ -187,16 +205,13 @@ export interface Spotlight {
   posts: BlogPost[];
 }
 
-/** Publish time for sorting; posts without a date sort last. */
-const publishedAt = (post: BlogPost): number => Date.parse(post.date) || 0;
-
 /** A Blog Type row: its newest posts by publish date, under its heading. */
 export function spotlightOf(posts: readonly BlogPost[], category: BlogTerm): Spotlight {
   return {
     category,
     title: SPOTLIGHT_TITLES[category.slug] ?? category.name,
     posts: filterPosts(posts, { category: category.slug })
-      .sort((a, b) => publishedAt(b) - publishedAt(a))
+      .sort(newestFirst)
       .slice(0, SPOTLIGHT_SIZE),
   };
 }

@@ -11,7 +11,7 @@ import {
   pickFeatured,
   rowCategoriesOf,
   spotlightOf,
-  toBlogPost,
+  toBlogPosts,
   topicsOf,
   type BlogIndexQuery,
   type BlogPost,
@@ -52,7 +52,7 @@ export async function loadBlogIndex({
   searchParams,
 }: LoadOptions): Promise<BlogIndexData> {
   const articles = await fetchStrapiArticles();
-  const posts = articles.map((a) => toBlogPost(a, getStrapiMediaUrl));
+  const posts = toBlogPosts(articles, getStrapiMediaUrl);
   const query = parseBlogIndexQuery(searchParams, pathPage);
   const categories = categoriesOf(posts);
   const activeCategory = categories.find((c) => c.slug === categorySlug);

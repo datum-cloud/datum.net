@@ -343,6 +343,9 @@ importers:
       vite:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -434,9 +437,6 @@ importers:
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
-      yaml:
-        specifier: ^2.9.1
-        version: 2.9.1
     optionalDependencies:
       '@rollup/rollup-linux-arm64-gnu':
         specifier: 4.63.6

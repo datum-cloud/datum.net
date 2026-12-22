@@ -1,0 +1,146 @@
+tests/feedbackIndex.test.ts
+  s_16d8bfa5473a3d::t_e4f4d64296f0ea 1-113
+  s_16d8bfa5473a3d::t_191a4b56681068 114-115
+src/pages/feedback/similar-fragment.astro
+  s_16d8bfa5473a3d::t_2dc1f9a52ba982 1-32
+src/components/feedback/feedbackClient.ts
+  s_16d8bfa5473a3d::t_bc346ff33689e4 1-11,13-139,141-220,224-361
+  s_16d8bfa5473a3d::t_1b5a9d5e0c60dc 140
+  s_16d8bfa5473a3d::t_fd1cb793c1eeaa 12
+  s_16d8bfa5473a3d::t_275e482fc654f3 221-223
+src/libs/roadmapSource.ts
+  s_16d8bfa5473a3d::t_e7a6e90d776f68 1-6,8-15,19-37,40,43-44,48-49,52-66
+  s_16d8bfa5473a3d::t_e88b3fadf35a11 7,16-18,50-51
+  s_16d8bfa5473a3d::t_5dd8d30666312f 38-39,41-42,45-47
+src/pages/roadmap/backlog-fragment.astro
+  s_16d8bfa5473a3d::t_d32f0a1323fd45 6-8,12-13
+src/content/pages/feedback.mdx
+  s_16d8bfa5473a3d::t_8940d39d63fbc7 1-7
+src/static/styles/page-feedback.css
+  s_16d8bfa5473a3d::t_8940d39d63fbc7 1-7
+src/env.d.ts
+  s_16d8bfa5473a3d::t_ed7b0981f53138 15-16
+src/libs/feedbackService.ts
+  s_16d8bfa5473a3d::t_03b9953c2517be 8,236-239
+  s_16d8bfa5473a3d::t_5a51aa5ca7cf5b 1-7,9-235,240-332
+src/pages/releases/[slug].astro
+  s_16d8bfa5473a3d::t_01b8a371a00322 13,24
+src/components/Nav.astro
+  s_16d8bfa5473a3d::t_ed7b0981f53138 303-305
+src/components/roadmap/RoadmapBacklogRow.astro
+  s_16d8bfa5473a3d::t_44b33cc6dff443 4,33-37,57-62,64-65
+  s_16d8bfa5473a3d::t_cb8532dbc52350 12-13,16-32,38-56,66-76
+src/pages/releases/[slug].md.ts
+  s_16d8bfa5473a3d::t_01b8a371a00322 7-8,20
+src/libs/feedbackPortal.ts
+  s_16d8bfa5473a3d::t_6efa859d09ac04 1-8,12-74
+  s_16d8bfa5473a3d::t_fd1cb793c1eeaa 9-11
+src/components/roadmap/RoadmapItemDrawer.astro
+  s_16d8bfa5473a3d::t_fd1cb793c1eeaa 54
+  s_16d8bfa5473a3d::t_f670b698cf1cd0 203,264
+  s_16d8bfa5473a3d::t_0d6946b1ad03ac 69-70,118-120,182-183,243-244,275,279,299-300
+  s_16d8bfa5473a3d::t_e88b3fadf35a11 5,19,48-50,55,58-60,78,91,201-202,204-208,210-219,296
+  s_16d8bfa5473a3d::t_1b5a9d5e0c60dc 209
+  s_16d8bfa5473a3d::t_698cde15d4494d 220-221
+src/data/openapi.ts
+  s_16d8bfa5473a3d::t_28a79af2092c0f 206-213,250
+  s_16d8bfa5473a3d::t_fd1cb793c1eeaa 234-243
+package.json
+  s_16d8bfa5473a3d::t_3ad3107e83f508 37
+  s_16d8bfa5473a3d::t_cad1ad30b85cd9 38
+src/libs/githubBacklog.ts
+  s_16d8bfa5473a3d::t_4679d94d708b87 77-83
+src/components/feedback/FeedbackList.astro
+  s_16d8bfa5473a3d::t_13cda7172a518a 1-8,10-117,119-148
+  s_16d8bfa5473a3d::t_61eb19c47dce9d 9,118
+src/pages/feedback.astro
+  s_16d8bfa5473a3d::t_a210f7b203c5ee 24
+  s_16d8bfa5473a3d::t_0addcdeae6cd26 1-20,22-23,25-36,43-63,65-70
+  s_16d8bfa5473a3d::t_fd1cb793c1eeaa 21,37-42,64
+src/components/roadmap/ReleaseTabs.astro
+  s_16d8bfa5473a3d::t_a210f7b203c5ee 5,12-15
+src/libs/releasesSource.ts
+  s_16d8bfa5473a3d::t_5495428d992f04 1-19
+src/components/feedback/VoteButton.astro
+  s_16d8bfa5473a3d::t_fcd6b3f64f8191 1-26
+src/pages/roadmap.astro
+  s_16d8bfa5473a3d::t_d32f0a1323fd45 7-9,33-39,59-67
+  s_16d8bfa5473a3d::t_fd1cb793c1eeaa 20,72
+src/static/styles/page-roadmap.css
+  s_16d8bfa5473a3d::t_1b5a9d5e0c60dc 7
+tests/feedbackRoadmap.test.ts
+  s_16d8bfa5473a3d::t_35944f7c461434 1-92
+tests/feedbackPortal.test.ts
+  s_16d8bfa5473a3d::t_80ee2cf030e8b4 1-96
+src/libs/feedbackReleases.ts
+  s_16d8bfa5473a3d::t_78c4f884af3957 5,12,39-40,43-44
+  s_16d8bfa5473a3d::t_d02ab5043e5609 1-4,6-11,13-38,41-42,45-63
+src/libs/feedbackIndex.ts
+  s_16d8bfa5473a3d::t_2a9dcc25a5d95e 1-106
+  s_16d8bfa5473a3d::t_38079291f0b708 107-149
+src/components/feedback/FeedbackClient.astro
+  s_16d8bfa5473a3d::t_1b5a9d5e0c60dc 13-14
+  s_16d8bfa5473a3d::t_9c25e26fcfee75 1-12,15-45,54-103
+  s_16d8bfa5473a3d::t_eac01b2ca17b48 46-53
+tests/feedbackService.test.ts
+  s_16d8bfa5473a3d::t_2ad6bde2bb0fcb 1-82,87-96,101-120,125-250
+  s_16d8bfa5473a3d::t_03b9953c2517be 83-86,97-100,121-124
+src/libs/githubRoadmap.ts
+  s_16d8bfa5473a3d::t_78c4f884af3957 167
+src/libs/feedbackRoadmap.ts
+  s_16d8bfa5473a3d::t_d97f2cedc49982 5
+  s_16d8bfa5473a3d::t_fe213caca74a41 3
+  s_16d8bfa5473a3d::t_a276506b18aad5 1-2,4,6-26,31-45,47-54
+  s_16d8bfa5473a3d::t_5dd8d30666312f 27-30,46
+src/pages/releases/index.astro
+  s_16d8bfa5473a3d::t_01b8a371a00322 7,21
+src/pages/releases.md.ts
+  s_16d8bfa5473a3d::t_01b8a371a00322 14,38
+src/libs/feedbackServiceApi.ts
+  s_16d8bfa5473a3d::t_1b3c62ef4d32f8 1-85
+src/components/feedback/FeedbackPostRow.astro
+  s_16d8bfa5473a3d::t_472bb242a33fe3 1-41
+src/pages/roadmap.md.ts
+  s_16d8bfa5473a3d::t_d32f0a1323fd45 1-2,8,28
+tests/feedbackReleases.test.ts
+  s_16d8bfa5473a3d::t_8de3ec69710b84 1-30,35-105
+  s_16d8bfa5473a3d::t_3ad3107e83f508 31-34
+src/static/styles/components-feedback.css
+  s_16d8bfa5473a3d::t_d85ba3b613ea60 1-23,25-164,166-173,270-271
+  s_16d8bfa5473a3d::t_047c854cf62fcb 165,174-181,186,188-195,197-269
+  s_16d8bfa5473a3d::t_eac01b2ca17b48 24
+  s_16d8bfa5473a3d::t_1b5a9d5e0c60dc 196
+  s_16d8bfa5473a3d::t_e88b3fadf35a11 182-185,187
+src/libs/roadmapBacklogRoute.ts
+  s_16d8bfa5473a3d::t_9e6738ee242b5a 8-10,81-84,140
+  s_16d8bfa5473a3d::t_e88b3fadf35a11 141
+  s_16d8bfa5473a3d::t_0684d1ae54d5f5 110-122,128
+src/components/feedback/FeedbackForm.astro
+  s_16d8bfa5473a3d::t_aca2a72b201cc7 20
+  s_16d8bfa5473a3d::t_47c29afa4ab3d1 1-11,15-19,21-40
+  s_16d8bfa5473a3d::t_eac01b2ca17b48 12-14
+.env.example
+  s_16d8bfa5473a3d::t_cad1ad30b85cd9 22-25
+  s_16d8bfa5473a3d::t_fd1cb793c1eeaa 26-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3f180117e30c2cf3f8cfe35b99e2b5c4d21acd20",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_16d8bfa5473a3d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d4730864-ca96-4659-bc84-7ace689ab347",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

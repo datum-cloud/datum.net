@@ -1,0 +1,103 @@
+---
+// src/components/feedback/FeedbackClient.astro
+// The browser side of voting and sending feedback: the "Log in to upvote" modal
+// (Figma 13:125943), the confirmation toast (Figma 13:126430) and feedbackClient.ts.
+// Include once on any page that renders VoteButton or FeedbackForm.
+import { Image } from 'astro:assets';
+import Icon from '@components/Icon.astro';
+import googleLogo from '@assets/icons/google.png';
+
+// "We'll update you…" is only true where the service sends update emails; production
+// doesn't yet (docs/website.md, "Updates by email").
+const emailUpdates =
+  (process.env.FEEDBACK_EMAIL_UPDATES_ENABLED || import.meta.env.FEEDBACK_EMAIL_UPDATES_ENABLED) ===
+  'true';
+
+// Every provider goes through the portal's one sign-in route for now; see loginUrl().
+const providers = [
+  { id: 'google', label: 'Google' },
+  { id: 'github', label: 'GitHub' },
+  { id: 'passkey', label: 'a passkey' },
+] as const;
+---
+
+<feedback-client data-email-updates={emailUpdates ? 'true' : 'false'}>
+  <dialog class="feedback-login" aria-labelledby="feedback-login-title" data-feedback-login>
+    <button type="button" class="feedback-login--close" aria-label="Close" data-login-close>
+      <Icon name="close" />
+    </button>
+    <div class="feedback-login--head">
+      <h2 id="feedback-login-title" class="feedback-login--title" data-login-title>
+        Log in to upvote
+      </h2>
+      <p class="feedback-login--lead" data-login-lead>You need to login to submit a vote</p>
+    </div>
+    <div class="feedback-login--providers">
+      <div class="feedback-login--group">
+        {
+          providers.map((provider) => (
+            <a
+              class="feedback-login--provider"
+              href="#"
+              data-login-provider={provider.id}
+              aria-label={`Log in with ${provider.label}`}
+            >
+              {provider.id === 'google' && (
+                <Image
+                  src={googleLogo}
+                  alt=""
+                  width={20}
+                  height={20}
+                  loading="eager"
+                  class="size-5"
+                />
+              )}
+              {provider.id === 'github' && <Icon name="github" />}
+              {provider.id === 'passkey' && <Icon name="key" />}
+              <span class="feedback-login--badge" hidden data-login-last>
+                Last used
+              </span>
+            </a>
+          ))
+        }
+      </div>
+      <span class="feedback-login--or">or</span>
+      <a
+        class="feedback-login--provider feedback-login--provider-wide"
+        href="#"
+        data-login-provider="email"
+        aria-label="Log in with email"
+      >
+        <Icon name="mail" />
+        <span class="feedback-login--badge" hidden data-login-last>Last used</span>
+      </a>
+    </div>
+    <p class="feedback-login--foot">
+      Not registered? <a href="#" data-login-provider="signup">Create account</a>
+    </p>
+  </dialog>
+
+  <div class="feedback-toast" role="status" aria-live="polite" hidden data-feedback-toast>
+    <p class="feedback-toast--text">
+      <strong data-toast-title></strong>
+      <span data-toast-body></span>
+    </p>
+    <button type="button" class="feedback-toast--close" aria-label="Dismiss" data-toast-close>
+      <Icon name="close" />
+    </button>
+  </div>
+</feedback-client>
+
+<script>
+  import { initFeedbackClient } from './feedbackClient';
+
+  class FeedbackClient extends HTMLElement {
+    connectedCallback() {
+      initFeedbackClient(this);
+    }
+  }
+
+  if (!customElements.get('feedback-client')) {
+    customElements.define('feedback-client', FeedbackClient);
+  }
+</script>

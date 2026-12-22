@@ -1,0 +1,271 @@
+@layer components {
+  /* ─────────────────────────────────────────────────────────────────────────
+   * Feedback page (Figma 13:124025) and the vote button shared with the Roadmap
+   * ───────────────────────────────────────────────────────────────────────── */
+
+  .feedback-page {
+    @apply flex flex-col;
+  }
+
+  .feedback-section--heading {
+    @apply datum-text-7xl text-midnight-fjord m-0;
+  }
+
+  /* "Tell us..." */
+  .feedback-form {
+    @apply bg-aurora-moss/30 border-silver-mist flex flex-col gap-8 border px-6 py-12 lg:flex-row lg:gap-10 lg:px-20 lg:pt-20 lg:pb-[89px];
+  }
+
+  .feedback-form--intro {
+    @apply flex flex-1 flex-col gap-5;
+  }
+
+  .feedback-form--lead {
+    @apply datum-text-xl text-midnight-fjord m-0 font-medium opacity-60;
+  }
+
+  .feedback-form--card {
+    @apply border-glacier-mist-900 flex min-h-[228px] flex-col gap-4 rounded-md border bg-white p-6 lg:w-[760px] lg:shrink-0;
+  }
+
+  .feedback-form--input {
+    @apply datum-text-base text-midnight-fjord placeholder:text-app---dark---utility-2 w-full flex-1 resize-none border-0 bg-transparent p-0 font-medium outline-0 placeholder:opacity-40;
+  }
+
+  .feedback-form--status {
+    @apply datum-text-sm text-midnight-fjord m-0 empty:hidden;
+
+    &[data-tone='error'] {
+      @apply text-canyon-clay---links;
+    }
+  }
+
+  .feedback-form--actions {
+    @apply border-glacier-mist-900 flex items-center justify-end gap-2 border-t pt-6;
+  }
+
+  .feedback-form--button {
+    @apply datum-text-sm text-midnight-fjord border-glacier-mist-900 inline-flex h-10 cursor-pointer items-center justify-center rounded-[5px] border bg-white px-4 font-medium transition-opacity duration-150 hover:opacity-80;
+  }
+
+  .feedback-form--submit {
+    @apply bg-midnight-fjord border-midnight-fjord text-white disabled:cursor-not-allowed disabled:opacity-20;
+  }
+
+  /* "Existing feedback" / "Similar feedback" */
+  .feedback-list {
+    @apply border-silver-mist flex flex-col gap-8 border-x border-b px-6 py-12 lg:flex-row lg:gap-16 lg:px-20 lg:pt-20 lg:pb-[89px];
+
+    > .feedback-section--heading {
+      @apply flex-1;
+    }
+  }
+
+  .feedback-list--body {
+    @apply flex min-w-0 flex-col gap-7 lg:w-[760px] lg:shrink-0;
+  }
+
+  .feedback-list--toolbar {
+    @apply datum-text-sm text-app---dark---utility-4 flex items-center justify-between gap-4 font-medium;
+  }
+
+  .feedback-list--items {
+    @apply m-0 flex list-none flex-col p-0;
+
+    > li {
+      @apply border-silver-mist border-t last:border-b;
+    }
+  }
+
+  .feedback-list--empty {
+    @apply datum-text-base text-midnight-fjord m-0 py-8 opacity-60;
+  }
+
+  .feedback-list--more {
+    @apply self-center;
+  }
+
+  /* Filter / sort menu (dark dropdown) */
+  .feedback-menu {
+    @apply relative;
+
+    summary {
+      @apply flex cursor-pointer list-none items-center gap-1 py-1 whitespace-nowrap;
+
+      &::-webkit-details-marker {
+        @apply hidden;
+      }
+    }
+
+    &[open] summary svg {
+      @apply rotate-180;
+    }
+  }
+
+  .feedback-menu--panel {
+    @apply bg-midnight-fjord absolute top-full left-0 z-20 mt-2 flex gap-2 rounded-md p-2 shadow-[0_10px_15px_#0c1d3140,0_2px_4px_2px_#0c1d3108];
+
+    ul {
+      @apply m-0 flex list-none flex-col gap-0.5 p-0;
+    }
+
+    a {
+      @apply text-glacier-mist-700 flex h-[30px] items-center justify-between rounded px-2 text-xs leading-4 hover:bg-white/10;
+    }
+
+    a[aria-current='true'] {
+      @apply bg-pine-forge text-white;
+
+      &::after {
+        content: '';
+        @apply bg-aurora-moss size-1.5 rounded-full;
+      }
+    }
+  }
+
+  .feedback-menu--column {
+    @apply flex w-36 flex-col gap-0.5 p-0.5;
+
+    & + & {
+      @apply border-app---dark---utility-2 border-l pl-2;
+    }
+  }
+
+  .feedback-menu--title {
+    @apply m-0 flex h-[30px] items-center px-2 text-xs leading-[18px] tracking-[0.4px] text-white uppercase opacity-60;
+  }
+
+  .feedback-menu--group {
+    @apply border-app---dark---utility-2 m-0 flex h-[30px] items-center border-b px-2 text-xs leading-4 text-white opacity-60;
+  }
+
+  .feedback-search label {
+    @apply flex cursor-text items-center gap-2;
+  }
+
+  .feedback-search input {
+    @apply text-midnight-fjord placeholder:text-app---dark---utility-4 w-24 border-0 bg-transparent p-0 outline-0 transition-[width] duration-150 focus:w-48;
+  }
+
+  /* A post in a list */
+  .feedback-post {
+    @apply flex-row items-center gap-5 py-8;
+  }
+
+  .feedback-post--text {
+    @apply gap-2;
+  }
+
+  .feedback-post--title {
+    @apply datum-text-lg;
+  }
+
+  /* Vote button, shared by the Feedback list, the Roadmap and the item drawer */
+  .feedback-vote {
+    @apply border-glacier-mist-900 text-midnight-fjord hover:border-midnight-fjord/40 relative z-10 flex min-w-10 cursor-pointer flex-col items-center justify-center gap-1 self-stretch rounded-md border bg-white px-3 py-2 transition-colors duration-150 disabled:cursor-wait;
+
+    &[aria-pressed='true'] {
+      @apply bg-aurora-moss border-aurora-moss-deep;
+    }
+  }
+
+  .feedback-vote--count {
+    @apply text-xs leading-4;
+  }
+
+  /* Roadmap row with a vote button (feedback-service mode) */
+  .roadmap-item--voting {
+    @apply flex-row items-center gap-4;
+  }
+
+  /* Vote button inside the item drawer's header */
+  .roadmap-drawer--header:has(.roadmap-drawer--vote:not(:empty)) {
+    @apply relative pr-20;
+  }
+
+  .roadmap-drawer--vote {
+    @apply absolute top-0 right-0 flex empty:hidden;
+
+    .feedback-vote {
+      @apply min-h-[84px] px-4;
+    }
+  }
+
+  /* "Log in to upvote" (Figma 13:125943) */
+  .feedback-login {
+    @apply border-app---dark---utility-5 backdrop:bg-midnight-fjord/40 m-auto w-[min(420px,calc(100vw-2rem))] overflow-visible rounded-lg border bg-white p-0 shadow-[0_4px_16px_#0000000d,1px_8px_8px_#00000005];
+
+    &[open] {
+      @apply flex flex-col items-center gap-8 px-10 pt-12 pb-10;
+    }
+  }
+
+  .feedback-login--close {
+    @apply text-app---dark---utility-4 hover:text-midnight-fjord absolute top-3 right-3 cursor-pointer border-0 bg-transparent p-1;
+  }
+
+  .feedback-login--head {
+    @apply flex w-full flex-col gap-3 text-center;
+  }
+
+  .feedback-login--title {
+    @apply text-midnight-fjord m-0 text-2xl leading-[30px] font-semibold;
+  }
+
+  .feedback-login--lead {
+    @apply datum-text-sm text-midnight-fjord m-0 opacity-80;
+  }
+
+  .feedback-login--providers {
+    @apply flex w-full items-center justify-center gap-5;
+  }
+
+  .feedback-login--group {
+    @apply flex gap-2;
+  }
+
+  .feedback-login--provider {
+    @apply border-app---dark---utility-5 text-midnight-fjord hover:border-midnight-fjord/40 relative flex h-13 items-center justify-center rounded-md border px-6 transition-colors duration-150;
+  }
+
+  .feedback-login--provider-wide {
+    @apply flex-1 px-5;
+  }
+
+  .feedback-login--badge {
+    @apply bg-canyon-clay---links text-glacier-mist-700 absolute -bottom-2.5 left-1/2 flex h-[17px] -translate-x-1/2 items-center rounded-[3px] px-[5px] pt-px text-[9px] leading-4 tracking-[0.3px] whitespace-nowrap;
+  }
+
+  .feedback-login--or {
+    @apply text-midnight-fjord text-xs leading-4 opacity-60;
+  }
+
+  .feedback-login--foot {
+    @apply datum-text-sm text-midnight-fjord border-glacier-mist-900 m-0 w-full border-t pt-8 text-center opacity-80;
+
+    a {
+      @apply underline;
+    }
+  }
+
+  /* "Upvote captured" (Figma 13:126430) */
+  .feedback-toast {
+    @apply border-app---dark---utility-5 fixed right-4 bottom-4 z-50 w-[min(420px,calc(100vw-2rem))] rounded-lg border bg-[color-mix(in_srgb,var(--color-aurora-moss)_50%,white)] p-10 shadow-[0_4px_16px_#0000000d,1px_8px_8px_#00000005];
+
+    &[data-tone='error'] {
+      @apply bg-white;
+    }
+  }
+
+  .feedback-toast--text {
+    @apply datum-text-sm text-midnight-fjord m-0 flex flex-col;
+
+    strong {
+      @apply font-semibold;
+    }
+  }
+
+  .feedback-toast--close {
+    @apply text-app---dark---utility-4 hover:text-midnight-fjord absolute top-3 right-3 cursor-pointer border-0 bg-transparent p-1;
+  }
+}

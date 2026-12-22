@@ -4,13 +4,13 @@ export const prerender = false;
 
 import '@styles/page-roadmap.css';
 import {
-  fetchGitHubRoadmaps,
   getRoadmapMonthKey,
   getRoadmapSlug,
   getRoadmapCoverImage,
   getRoadmapPageTitle,
   getRoadmapSeoDescription,
 } from '@libs/githubRoadmap';
+import { getReleaseMilestones } from '@libs/releasesSource';
 
 import Layout from '@layouts/Layout.astro';
 import Hero from '@components/Hero.astro';
@@ -21,7 +21,7 @@ import RoadmapDetailContent from '@components/roadmap/RoadmapDetailContent.astro
 
 const { slug } = Astro.params as { slug: string };
 
-const roadmaps = await fetchGitHubRoadmaps();
+const roadmaps = await getReleaseMilestones();
 
 let roadmap = roadmaps.find((entry) => entry.slug === slug);
 

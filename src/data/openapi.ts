@@ -203,8 +203,14 @@ export const openApiSpec = {
             name: 'number',
             in: 'path',
             required: true,
-            description: 'GitHub issue number of the roadmap item.',
-            schema: { type: 'integer', minimum: 1 },
+            description:
+              'The roadmap item: its GitHub issue number, or, where the roadmap is read from the feedback service, its post name (`<org>.<repo>.<issue number>`, e.g. `datum-cloud.enhancements.912`).',
+            schema: {
+              oneOf: [
+                { type: 'integer', minimum: 1 },
+                { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$' },
+              ],
+            },
           },
         ],
         responses: {
@@ -225,13 +231,23 @@ export const openApiSpec = {
                       type: 'string',
                       description: 'Issue body rendered to sanitized HTML (may be empty).',
                     },
+                    name: {
+                      type: 'string',
+                      description:
+                        'Feedback-service items only: the post name, e.g. `datum-cloud.enhancements.912`.',
+                    },
+                    votes: {
+                      type: 'integer',
+                      minimum: 0,
+                      description: 'Feedback-service items only: upvotes on Datum and GitHub.',
+                    },
                   },
                 },
               },
             },
           },
           '400': {
-            description: 'The issue number is not a positive integer.',
+            description: 'The key is neither a positive issue number nor a post name.',
             headers: rateLimitHeaders,
             content: {
               'application/problem+json': { schema: { $ref: '#/components/schemas/Problem' } },

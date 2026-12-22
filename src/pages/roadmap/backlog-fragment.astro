@@ -3,12 +3,14 @@
 export const prerender = false;
 export const partial = true;
 
-import { fetchGitHubBacklog, getGitHubBacklogUpdatedAt } from '@libs/githubBacklog';
+import { getGitHubBacklogUpdatedAt } from '@libs/githubBacklog';
+import { isFeedbackServiceEnabled } from '@libs/feedbackServiceApi';
+import { getRoadmapItems } from '@libs/roadmapSource';
 import RoadmapBacklog from '@components/roadmap/RoadmapBacklog.astro';
 
 const [backlogItems, backlogUpdatedAt] = await Promise.all([
-  fetchGitHubBacklog(),
-  getGitHubBacklogUpdatedAt(),
+  getRoadmapItems(),
+  isFeedbackServiceEnabled() ? Date.now() : getGitHubBacklogUpdatedAt(),
 ]);
 
 Astro.response.headers.set('Cache-Control', 'no-store');

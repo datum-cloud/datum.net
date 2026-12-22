@@ -2,6 +2,7 @@
 // src/components/roadmap/RoadmapItemDrawer.astro
 import Button from '@components/Button.astro';
 import Icon from '@components/Icon.astro';
+import VoteButton from '@components/feedback/VoteButton.astro';
 import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
 ---
 
@@ -15,6 +16,7 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
       <div class="roadmap-drawer--scroll" data-scroll>
         <header class="roadmap-drawer--header">
           <h2 id="roadmap-drawer-title" class="roadmap-drawer--title" data-title></h2>
+          <div class="roadmap-drawer--vote" data-vote></div>
           <ul class="roadmap-item--tags" data-tags></ul>
           <a
             class="roadmap-drawer--link"
@@ -43,11 +45,19 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
       </div>
     </div>
   </dialog>
+  <template data-vote-template>
+    <VoteButton name="" title="" votes={0} />
+  </template>
 </roadmap-drawer>
 
 <script>
+  import { VOTES_SYNC_EVENT } from '@libs/feedbackPortal';
+
   interface ItemDetail {
     number: number;
+    /** Feedback-service posts only: the post name and its upvotes. */
+    name?: string;
+    votes?: number;
     title: string;
     url: string;
     labels: string[];
@@ -56,6 +66,8 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
 
   const OPEN_ATTR = 'data-roadmap-drawer-open';
   const HASH_PREFIX = '#issue-';
+  // Matches what the server accepts, so a hand-edited hash can't build an odd URL.
+  const isItemKey = (key: string): boolean => /^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$/.test(key);
 
   class RoadmapDrawer extends HTMLElement {
     private dialog!: HTMLDialogElement;
@@ -63,6 +75,7 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
     private titleEl!: HTMLElement;
     private tagsEl!: HTMLElement;
     private bodyEl!: HTMLElement;
+    private voteEl!: HTMLElement;
     private links!: HTMLAnchorElement[];
     private projectUrl = '';
     private controller: AbortController | null = null;
@@ -75,6 +88,7 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
       this.titleEl = this.querySelector<HTMLElement>('[data-title]')!;
       this.tagsEl = this.querySelector<HTMLElement>('[data-tags]')!;
       this.bodyEl = this.querySelector<HTMLElement>('[data-body]')!;
+      this.voteEl = this.querySelector<HTMLElement>('[data-vote]')!;
       this.links = Array.from(this.querySelectorAll<HTMLAnchorElement>('a[data-link]'));
       this.projectUrl = this.dataset.projectUrl ?? '';
 
@@ -101,9 +115,9 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
       const target = (event.target as Element | null)?.closest<HTMLElement>('[data-roadmap-item]');
       if (!target) return;
       event.preventDefault();
-      const number = Number(target.dataset.roadmapItem);
-      if (!Number.isSafeInteger(number)) return;
-      this.open(number, target);
+      const key = target.dataset.roadmapItem ?? '';
+      if (!isItemKey(key)) return;
+      this.open(key, target);
     };
 
     // A click on ::backdrop is dispatched with the <dialog> itself as target;
@@ -165,8 +179,8 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
 
     private openFromHash() {
       if (!location.hash.startsWith(HASH_PREFIX)) return;
-      const number = Number(location.hash.slice(HASH_PREFIX.length));
-      if (Number.isSafeInteger(number) && number > 0) this.open(number, null);
+      const key = decodeURIComponent(location.hash.slice(HASH_PREFIX.length));
+      if (isItemKey(key)) this.open(key, null);
     }
 
     private setLinks(url: string) {
@@ -182,6 +196,27 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
         this.tagsEl.appendChild(li);
       }
       this.tagsEl.hidden = labels.length === 0;
+    }
+
+    // The vote button: a copy of the list row's (so it shows at once), else one drawn from
+    // the detail when the drawer was opened from a link. GitHub items have none.
+    private setVote(source: HTMLButtonElement | null | undefined, detail?: ItemDetail) {
+      if (source) {
+        this.voteEl.replaceChildren(source.cloneNode(true));
+      } else if (detail?.name && typeof detail.votes === 'number') {
+        const template = this.querySelector<HTMLTemplateElement>('template[data-vote-template]');
+        const button = template?.content.firstElementChild?.cloneNode(true) as
+          HTMLButtonElement | undefined;
+        if (!button) return;
+        button.dataset.feedbackVote = detail.name;
+        button.setAttribute('aria-label', `Upvote “${detail.title}”`);
+        button.querySelector('[data-feedback-vote-count]')!.textContent = String(detail.votes);
+        this.voteEl.replaceChildren(button);
+      } else {
+        this.voteEl.replaceChildren();
+      }
+      // feedbackClient.ts marks it voted or not.
+      document.dispatchEvent(new Event(VOTES_SYNC_EVENT));
     }
 
     private setMessage(text: string) {
@@ -205,7 +240,8 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
       }
     }
 
-    private async open(number: number, trigger: HTMLElement | null) {
+    // An issue number, or a feedback-service post name (e.g. datum-cloud.enhancements.912).
+    private async open(key: string, trigger: HTMLElement | null) {
       // Re-opened (e.g. another item clicked) while sliding out: cancel the pending close.
       this.abortClose?.();
       this.controller?.abort();
@@ -225,6 +261,7 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
         'a.roadmap-item--external'
       )?.href;
       this.setLinks(externalHref ?? this.projectUrl);
+      this.setVote(article?.querySelector<HTMLButtonElement>('[data-feedback-vote]'));
       this.setLoading(true);
       this.scrollEl.scrollTop = 0;
 
@@ -235,11 +272,11 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
       history.replaceState(
         null,
         '',
-        `${location.pathname}${location.search}${HASH_PREFIX}${number}`
+        `${location.pathname}${location.search}${HASH_PREFIX}${encodeURIComponent(key)}`
       );
 
       try {
-        const res = await fetch(`/api/v1/roadmap/backlog-item/${number}`, {
+        const res = await fetch(`/api/v1/roadmap/backlog-item/${encodeURIComponent(key)}`, {
           signal: controller.signal,
         });
         if (controller.signal.aborted) return;
@@ -256,9 +293,11 @@ import { GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
         this.titleEl.textContent = detail.title;
         this.setTags(detail.labels);
         this.setLinks(detail.url);
+        if (!this.voteEl.firstElementChild) this.setVote(null, detail);
         this.setLoading(false);
         if (detail.html) {
-          // Server-rendered and sanitized (rehype-sanitize) in githubMarkdown.ts.
+          // Sanitized on the server: rehype-sanitize in githubMarkdown.ts for GitHub
+          // items, the feedback service's allow-list for its posts.
           this.bodyEl.innerHTML = detail.html;
         } else {
           this.setMessage('No description provided yet.');

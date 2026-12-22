@@ -1,0 +1,148 @@
+---
+// src/components/feedback/FeedbackList.astro
+// "Existing feedback" (Figma 13:124177): the filter/sort menu, search and the post list.
+// Plain links and a GET form, so every view is a shareable URL and works without JS.
+import Icon from '@components/Icon.astro';
+import FeedbackPostRow from './FeedbackPostRow.astro';
+import {
+  buildFeedbackUrl,
+  DEFAULT_SORT,
+  FEEDBACK_CATEGORIES,
+  FEEDBACK_SORTS,
+  FEEDBACK_STATUSES,
+  type FeedbackListPage,
+  type FeedbackQuery,
+} from '@libs/feedbackIndex';
+
+interface Props {
+  base: string;
+  query: FeedbackQuery;
+  list: FeedbackListPage;
+}
+
+const { base, query, list } = Astro.props as Props;
+
+// A filter change starts from the first page again; picking the active filter clears it.
+const keep: FeedbackQuery = { ...query, page: 1 };
+const statusUrl = (value: FeedbackQuery['status']) =>
+  buildFeedbackUrl(base, { ...keep, status: value === query.status ? undefined : value });
+const categoryUrl = (value: string) =>
+  buildFeedbackUrl(base, { ...keep, category: value === query.category ? undefined : value });
+const sortUrl = (value: FeedbackQuery['sort']) => buildFeedbackUrl(base, { ...keep, sort: value });
+const sortLabel = FEEDBACK_SORTS.find((s) => s.value === query.sort)?.label ?? '';
+const moreUrl = buildFeedbackUrl(base, { ...query, page: query.page + 1 });
+---
+
+<section class="feedback-list" aria-labelledby="feedback-list-heading" data-feedback-list>
+  <h2 id="feedback-list-heading" class="feedback-section--heading" data-feedback-list-heading>
+    Existing feedback
+  </h2>
+
+  <div class="feedback-list--body">
+    <div class="feedback-list--toolbar">
+      <details class="feedback-menu">
+        <summary>
+          <span class="opacity-60">Showing:</span>
+          <span class="text-midnight-fjord">{sortLabel}</span>
+          <Icon name="chevron-down" size="sm" />
+          <span class="opacity-60">posts</span>
+        </summary>
+        <div class="feedback-menu--panel">
+          <div class="feedback-menu--column">
+            <p class="feedback-menu--title">Filter by</p>
+            <p class="feedback-menu--group">Status:</p>
+            <ul>
+              {
+                FEEDBACK_STATUSES.map((status) => (
+                  <li>
+                    <a
+                      href={statusUrl(status.value)}
+                      aria-current={status.value === query.status ? 'true' : undefined}
+                    >
+                      {status.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="feedback-menu--group">Category:</p>
+            <ul>
+              {
+                FEEDBACK_CATEGORIES.map((category) => (
+                  <li>
+                    <a
+                      href={categoryUrl(category.value)}
+                      aria-current={category.value === query.category ? 'true' : undefined}
+                    >
+                      {category.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="feedback-menu--column">
+            <p class="feedback-menu--title">Sort by</p>
+            <ul>
+              {
+                FEEDBACK_SORTS.map((sort) => (
+                  <li>
+                    <a
+                      href={sortUrl(sort.value)}
+                      aria-current={sort.value === query.sort ? 'true' : undefined}
+                    >
+                      {sort.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <form class="feedback-search" action={base} method="get" role="search">
+        <label>
+          <span class="sr-only">Search feedback</span>
+          <Icon name="search" size="sm" />
+          <input
+            type="search"
+            name="q"
+            value={query.q ?? ''}
+            placeholder="Search"
+            maxlength="100"
+          />
+        </label>
+        {query.status && <input type="hidden" name="status" value={query.status} />}
+        {query.category && <input type="hidden" name="category" value={query.category} />}
+        {query.sort !== DEFAULT_SORT && <input type="hidden" name="sort" value={query.sort} />}
+      </form>
+    </div>
+
+    {
+      list.posts.length === 0 ? (
+        <p class="feedback-list--empty">
+          {query.q || query.status || query.category
+            ? 'No feedback matches. Try another filter, or tell us about it above.'
+            : 'No feedback to show right now.'}
+        </p>
+      ) : (
+        <ul class="feedback-list--items" data-feedback-list-items>
+          {list.posts.map((post) => (
+            <li>
+              <FeedbackPostRow post={post} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      list.hasMore && (
+        <a class="btn btn--sm btn--alpha feedback-list--more" href={moreUrl}>
+          Show more
+        </a>
+      )
+    }
+  </div>
+</section>

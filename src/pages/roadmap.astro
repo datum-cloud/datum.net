@@ -4,11 +4,9 @@ export const prerender = false;
 
 import '@styles/page-roadmap.css';
 import { getCollectionEntry } from '@utils/collectionUtils';
-import {
-  fetchGitHubBacklog,
-  getGitHubBacklogMeta,
-  GITHUB_BACKLOG_PROJECT_URL,
-} from '@libs/githubBacklog';
+import { getGitHubBacklogMeta, GITHUB_BACKLOG_PROJECT_URL } from '@libs/githubBacklog';
+import { isFeedbackServiceEnabled } from '@libs/feedbackServiceApi';
+import { getRoadmapItems } from '@libs/roadmapSource';
 
 import Layout from '@layouts/Layout.astro';
 import Hero from '@components/Hero.astro';
@@ -19,6 +17,7 @@ import RoadmapBacklog from '@components/roadmap/RoadmapBacklog.astro';
 import BacklogLiveUpdate from '@components/roadmap/BacklogLiveUpdate.astro';
 import RoadmapItemDrawer from '@components/roadmap/RoadmapItemDrawer.astro';
 import SectionLine from '@components/SectionLine.astro';
+import FeedbackClient from '@components/feedback/FeedbackClient.astro';
 
 if (Astro.url.searchParams.get('tab') === 'backlog') {
   return Astro.redirect('/roadmap', 301);
@@ -31,9 +30,13 @@ const meta = fm.meta || {};
 const heroTitle = 'What’s coming next?';
 const heroDescription = `We also have lots of ideas in our backlog. [Take a look](${GITHUB_BACKLOG_PROJECT_URL}) and let us know what’s missing!`;
 
-const backlogItems = await fetchGitHubBacklog();
-const { updatedAt: backlogUpdatedAt, isRefreshing: backlogIsRefreshing } =
-  await getGitHubBacklogMeta();
+// The feedback service is read through a 60-second cache on every request, so the
+// GitHub live-update poller (which would swap GitHub items back in) is left out.
+const useFeedbackService = isFeedbackServiceEnabled();
+const backlogItems = await getRoadmapItems();
+const { updatedAt: backlogUpdatedAt, isRefreshing: backlogIsRefreshing } = useFeedbackService
+  ? { updatedAt: Date.now(), isRefreshing: false }
+  : await getGitHubBacklogMeta();
 ---
 
 <Layout title={fm.title} description={fm.description} bodyClass="page-backlog" meta={meta}>
@@ -53,13 +56,20 @@ const { updatedAt: backlogUpdatedAt, isRefreshing: backlogIsRefreshing } =
         <div class="max-width-nav bottom-pad relative">
           <SectionLine left right bottom />
           <div class="roadmap-board-wrap">
-            <BacklogLiveUpdate updatedAt={backlogUpdatedAt} isRefreshing={backlogIsRefreshing}>
-              <RoadmapBacklog items={backlogItems} updatedAt={backlogUpdatedAt} />
-            </BacklogLiveUpdate>
+            {
+              useFeedbackService ? (
+                <RoadmapBacklog items={backlogItems} updatedAt={backlogUpdatedAt} />
+              ) : (
+                <BacklogLiveUpdate updatedAt={backlogUpdatedAt} isRefreshing={backlogIsRefreshing}>
+                  <RoadmapBacklog items={backlogItems} updatedAt={backlogUpdatedAt} />
+                </BacklogLiveUpdate>
+              )
+            }
           </div>
         </div>
       </div>
       <RoadmapItemDrawer />
+      {useFeedbackService && <FeedbackClient />}
       <ModuleConnector />
     </div>
 

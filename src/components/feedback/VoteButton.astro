@@ -1,0 +1,26 @@
+---
+// src/components/feedback/VoteButton.astro
+// Upvote count for a feedback-service post (Figma 13:124429). Rendered with the public
+// count; feedbackVotes.ts marks the visitor's own votes and handles clicks.
+import Icon from '@components/Icon.astro';
+
+interface Props {
+  /** The post name, e.g. datum-cloud.enhancements.912. */
+  name: string;
+  title: string;
+  votes: number;
+}
+
+const { name, title, votes } = Astro.props as Props;
+---
+
+<button
+  type="button"
+  class="feedback-vote"
+  data-feedback-vote={name}
+  aria-pressed="false"
+  aria-label={`Upvote “${title}”`}
+>
+  <Icon name="arrow-up" size="sm" />
+  <span class="feedback-vote--count" data-feedback-vote-count>{votes}</span>
+</button>

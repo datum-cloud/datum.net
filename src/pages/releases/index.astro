@@ -4,7 +4,7 @@ export const prerender = false;
 
 import '@styles/page-roadmap.css';
 import { getCollectionEntry } from '@utils/collectionUtils';
-import { fetchGitHubRoadmaps } from '@libs/githubRoadmap';
+import { getReleaseMilestones } from '@libs/releasesSource';
 
 import Layout from '@layouts/Layout.astro';
 import Hero from '@components/Hero.astro';
@@ -18,7 +18,7 @@ const page = await getCollectionEntry('pages', 'release');
 const fm = page.data;
 const meta = fm.meta || {};
 
-const roadmaps = await fetchGitHubRoadmaps();
+const roadmaps = await getReleaseMilestones();
 ---
 
 <Layout title={fm.title} description={fm.description} bodyClass="page-roadmap" meta={meta}>

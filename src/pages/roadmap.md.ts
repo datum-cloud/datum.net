@@ -1,11 +1,11 @@
-// Dynamic markdown export of /roadmap. Pulls from the same GitHub
-// Projects source that RoadmapBacklog.astro renders from, so the list stays
+// Dynamic markdown export of /roadmap. Pulls from the same source (GitHub
+// Projects, or the feedback service) that RoadmapBacklog.astro renders from, so the list stays
 // current without manual edits. SSR so cache invalidations propagate.
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { getCollectionEntry } from '@utils/collectionUtils';
-import { fetchGitHubBacklog } from '@libs/githubBacklog';
+import { getRoadmapItems } from '@libs/roadmapSource';
 import type { GitHubBacklogItem } from '@libs/githubBacklog';
 import { toAsciiMarkdown } from '@utils/markdownExport';
 import { markdownSeoHeaders } from '@utils/pageMarkdown';
@@ -25,7 +25,7 @@ export const GET: APIRoute = async () => {
       page?.data.description ??
       'Planned improvements and features not yet scheduled into a release cycle.';
 
-    const items = await fetchGitHubBacklog();
+    const items = await getRoadmapItems();
 
     const sections: string[] = [
       `# ${title}`,

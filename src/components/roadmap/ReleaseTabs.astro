@@ -2,12 +2,17 @@
 // src/components/roadmap/ReleaseTabs.astro
 import SecondaryTabNav from '@components/SecondaryTabNav.astro';
 
+import { isFeedbackServiceEnabled } from '@libs/feedbackServiceApi';
 import type { SecondaryTabNavItem } from '@/src/types/common';
 
 const items: SecondaryTabNavItem[] = [
   { label: 'Releases', href: '/releases', icon: { name: 'package' } },
   { label: 'Roadmap', href: '/roadmap', exact: true, icon: { name: 'map' } },
   { label: 'Changelog', href: '/changelog', exact: true, icon: { name: 'repeat-2' } },
+  // The Feedback page only exists on top of the feedback service.
+  ...(isFeedbackServiceEnabled()
+    ? [{ label: 'Feedback', href: '/feedback', exact: true, icon: { name: 'bulb' } }]
+    : []),
 ];
 ---
 

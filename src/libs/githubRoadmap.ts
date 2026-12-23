@@ -326,8 +326,17 @@ export function isRoadmapShipped(milestone: Pick<RoadmapMilestone, 'shipped'>): 
   return milestone.shipped === true;
 }
 
-/** How many upcoming milestones /releases and /releases.md list, nearest due date first. */
-export const UPCOMING_RELEASES_LIMIT = 3;
+const UPCOMING_RELEASES_LIMIT = 3;
+
+/**
+ * Upcoming milestones listed on /releases and /releases.md: the first few that
+ * have a cover image. Expects `upcoming` from `groupRoadmapsByDate`, nearest due date first.
+ */
+export function getListedUpcomingReleases(upcoming: RoadmapMilestone[]): RoadmapMilestone[] {
+  return upcoming
+    .filter((roadmap) => getRoadmapCoverImage(roadmap.number))
+    .slice(0, UPCOMING_RELEASES_LIMIT);
+}
 
 /**
  * Group roadmaps into upcoming and previous based on shipped status.

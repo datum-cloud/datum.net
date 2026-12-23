@@ -53,3 +53,15 @@ overrides:
   # GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff: css-what
   # 6.2.2 (cheerio) and 7.0.0 (svgo). 8.x is ESM-only; Node 26 require()s it.
   css-what: ^8.1.0
+  # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr and four more: domutils 3.2.2
+  # (cheerio, svgo). 4.x is ESM-only; Node 26 require()s it.
+  # Pinned because patches/ holds a patch for exactly this version.
+  domutils: 4.1.2
+  # GHSA-wp8c-jm64-5g84: parse5 7.3.0 (cheerio). 8.x is ESM-only too.
+  parse5: ^8.1.1
+
+# domutils 4 dropped its domhandler re-exports, which cheerio's css-select and
+# cheerio-select still call. The patch adds them back; drop it, and the domutils
+# and parse5 overrides, once cheerio supports domutils 4.
+patchedDependencies:
+  domutils@4.1.2: patches/domutils@4.1.2.patch

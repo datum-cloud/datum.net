@@ -4,6 +4,7 @@
 // check) and that the page keeps working, from locations.json, when the API can't be read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import catalog from '../src/data/locations.json' with { type: 'json' };
 import {
   buildFromApi,
   buildFromStatic,
@@ -204,6 +205,19 @@ test('the static fallback lists the shown services locations.json mentions, in c
   );
   // A service the website does not list is dropped from the cities too, not just the picker.
   assert.deepEqual(data.locations[0].services, ['networking-datumapis-com', 'compute']);
+});
+
+test('the shipped fallback only ticks ALB, Compute and Connect in the three US regions that run them', () => {
+  // Per the docs (Compute placement, Iroh relays), these run in Ashburn, Dallas and San Jose
+  // only. A fallback that ticks them elsewhere promises services a city does not offer.
+  const us3 = ['us-east-1', 'us-central-1', 'us-west-1'];
+  const fallback = buildFromStatic(catalog as StaticLocation[]);
+  for (const id of ['networking-datumapis-com', 'compute', 'connect-datumapis-com']) {
+    const where = fallback.locations
+      .filter((l) => l.services.includes(id))
+      .map((l) => l.regionCode);
+    assert.deepEqual(where.sort(), [...us3].sort(), id);
+  }
 });
 
 test('regionBySlug finds a region page and rejects anything else', () => {

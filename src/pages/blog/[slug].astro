@@ -32,7 +32,6 @@ import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
 import { getBlogListingPageFromNumericSlug, isNumericBlogSlug } from '@utils/blogPagination';
 
 // Additional imports for paginated blog listing
-import GlobalSection from '@components/GlobalSection.astro';
 import BlogIndex from '@components/blog/BlogIndex.astro';
 import { getCollectionEntry } from '@utils/collectionUtils';
 import { loadBlogIndex, type BlogIndexData } from '@libs/strapi/blogIndexData';
@@ -331,8 +330,6 @@ const { blocks: contentBlocks, headings: articleHeadings } = processedBlocks.red
             heading={`${blogPage?.data?.title ?? 'Blog'} — Page ${parsedPage}`}
           />
         )}
-
-        <GlobalSection />
 
         <Footer />
       </section>

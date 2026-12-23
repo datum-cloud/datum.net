@@ -1,9 +1,9 @@
 ---
 // src/components/labs/PatchAssistant.astro
 // "Ask Patch" panel for the Labs index (issue #1958; Figma 367:23291 open, 368:24153 chat).
-// Built but not shipped: LabsIndex mounts it only when `showPatchAssistant()` allows it.
+// LabsIndex mounts it only when `showPatchAssistant()` allows it (off by default).
 // The trigger lives in LabsToolbar (`[data-patch-open]`); this component is the panel.
-// There is no backend yet: `sendToPatch` answers with a placeholder.
+// Turns go to /api/labs/patch, which streams Patch's answer back.
 import Icon from '@components/Icon.astro';
 import mascot from '@assets/images/labs/patch/patch-mascot.svg';
 import grid from '@assets/images/labs/patch/grid.svg';
@@ -60,7 +60,9 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
     </div>
 
     <div class="patch-chat" data-patch-view="chat" hidden>
-      <ol class="patch-messages" aria-live="polite" data-patch-messages></ol>
+      <ol class="patch-messages" data-patch-messages></ol>
+      {/* Announces each state once; reading the streamed text piece by piece would be noise. */}
+      <p class="sr-only" role="status" data-patch-status></p>
       <div class="patch-composer-wrap">
         <img
           class="patch-mascot patch-mascot--chat"
@@ -79,26 +81,62 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
             maxlength="2000"
             required></textarea>
           <div class="patch-composer--actions">
-            <button type="submit" class="patch-composer--send" aria-label="Send">
+            <button type="submit" class="patch-composer--send" aria-label="Send" data-patch-send>
               <Icon name="arrow-up" size="sm" />
+            </button>
+            <button
+              type="button"
+              class="patch-composer--send"
+              aria-label="Stop"
+              data-patch-stop
+              hidden
+            >
+              <Icon name="square" size="sm" />
             </button>
           </div>
         </form>
       </div>
     </div>
+
+    <p class="patch-note">Patch is AI and can be wrong. Don't share sensitive information.</p>
   </div>
 </section>
 
 <script>
+  import { getRecaptchaToken } from '@libs/recaptchaClient';
+  import { readSse } from '@libs/labs/sse';
+
   type State = 'idle' | 'open' | 'chat';
+  type StreamEvent =
+    | { type: 'context'; short: string }
+    | { type: 'text_delta'; text: string }
+    | { type: 'done'; state: 'completed' | 'failed' | 'canceled'; html: string };
 
-  const PLACEHOLDER_ANSWER =
-    "Patch is still in the lab and can't answer yet. In the meantime, browse the shorts below.";
+  const GENERIC_ERROR = "Patch couldn't answer. Please try again.";
 
-  /** The one place a Patch backend gets wired in. */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the backend will use it
-  async function sendToPatch(message: string): Promise<string> {
-    return PLACEHOLDER_ANSWER;
+  function errorFor(res: Response): string {
+    if (res.status === 429) {
+      const seconds = Number(res.headers.get('Retry-After'));
+      return seconds > 0 && seconds <= 120
+        ? `Patch needs a short break. Try again in ${seconds} seconds.`
+        : 'Patch has reached its limit for now. Please try again later.';
+    }
+    if (res.status === 403) return "We couldn't verify that you're human. Please try again.";
+    if (res.status === 502 || res.status === 503) {
+      return 'Patch is unavailable right now. Please try again in a few minutes.';
+    }
+    return GENERIC_ERROR;
+  }
+
+  /** An empty token makes the server refuse the turn (or skip the check in local dev). */
+  async function recaptchaToken(): Promise<string> {
+    try {
+      const res = await fetch('/api/recaptcha-site-key');
+      const { siteKey } = (await res.json()) as { siteKey?: string };
+      return siteKey ? await getRecaptchaToken(siteKey, 'patch_chat') : '';
+    } catch {
+      return '';
+    }
   }
 
   function init(root: HTMLElement) {
@@ -106,12 +144,23 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
     const intro = root.querySelector<HTMLElement>('[data-patch-view="open"]');
     const chat = root.querySelector<HTMLElement>('[data-patch-view="chat"]');
     const list = root.querySelector<HTMLOListElement>('[data-patch-messages]');
+    const status = root.querySelector<HTMLElement>('[data-patch-status]');
+    const sendButton = root.querySelector<HTMLButtonElement>('[data-patch-send]');
+    const stopButton = root.querySelector<HTMLButtonElement>('[data-patch-stop]');
     const askInput = intro?.querySelector<HTMLInputElement>('input[name="message"]');
     const composer = chat?.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
     const triggers = document.querySelectorAll<HTMLElement>(`[data-patch-open="${root.id}"]`);
-    if (!panel || !intro || !chat || !list || !askInput || !composer) return;
+    if (!panel || !intro || !chat || !list || !status) return;
+    if (!sendButton || !stopButton || !askInput || !composer) return;
 
     let lastTrigger: HTMLElement | null = null;
+
+    // The conversation lives as long as the page. Patch only remembers completed turns, so the
+    // Labs context counts as delivered once the turn that carried it completes.
+    const contextId = crypto.randomUUID();
+    const seen: string[] = [];
+    let started = false;
+    let turn: AbortController | null = null;
 
     const setState = (state: State) => {
       root.dataset.state = state;
@@ -138,20 +187,121 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
       item.textContent = text;
       list.append(item);
       item.scrollIntoView({ block: 'nearest' });
+      return item;
     };
 
-    const submit = async (field: HTMLInputElement | HTMLTextAreaElement) => {
+    const setBusy = (controller: AbortController | null) => {
+      const hadFocus = document.activeElement === stopButton;
+      turn = controller;
+      sendButton.hidden = controller !== null;
+      stopButton.hidden = controller === null;
+      if (hadFocus) composer.focus();
+    };
+
+    const showNotice = (item: HTMLElement, text: string, retry?: () => void) => {
+      const notice = document.createElement('p');
+      notice.className = 'patch-message--notice';
+      notice.textContent = text;
+      if (retry) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'patch-message--retry';
+        button.textContent = 'Try again';
+        button.addEventListener('click', () => {
+          if (turn) return;
+          item.remove();
+          composer.focus();
+          retry();
+        });
+        notice.append(' ', button);
+      }
+      item.append(notice);
+      status.textContent = text;
+    };
+
+    const ask = async (message: string) => {
+      const controller = new AbortController();
+      setBusy(controller);
+      const item = addMessage('patch', 'Thinking…');
+      item.dataset.pending = '';
+      status.textContent = 'Patch is thinking';
+
+      let answer = '';
+      let short: string | undefined;
+      let error = GENERIC_ERROR;
+      let completed = false;
+      const clearPending = () => {
+        delete item.dataset.pending;
+        item.textContent = answer;
+      };
+
+      try {
+        const token = await recaptchaToken();
+        const res = await fetch('/api/labs/patch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contextId,
+            text: message,
+            start: !started,
+            seen,
+            recaptchaToken: token,
+          }),
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) {
+          error = errorFor(res);
+          throw new Error(`Patch answered ${res.status}`);
+        }
+
+        for await (const data of readSse(res.body)) {
+          const event = JSON.parse(data) as StreamEvent;
+          if (event.type === 'context') {
+            short = event.short;
+          } else if (event.type === 'text_delta') {
+            answer += event.text;
+            clearPending();
+            item.scrollIntoView({ block: 'nearest' });
+          } else if (event.type === 'done' && event.state === 'completed' && event.html) {
+            // Sanitized by the server (renderIssueMarkdown).
+            clearPending();
+            item.innerHTML = event.html;
+            item.dataset.rendered = '';
+            completed = true;
+          }
+        }
+        if (!completed) throw new Error('Patch did not finish the answer');
+
+        started = true;
+        if (short) seen.push(short);
+        status.textContent = `Patch replied: ${item.textContent}`;
+        item.scrollIntoView({ block: 'nearest' });
+      } catch (cause) {
+        clearPending();
+        if (controller.signal.aborted) {
+          showNotice(item, 'Stopped.');
+        } else {
+          console.error('[labs-patch]', cause);
+          showNotice(item, error, () => void ask(message));
+        }
+      } finally {
+        setBusy(null);
+      }
+    };
+
+    const submit = (field: HTMLInputElement | HTMLTextAreaElement) => {
       const message = field.value.trim();
-      if (!message) return;
+      if (!message || turn) return;
       field.value = '';
       if (field === composer) composer.style.height = '';
       addMessage('user', message);
       setState('chat');
       composer.focus();
-      addMessage('patch', await sendToPatch(message));
+      void ask(message);
     };
 
     triggers.forEach((trigger) => trigger.addEventListener('click', () => open(trigger)));
+    stopButton.addEventListener('click', () => turn?.abort());
     root.querySelector('[data-patch-close]')?.addEventListener('click', close);
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && root.dataset.state !== 'idle') {
@@ -166,7 +316,7 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
         const field = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(
           '[name="message"]'
         );
-        if (field) void submit(field);
+        if (field) submit(field);
       });
     }
 

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // Labs (issue #1958) renders shorts from github.com/datum-labs/shorts at request time, so these
 // tests check structure and behaviour rather than specific post counts.
@@ -99,7 +99,37 @@ test.describe('Ask Patch (hidden)', () => {
   });
 
   // The dev server (Playwright's webServer) allows the ?patch=1 preview; production never does.
+  // The Patch backend is faked: these tests cover the panel, not the answers.
+  const sse = (...events: object[]) => ({
+    contentType: 'text/event-stream',
+    body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''),
+  });
+  const reply = (html: string, short?: string) =>
+    sse(
+      ...(short ? [{ type: 'context', short }] : []),
+      { type: 'text_delta', text: 'raw' },
+      { type: 'done', state: 'completed', html }
+    );
+
+  async function openPatch(page: Page, question: string) {
+    await page.goto('/labs?patch=1');
+    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('textbox', { name: 'Ask Patch' }).fill(question);
+    await page.getByRole('button', { name: 'Ask Patch' }).click();
+    return page.locator('[data-patch-assistant]');
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/recaptcha-site-key', (route) => route.fulfill({ json: {} }));
+  });
+
   test('opens, chats and closes in the dev preview', async ({ page }) => {
+    const sent: { contextId: string; text: string; start: boolean; seen: string[] }[] = [];
+    await page.route('**/api/labs/patch', (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill(reply('<p>See <a href="/labs/istio">Istio</a></p>', 'istio'));
+    });
+
     await page.goto('/labs?patch=1');
     const patch = page.locator('[data-patch-assistant]');
     await expect(patch).toHaveAttribute('data-state', 'idle');
@@ -116,6 +146,16 @@ test.describe('Ask Patch (hidden)', () => {
     const messages = patch.locator('.patch-message');
     await expect(messages).toHaveCount(2);
     await expect(messages.first()).toHaveText('join compute to an istio service mesh');
+    await expect(messages.last().getByRole('link', { name: 'Istio' })).toBeVisible();
+
+    // A follow-up continues the conversation and says which short Patch already has.
+    await page.getByRole('textbox', { name: 'Message Patch' }).fill('and with ambient?');
+    await page.keyboard.press('Enter');
+    await expect(messages).toHaveCount(4);
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[0]).toMatchObject({ start: true, seen: [] });
+    expect(sent[1]).toMatchObject({ start: false, seen: ['istio'], text: 'and with ambient?' });
+    expect(sent[1].contextId).toBe(sent[0].contextId);
 
     await page.keyboard.press('Escape');
     await expect(patch).toHaveAttribute('data-state', 'idle');
@@ -124,6 +164,38 @@ test.describe('Ask Patch (hidden)', () => {
     await page.getByRole('button', { name: 'Search' }).click();
     await page.getByRole('button', { name: 'Close Patch' }).click();
     await expect(patch).toHaveAttribute('data-state', 'idle');
+  });
+
+  test('a failed turn explains itself and can be retried', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/labs/patch', (route) =>
+      ++calls === 1
+        ? route.fulfill({ status: 429, headers: { 'Retry-After': '12' }, body: '{}' })
+        : route.fulfill(reply('<p>Back again</p>'))
+    );
+    const patch = await openPatch(page, 'hello');
+    await expect(patch.locator('.patch-message--patch')).toContainText('Try again in 12 seconds');
+    await patch.getByRole('button', { name: 'Try again' }).click();
+    await expect(patch.locator('.patch-message--patch')).toHaveText('Back again');
+    await expect(patch.locator('.patch-message')).toHaveCount(2);
+  });
+
+  test('an answer cut off midway keeps its text and offers a retry', async ({ page }) => {
+    await page.route('**/api/labs/patch', (route) =>
+      route.fulfill(sse({ type: 'text_delta', text: 'Half an ans' }))
+    );
+    const patch = await openPatch(page, 'hello');
+    await expect(patch.locator('.patch-message--patch')).toContainText('Half an ans');
+    await expect(patch.getByRole('button', { name: 'Try again' })).toBeVisible();
+  });
+
+  test('Stop ends a turn and lets the visitor send again', async ({ page }) => {
+    await page.route('**/api/labs/patch', () => {}); // never answers
+    const patch = await openPatch(page, 'hello');
+    await expect(patch.getByRole('button', { name: 'Send' })).toBeHidden();
+    await patch.getByRole('button', { name: 'Stop' }).click();
+    await expect(patch.locator('.patch-message--patch')).toContainText('Stopped.');
+    await expect(patch.getByRole('button', { name: 'Send' })).toBeVisible();
   });
 });
 

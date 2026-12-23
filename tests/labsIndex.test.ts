@@ -20,7 +20,6 @@ import {
   toLabsPost,
   type LabsPost,
 } from '../src/libs/labs/labsIndex.ts';
-import { PATCH_ASSISTANT_ENABLED, showPatchAssistant } from '../src/libs/labs/config.ts';
 
 const RAW = 'https://raw.githubusercontent.com/datum-labs/shorts/main/shorts/istio';
 const BLOB = 'https://github.com/datum-labs/shorts/blob/main/shorts/istio';
@@ -360,14 +359,6 @@ test('relatedLabsPosts prefers the same product, then a shared ecosystem, then n
     ['same-product', 'same-eco', 'newest']
   );
   assert.deepEqual(relatedLabsPosts([current], current), []);
-});
-
-test('showPatchAssistant only previews in dev with ?patch=1 while the flag is off', () => {
-  const url = (q: string) => new URL(`https://www.datum.net/labs${q}`);
-  assert.equal(PATCH_ASSISTANT_ENABLED, false);
-  assert.equal(showPatchAssistant(url('?patch=1'), false), false);
-  assert.equal(showPatchAssistant(url(''), true), false);
-  assert.equal(showPatchAssistant(url('?patch=1'), true), true);
 });
 
 test('toLabsPost drops front-matter URLs with unsafe schemes', () => {

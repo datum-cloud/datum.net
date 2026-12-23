@@ -314,6 +314,77 @@
     @apply bg-aurora-moss max-w-150 self-end rounded-[9px] p-4;
   }
 
+  .patch-message--patch {
+    &[data-pending] {
+      @apply opacity-60 motion-safe:animate-pulse;
+    }
+
+    /* Finished answers are HTML; streaming ones are plain text and keep their line breaks. */
+    &[data-rendered] {
+      @apply flex flex-col gap-3 whitespace-normal;
+    }
+
+    p {
+      @apply m-0;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      @apply m-0 text-base font-semibold;
+    }
+
+    a {
+      @apply hover:text-canyon-clay---links font-medium underline underline-offset-4;
+    }
+
+    ul {
+      @apply m-0 list-disc pl-5;
+    }
+
+    ol {
+      @apply m-0 list-decimal pl-5;
+    }
+
+    code {
+      @apply rounded-sm bg-white/70 px-1 font-mono text-[0.9em];
+    }
+
+    pre {
+      @apply m-0 overflow-x-auto rounded-md bg-white/70 p-4;
+
+      code {
+        @apply bg-transparent p-0;
+      }
+    }
+
+    table {
+      @apply block overflow-x-auto;
+    }
+
+    th,
+    td {
+      @apply border-silver-mist border px-2 py-1 text-left;
+    }
+
+    img {
+      @apply max-w-full;
+    }
+  }
+
+  .patch-message--patch .patch-message--notice {
+    @apply mt-2 opacity-80;
+  }
+
+  .patch-message--retry {
+    @apply cursor-pointer font-medium underline underline-offset-4;
+  }
+
+  .patch-note {
+    @apply datum-text-xs text-midnight-fjord/70 relative mt-4 mb-0 w-full max-w-175;
+  }
+
   .patch-composer-wrap {
     @apply relative;
   }

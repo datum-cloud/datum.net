@@ -11,6 +11,7 @@ import LabsToolbar from './LabsToolbar.astro';
 import LabsPostCard from './LabsPostCard.astro';
 import PatchAssistant from './PatchAssistant.astro';
 import { showPatchAssistant } from '@libs/labs/config';
+import { patchEnv } from '@libs/labs/patchEnv';
 import {
   LABS_PER_PAGE_OPTIONS,
   buildLabsUrl,
@@ -28,7 +29,7 @@ interface Props {
 
 const { index, query, authors } = Astro.props as Props;
 const { page } = index;
-const showPatch = showPatchAssistant(Astro.url, import.meta.env.DEV);
+const showPatch = showPatchAssistant(Astro.url, import.meta.env.DEV, patchEnv());
 ---
 
 <Hero class="light" hideContent={true} hideHero />

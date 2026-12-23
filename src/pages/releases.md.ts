@@ -10,7 +10,7 @@ import {
   groupRoadmapsByDate,
   getMonthAbbreviation,
   getRoadmapSlug,
-  isReleaseInCurrentYear,
+  UPCOMING_RELEASES_LIMIT,
 } from '@libs/githubRoadmap';
 import type { RoadmapMilestone } from '@libs/githubRoadmap';
 import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
@@ -37,7 +37,7 @@ export const GET: APIRoute = async () => {
   try {
     const roadmaps = await fetchGitHubRoadmaps();
     const { upcoming: allUpcoming, previous } = groupRoadmapsByDate(roadmaps);
-    const upcoming = allUpcoming.filter((roadmap) => isReleaseInCurrentYear(roadmap.releaseDate));
+    const upcoming = allUpcoming.slice(0, UPCOMING_RELEASES_LIMIT);
 
     const sections: string[] = [
       '# Monthly milestones',

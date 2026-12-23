@@ -35,6 +35,13 @@ function isOnlyNestedFieldsDenied(errors: GraphQLError[]): boolean {
   );
 }
 
+/** A denied required field nulls its whole entry, and callers can't use a null entry. */
+function hasNullEntry(data: unknown): boolean {
+  return Object.values(data as Record<string, unknown>).some(
+    (value) => Array.isArray(value) && value.includes(null)
+  );
+}
+
 let unavailableLogged = false;
 
 function logStrapiUnavailable(url: string, reason: string): void {
@@ -150,7 +157,12 @@ export class ResilientGraphQLStrapiClient {
 
       const result = (await response.json()) as GraphQLResponse<T>;
       if (result.errors && result.errors.length > 0) {
-        if (onPartial && result.data && isOnlyNestedFieldsDenied(result.errors)) {
+        if (
+          onPartial &&
+          result.data &&
+          isOnlyNestedFieldsDenied(result.errors) &&
+          !hasNullEntry(result.data)
+        ) {
           const fields = new Set(
             result.errors.map((e) => e.path?.filter((p) => typeof p === 'string').join('.'))
           );

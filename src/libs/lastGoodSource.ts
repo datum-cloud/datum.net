@@ -45,7 +45,10 @@ export function createLastGoodSource<T>({
 
   async function load(): Promise<T[]> {
     const cached = await readCache();
-    if (cached && cached.length > 0) return cached;
+    if (cached && cached.length > 0) {
+      lastGood = cached;
+      return cached;
+    }
     if (now() < retryAt) return lastGood;
 
     try {

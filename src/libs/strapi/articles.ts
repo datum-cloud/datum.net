@@ -13,14 +13,12 @@
  */
 
 import { getReadingTimeMinutesFromContent } from '@libs/string';
-import { cache, client } from './_runtime';
+import { cache, cachePartial, client } from './_runtime';
 import { fetchAllGraphQLPages } from './graphqlPagination';
 import type { StrapiArticlesResponse, StrapiArticle } from '../../types/strapi';
 
 const ARTICLES_CACHE_KEY = 'strapi-articles';
 const ARTICLE_CACHE_PREFIX = 'strapi-article-';
-/** TTL for articles with denied fields, so they become complete soon after access is restored. */
-const PARTIAL_CACHE_TTL_SECONDS = 5 * 60;
 // Pre-migration fallback keys. The package's CacheManager mirrors fallback under
 // the same key as primary, so new writes land at `strapi-articles` / `strapi-article-*`.
 // Read these legacy keys as a backstop so deploys don't lose access to existing
@@ -259,10 +257,8 @@ export async function fetchStrapiArticles(): Promise<StrapiArticle[]> {
   }
 
   const articles = transformArticleList(articlesRaw);
-  await cache.set(ARTICLES_CACHE_KEY, articles, {
-    tags: ['articles'],
-    ttl: isPartial ? PARTIAL_CACHE_TTL_SECONDS : undefined,
-  });
+  if (isPartial) await cachePartial(ARTICLES_CACHE_KEY, articles, ['articles']);
+  else await cache.set(ARTICLES_CACHE_KEY, articles, { tags: ['articles'] });
   return articles;
 }
 
@@ -329,10 +325,8 @@ async function pullArticleDetailFromApi(slug: string): Promise<StrapiArticle | n
 
   const article = withReadingTime(response.articles[0]);
   const cacheKey = `${ARTICLE_CACHE_PREFIX}${slug}`;
-  await cache.set(cacheKey, article, {
-    tags: [`article:${slug}`],
-    ttl: isPartial ? PARTIAL_CACHE_TTL_SECONDS : undefined,
-  });
+  if (isPartial) await cachePartial(cacheKey, article, [`article:${slug}`]);
+  else await cache.set(cacheKey, article, { tags: [`article:${slug}`] });
   return article;
 }
 

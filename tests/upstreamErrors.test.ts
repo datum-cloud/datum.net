@@ -4,8 +4,10 @@
 // stop a partial or short upstream failure from emptying a page.
 import { afterEach, describe, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { generateKeyPairSync } from 'node:crypto';
 import { ResilientGraphQLStrapiClient } from '../src/libs/strapi/resilientGraphqlClient.ts';
 import { createLastGoodSource } from '../src/libs/lastGoodSource.ts';
+import { setPartial } from '../src/libs/strapi/partialCache.ts';
 
 const client = new ResilientGraphQLStrapiClient({
   url: 'https://strapi.test',
@@ -74,6 +76,80 @@ describe('Strapi denies a nested field', () => {
   }
 });
 
+describe('Strapi denies a required field, which nulls the whole entry', () => {
+  test('is a failure, because pages would crash on the null article', async () => {
+    strapiAnswers({
+      data: { articles: [null, { slug: 'b' }] },
+      errors: [forbidden(['articles', 0, 'tags'])],
+    });
+    const onPartial = mock.fn();
+    assert.equal(await client.query('{ articles }', {}, { onPartial }), null);
+    assert.equal(onPartial.mock.callCount(), 0);
+  });
+});
+
+describe('caching partial articles', () => {
+  function driver(initial: unknown = null) {
+    const state = { value: initial };
+    return {
+      state,
+      get: async <T>() => state.value as T | null,
+      set: async (_key: string, value: unknown) => {
+        state.value = value;
+      },
+    };
+  }
+
+  test('never replaces a complete fallback copy, which is what an outage serves', async () => {
+    const primary = driver();
+    const fallback = driver('complete');
+    await setPartial({ primary, fallback }, 'k', 'partial', { ttl: 300 });
+    assert.equal(primary.state.value, 'partial');
+    assert.equal(fallback.state.value, 'complete');
+  });
+
+  test('fills an empty fallback, so a fresh image still has articles after the short TTL', async () => {
+    const primary = driver();
+    const fallback = driver();
+    await setPartial({ primary, fallback }, 'k', 'partial', { ttl: 300 });
+    assert.equal(fallback.state.value, 'partial');
+  });
+});
+
+describe('GitHub GraphQL helper', () => {
+  test('a failed query does not return the previous answer as if it were fresh', async () => {
+    const { privateKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+    });
+    Object.assign(process.env, {
+      APP_ID: '1',
+      APP_INSTALLATION_ID: '1',
+      APP_PRIVATE_KEY: privateKey,
+    });
+    const { graph } = await import('../src/libs/github.ts');
+
+    let isDown = false;
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      });
+    mock.method(console, 'error', () => {});
+    mock.method(globalThis, 'fetch', async (url: string | URL) => {
+      if (String(url).includes('access_tokens')) {
+        return json({ token: 't', expires_at: '2999-01-01T00:00:00Z', permissions: {} }, 201);
+      }
+      return isDown ? json({ message: 'down' }, 400) : json({ data: { page: 1 } });
+    });
+
+    assert.deepEqual(await graph('{ page }'), { page: 1 });
+    isDown = true;
+    assert.deepEqual(await graph('{ page }'), {});
+  });
+});
+
 describe('GitHub milestones fail to load', () => {
   function setup(answers: (string[] | Error)[]) {
     mock.method(console, 'error', () => {});
@@ -125,6 +201,14 @@ describe('GitHub milestones fail to load', () => {
 
   test('after the cache expires during an outage, the last good list is served', async () => {
     const { source, state } = setup([['bessie'], new Error('timeout')]);
+    await source.load();
+    state.stored = null;
+    assert.deepEqual(await source.load(), ['bessie']);
+  });
+
+  test('a list read from a shared cache also counts as the last good list', async () => {
+    const { source, state } = setup([new Error('timeout')]);
+    state.stored = ['bessie'];
     await source.load();
     state.stored = null;
     assert.deepEqual(await source.load(), ['bessie']);

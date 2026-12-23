@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 
 // Labs (issue #1958) renders shorts from github.com/datum-labs/shorts at request time, so these
@@ -164,6 +165,32 @@ test.describe('Ask Patch (hidden)', () => {
     await page.getByRole('button', { name: 'Search' }).click();
     await page.getByRole('button', { name: 'Close Patch' }).click();
     await expect(patch).toHaveAttribute('data-state', 'idle');
+  });
+
+  test('a finished answer can be asked again and downloaded', async ({ page }) => {
+    const sent: { text: string }[] = [];
+    let release = () => {};
+    await page.route('**/api/labs/patch', async (route) => {
+      sent.push(route.request().postDataJSON());
+      if (sent.length === 2) await new Promise<void>((resolve) => (release = resolve));
+      await route.fulfill(reply('<p>An answer</p>'));
+    });
+    const patch = await openPatch(page, 'hello');
+    const again = patch.getByRole('button', { name: 'Ask again' });
+
+    const download = page.waitForEvent('download');
+    await patch.getByRole('button', { name: 'Download answer' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('patch-answer.md');
+    expect(await readFile(await file.path(), 'utf8')).toBe('raw\n');
+
+    await again.click();
+    await expect.poll(() => sent.map((turn) => turn.text)).toEqual(['hello', 'hello']);
+    await expect(again).toBeDisabled(); // one turn at a time
+    release();
+    await expect(patch.locator('.patch-message')).toHaveCount(4);
+    await expect(again).toHaveCount(2);
+    await expect(again.first()).toBeEnabled();
   });
 
   test('a failed turn explains itself and can be retried', async ({ page }) => {

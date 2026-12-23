@@ -221,7 +221,7 @@
     @apply border-t-0 py-6;
   }
 
-  /* Ask Patch (Figma 367:23291 open, 368:24153 chat). Hidden until LabsIndex mounts it. */
+  /* Ask Patch (Figma 367:24026 open, 368:24989 chat). Hidden until LabsIndex mounts it. */
   .labs-toolbar--patch-trigger {
     @apply text-midnight-fjord/50 hover:text-midnight-fjord flex cursor-pointer items-center gap-2 py-2 transition-colors;
   }
@@ -242,29 +242,59 @@
     @apply pointer-events-none absolute inset-0 hidden md:block;
   }
 
+  /* Offsets run from the right edge so the squares stay on the grid lines at any panel width. */
   .patch-decor--grid {
-    @apply absolute -top-32 left-[73%] size-146 max-w-none;
+    @apply absolute -top-[129px] -right-[270px] size-[584px] max-w-none;
   }
 
+  /* Below lg the panel is too narrow: the squares would sit under the text. */
   .patch-decor--square {
-    @apply absolute size-12 mix-blend-multiply;
+    @apply absolute hidden h-[48.557px] w-[48.076px] max-w-none mix-blend-multiply lg:block;
   }
 
   .patch-decor--square-a {
-    @apply top-5 left-[82%];
+    @apply top-[19px] right-[162px];
   }
 
   .patch-decor--square-b {
-    @apply top-17 left-[96%];
+    @apply top-17 -right-0.5;
   }
 
   .patch-decor--square-c {
-    @apply top-35 left-[88%] -scale-y-100 rotate-180;
+    @apply top-[139px] right-[92px] -scale-y-100 rotate-180;
+  }
+
+  /* In the chat the decoration sits at the bottom, behind the reply box. */
+  .patch[data-state='chat'] {
+    .patch-decor--grid {
+      @apply top-auto -right-[201px] -bottom-[298px];
+    }
+
+    .patch-decor--square-a {
+      @apply top-auto right-40 bottom-[253px];
+    }
+
+    .patch-decor--square-b {
+      @apply top-auto right-[66px] bottom-[134px];
+    }
+
+    .patch-decor--square-c {
+      @apply top-auto right-[161px] bottom-[17px];
+    }
   }
 
   .patch-close {
-    @apply absolute top-3 right-3 z-10 inline-flex size-6 cursor-pointer items-center justify-center rounded-full opacity-80 transition-opacity hover:opacity-100;
-    @apply focus-visible:outline-pine-forge focus-visible:outline-2 focus-visible:outline-offset-2;
+    @apply absolute top-0 right-0 z-20 size-[47px] cursor-pointer transition-opacity hover:opacity-70;
+    @apply focus-visible:outline-pine-forge focus-visible:outline-2 focus-visible:-outline-offset-4;
+  }
+
+  /* Lucide draws on a 24px grid; these come out as the design's 1px lines at 16px and 20px. */
+  .patch-icon {
+    stroke-width: 1.5;
+  }
+
+  .patch-composer--send .patch-icon {
+    stroke-width: 1.2;
   }
 
   .patch-intro {
@@ -273,6 +303,15 @@
 
   .patch-title {
     @apply font-alliance m-0 text-xl leading-7 font-semibold;
+  }
+
+  /* Grainy shadow behind Patch: a tall image laid on its side. */
+  .patch-shadow {
+    @apply pointer-events-none absolute top-[9px] -right-[83px] hidden h-30 w-[293px] items-center justify-center opacity-50 sm:flex;
+
+    img {
+      @apply h-[293px] w-30 max-w-none shrink-0 -rotate-90 object-cover;
+    }
   }
 
   /* Patch peeks over the input from behind it (the input sits on top). */
@@ -285,7 +324,7 @@
   }
 
   .patch-ask--input {
-    @apply datum-text-base text-app---dark---utility-2 placeholder:text-app---dark---utility-2/60 min-w-0 flex-1 bg-transparent py-2 pl-2 outline-none;
+    @apply datum-text-base text-app---dark---utility-2 placeholder:text-app---dark---utility-2/60 min-w-0 flex-1 bg-transparent py-2 pl-2 text-ellipsis outline-none;
   }
 
   .patch-ask--submit,
@@ -307,7 +346,7 @@
   }
 
   .patch-message {
-    @apply datum-text-sm text-midnight-fjord whitespace-pre-wrap;
+    @apply datum-text-sm text-midnight-fjord wrap-anywhere whitespace-pre-wrap;
   }
 
   .patch-message--user {
@@ -321,7 +360,7 @@
 
     /* Finished answers are HTML; streaming ones are plain text and keep their line breaks. */
     &[data-rendered] {
-      @apply flex flex-col gap-3 whitespace-normal;
+      @apply flex flex-col gap-3.5 whitespace-normal;
     }
 
     p {
@@ -340,11 +379,19 @@
     }
 
     ul {
-      @apply m-0 list-disc pl-5;
+      @apply m-0 list-disc pl-[21px];
     }
 
     ol {
-      @apply m-0 list-decimal pl-5;
+      @apply m-0 list-decimal pl-[21px];
+
+      > li::marker {
+        @apply font-semibold;
+      }
+    }
+
+    li + li {
+      @apply mt-1.5;
     }
 
     code {
@@ -373,6 +420,15 @@
     }
   }
 
+  .patch-actions {
+    @apply mt-0.5 flex items-center gap-2;
+
+    button {
+      @apply text-midnight-fjord/60 hover:text-midnight-fjord inline-flex size-6 cursor-pointer items-center justify-center rounded-sm transition-colors;
+      @apply focus-visible:outline-pine-forge focus-visible:outline-2 disabled:cursor-default disabled:opacity-40;
+    }
+  }
+
   .patch-message--patch .patch-message--notice {
     @apply mt-2 opacity-80;
   }
@@ -382,7 +438,7 @@
   }
 
   .patch-note {
-    @apply datum-text-xs text-midnight-fjord/70 relative mt-4 mb-0 w-full max-w-175;
+    @apply datum-text-xs text-midnight-fjord/70 relative mt-4 -mb-8 w-full max-w-175;
   }
 
   .patch-composer-wrap {
@@ -397,7 +453,7 @@
   }
 
   .patch-mascot--chat {
-    @apply -top-13 right-14 h-16 w-[52px];
+    @apply -top-[46px] right-3.5 h-16 w-[52px];
   }
 
   .patch-composer--input {
@@ -409,6 +465,6 @@
   }
 
   .patch-composer--send {
-    @apply border-pine-forge size-8 rounded-md border;
+    @apply border-pine-forge bg-pine-forge/90 hover:bg-pine-forge size-8 rounded-md border;
   }
 }

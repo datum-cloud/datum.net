@@ -1,11 +1,15 @@
 ---
 // src/components/labs/PatchAssistant.astro
-// "Ask Patch" panel for the Labs index (issue #1958; Figma 367:23291 open, 368:24153 chat).
+// "Ask Patch" panel for the Labs index (issue #1958; Figma 367:24026 open, 368:24989 chat).
 // LabsIndex mounts it only when `showPatchAssistant()` allows it (off by default).
 // The trigger lives in LabsToolbar (`[data-patch-open]`); this component is the panel.
 // Turns go to /api/labs/patch, which streams Patch's answer back.
+// The design also draws "+", "brain" and "alarm" buttons. They are left out because Patch's public
+// endpoint has nothing behind them.
+import { Image } from 'astro:assets';
 import Icon from '@components/Icon.astro';
 import mascot from '@assets/images/labs/patch/patch-mascot.svg';
+import shadow from '@assets/images/labs/patch/shadow.png';
 import grid from '@assets/images/labs/patch/grid.svg';
 import closeIcon from '@assets/images/labs/patch/close.svg';
 import squareA from '@assets/images/labs/patch/square-a.svg';
@@ -35,10 +39,13 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
     </div>
 
     <button type="button" class="patch-close" aria-label="Close Patch" data-patch-close>
-      <img src={closeIcon.src} alt="" width="24" height="24" />
+      <img src={closeIcon.src} alt="" width="47" height="47" />
     </button>
 
     <div class="patch-intro" data-patch-view="open">
+      <div class="patch-shadow" aria-hidden="true">
+        <Image src={shadow} alt="" width={240} format="webp" />
+      </div>
       <h2 class="patch-title">Ask Patch</h2>
       <img class="patch-mascot" src={mascot.src} alt="" width="74" height="91" />
       <form class="patch-ask" data-patch-form>
@@ -54,13 +61,28 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
         />
         <button type="submit" class="patch-ask--submit">
           Ask Patch
-          <Icon name="arrow-right" size="sm" />
+          <Icon name="arrow-right" />
         </button>
       </form>
     </div>
 
     <div class="patch-chat" data-patch-view="chat" hidden>
       <ol class="patch-messages" data-patch-messages></ol>
+      <template data-patch-actions>
+        <div class="patch-actions">
+          <button type="button" aria-label="Ask again" title="Ask again" data-patch-again>
+            <Icon name="redo-2" size="sm" class="patch-icon" />
+          </button>
+          <button
+            type="button"
+            aria-label="Download answer"
+            title="Download answer"
+            data-patch-download
+          >
+            <Icon name="download" size="sm" class="patch-icon" />
+          </button>
+        </div>
+      </template>
       {/* Announces each state once; reading the streamed text piece by piece would be noise. */}
       <p class="sr-only" role="status" data-patch-status></p>
       <div class="patch-composer-wrap">
@@ -82,7 +104,7 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
             required></textarea>
           <div class="patch-composer--actions">
             <button type="submit" class="patch-composer--send" aria-label="Send" data-patch-send>
-              <Icon name="arrow-up" size="sm" />
+              <Icon name="arrow-up" class="patch-icon" />
             </button>
             <button
               type="button"
@@ -145,12 +167,13 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
     const chat = root.querySelector<HTMLElement>('[data-patch-view="chat"]');
     const list = root.querySelector<HTMLOListElement>('[data-patch-messages]');
     const status = root.querySelector<HTMLElement>('[data-patch-status]');
+    const actions = root.querySelector<HTMLTemplateElement>('[data-patch-actions]');
     const sendButton = root.querySelector<HTMLButtonElement>('[data-patch-send]');
     const stopButton = root.querySelector<HTMLButtonElement>('[data-patch-stop]');
     const askInput = intro?.querySelector<HTMLInputElement>('input[name="message"]');
     const composer = chat?.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
     const triggers = document.querySelectorAll<HTMLElement>(`[data-patch-open="${root.id}"]`);
-    if (!panel || !intro || !chat || !list || !status) return;
+    if (!panel || !intro || !chat || !list || !status || !actions) return;
     if (!sendButton || !stopButton || !askInput || !composer) return;
 
     let lastTrigger: HTMLElement | null = null;
@@ -195,7 +218,23 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
       turn = controller;
       sendButton.hidden = controller !== null;
       stopButton.hidden = controller === null;
+      for (const button of list.querySelectorAll<HTMLButtonElement>('[data-patch-again]')) {
+        button.disabled = controller !== null;
+      }
       if (hadFocus) composer.focus();
+    };
+
+    const addActions = (item: HTMLElement, question: string, answer: string) => {
+      const row = actions.content.cloneNode(true) as DocumentFragment;
+      row.querySelector('[data-patch-again]')?.addEventListener('click', () => send(question));
+      row.querySelector('[data-patch-download]')?.addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([`${answer}\n`], { type: 'text/markdown' }));
+        link.download = 'patch-answer.md';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
+      item.append(row);
     };
 
     const showNotice = (item: HTMLElement, text: string, retry?: () => void) => {
@@ -275,6 +314,7 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
         started = true;
         if (short) seen.push(short);
         status.textContent = `Patch replied: ${item.textContent}`;
+        addActions(item, message, answer);
         item.scrollIntoView({ block: 'nearest' });
       } catch (cause) {
         clearPending();
@@ -289,15 +329,20 @@ const { placeholder = 'e.g. join compute to an istio service mesh' } = Astro.pro
       }
     };
 
+    const send = (message: string) => {
+      if (turn) return;
+      addMessage('user', message);
+      setState('chat');
+      composer.focus();
+      void ask(message);
+    };
+
     const submit = (field: HTMLInputElement | HTMLTextAreaElement) => {
       const message = field.value.trim();
       if (!message || turn) return;
       field.value = '';
       if (field === composer) composer.style.height = '';
-      addMessage('user', message);
-      setState('chat');
-      composer.focus();
-      void ask(message);
+      send(message);
     };
 
     triggers.forEach((trigger) => trigger.addEventListener('click', () => open(trigger)));

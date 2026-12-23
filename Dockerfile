@@ -8,6 +8,7 @@ RUN apk update && \
 # vendor/ holds a file: dependency the lockfile points at.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY vendor ./vendor
+COPY patches ./patches
 RUN npm install -g "$(node -p 'require("./package.json").packageManager.split("+")[0]')" --no-audit --no-fund
 
 FROM base AS build

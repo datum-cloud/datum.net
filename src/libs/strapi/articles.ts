@@ -19,6 +19,8 @@ import type { StrapiArticlesResponse, StrapiArticle } from '../../types/strapi';
 
 const ARTICLES_CACHE_KEY = 'strapi-articles';
 const ARTICLE_CACHE_PREFIX = 'strapi-article-';
+/** TTL for articles with denied fields, so they become complete soon after access is restored. */
+const PARTIAL_CACHE_TTL_SECONDS = 5 * 60;
 // Pre-migration fallback keys. The package's CacheManager mirrors fallback under
 // the same key as primary, so new writes land at `strapi-articles` / `strapi-article-*`.
 // Read these legacy keys as a backstop so deploys don't lose access to existing
@@ -231,8 +233,16 @@ export async function fetchStrapiArticles(): Promise<StrapiArticle[]> {
     console.warn('Invalid cached Strapi articles data detected, fetching fresh data from API');
   }
 
+  let isPartial = false;
+  const onPartial = () => {
+    isPartial = true;
+  };
   const articlesRaw = await fetchAllGraphQLPages(async (start, limit) => {
-    const response = await client.query<StrapiArticlesResponse>(ARTICLES_QUERY, { start, limit });
+    const response = await client.query<StrapiArticlesResponse>(
+      ARTICLES_QUERY,
+      { start, limit },
+      { onPartial }
+    );
     return response?.articles ?? null;
   });
 
@@ -249,7 +259,10 @@ export async function fetchStrapiArticles(): Promise<StrapiArticle[]> {
   }
 
   const articles = transformArticleList(articlesRaw);
-  await cache.set(ARTICLES_CACHE_KEY, articles, { tags: ['articles'] });
+  await cache.set(ARTICLES_CACHE_KEY, articles, {
+    tags: ['articles'],
+    ttl: isPartial ? PARTIAL_CACHE_TTL_SECONDS : undefined,
+  });
   return articles;
 }
 
@@ -303,12 +316,23 @@ async function readArticleDetailFallback(slug: string): Promise<StrapiArticle | 
 
 /** Fetch full article detail from Strapi and persist to the per-slug cache file. */
 async function pullArticleDetailFromApi(slug: string): Promise<StrapiArticle | null> {
-  const response = await client.query<StrapiArticlesResponse>(ARTICLE_BY_SLUG_QUERY, { slug });
+  let isPartial = false;
+  const onPartial = () => {
+    isPartial = true;
+  };
+  const response = await client.query<StrapiArticlesResponse>(
+    ARTICLE_BY_SLUG_QUERY,
+    { slug },
+    { onPartial }
+  );
   if (!response?.articles?.length) return null;
 
   const article = withReadingTime(response.articles[0]);
   const cacheKey = `${ARTICLE_CACHE_PREFIX}${slug}`;
-  await cache.set(cacheKey, article, { tags: [`article:${slug}`] });
+  await cache.set(cacheKey, article, {
+    tags: [`article:${slug}`],
+    ttl: isPartial ? PARTIAL_CACHE_TTL_SECONDS : undefined,
+  });
   return article;
 }
 

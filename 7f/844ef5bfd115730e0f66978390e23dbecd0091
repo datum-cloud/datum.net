@@ -1,0 +1,38 @@
+src/libs/strapi/resilientGraphqlClient.ts
+  s_89fa4454ba3251::t_a68c57527a56b3 38-44,160-165
+src/libs/github.ts
+  s_89fa4454ba3251::t_a68c57527a56b3 14,39
+src/libs/lastGoodSource.ts
+  s_89fa4454ba3251::t_a68c57527a56b3 48-51
+src/libs/strapi/articles.ts
+  s_89fa4454ba3251::t_a68c57527a56b3 16,260-261,328-329
+src/libs/strapi/_runtime.ts
+  s_89fa4454ba3251::t_a68c57527a56b3 35,177-183
+  s_89fa4454ba3251::t_a733f57e80b8a5 184
+tests/upstreamErrors.test.ts
+  s_89fa4454ba3251::t_a68c57527a56b3 7,10,79-152,209-211,215
+  s_89fa4454ba3251::t_5c565969940746 212-214,216
+src/libs/strapi/partialCache.ts
+  s_89fa4454ba3251::t_a68c57527a56b3 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7f844ef5bfd115730e0f66978390e23dbecd0091",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_89fa4454ba3251": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "83e77d3e-707d-4a50-ba34-637402ec8501",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

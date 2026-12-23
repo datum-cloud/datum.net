@@ -1,0 +1,32 @@
+Dockerfile
+  s_d56fbcb2a53fe6::t_95f9194ad24427 11
+patches/domutils@4.1.2.patch
+  s_d56fbcb2a53fe6::t_d9a727c185ac56 1-11
+pnpm-workspace.yaml
+  s_d56fbcb2a53fe6::t_95f9194ad24427 58-59,63-65
+  s_d56fbcb2a53fe6::t_d9a727c185ac56 62,66-67
+  s_d56fbcb2a53fe6::t_6322a8ac1bd80d 56-57,60-61
+pnpm-lock.yaml
+  s_d56fbcb2a53fe6::t_0b63023444a400 201-205,2766-2769,2773-2776,2781-2784,2788-2790,7755,7762,7765,7865,7873,8163-8168,8171-8172,8177-8180,8185,8187-8189,9035,10241,10245
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f05e921b9aeb66193f0f9390ed33a3e2976590a9",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_d56fbcb2a53fe6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9083f8e0-b864-4512-9df2-7cbdc0410e92",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

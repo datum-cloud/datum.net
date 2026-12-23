@@ -326,10 +326,16 @@ export function isRoadmapShipped(milestone: Pick<RoadmapMilestone, 'shipped'>): 
   return milestone.shipped === true;
 }
 
-/** Due dates are calendar dates (`YYYY-MM-DD`), so the year is the first four characters. */
-export function isReleaseInCurrentYear(releaseDate: string, now = new Date()): boolean {
-  const year = Number(releaseDate.slice(0, 4));
-  return Number.isInteger(year) && year === now.getUTCFullYear();
+const UPCOMING_RELEASES_LIMIT = 3;
+
+/**
+ * Upcoming milestones listed on /releases and /releases.md: the first few that
+ * have a cover image. Expects `upcoming` from `groupRoadmapsByDate`, nearest due date first.
+ */
+export function getListedUpcomingReleases(upcoming: RoadmapMilestone[]): RoadmapMilestone[] {
+  return upcoming
+    .filter((roadmap) => getRoadmapCoverImage(roadmap.number))
+    .slice(0, UPCOMING_RELEASES_LIMIT);
 }
 
 /**

@@ -7,10 +7,10 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import {
   fetchGitHubRoadmaps,
+  getListedUpcomingReleases,
   groupRoadmapsByDate,
   getMonthAbbreviation,
   getRoadmapSlug,
-  isReleaseInCurrentYear,
 } from '@libs/githubRoadmap';
 import type { RoadmapMilestone } from '@libs/githubRoadmap';
 import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
@@ -37,7 +37,7 @@ export const GET: APIRoute = async () => {
   try {
     const roadmaps = await fetchGitHubRoadmaps();
     const { upcoming: allUpcoming, previous } = groupRoadmapsByDate(roadmaps);
-    const upcoming = allUpcoming.filter((roadmap) => isReleaseInCurrentYear(roadmap.releaseDate));
+    const upcoming = getListedUpcomingReleases(allUpcoming);
 
     const sections: string[] = [
       '# Monthly milestones',

@@ -1,0 +1,28 @@
+src/components/roadmap/RoadmapGrid.astro
+  s_d56fbcb2a53fe6::t_6ae72f6fca998e 5,20
+src/libs/githubRoadmap.ts
+  s_d56fbcb2a53fe6::t_6ae72f6fca998e 329-339
+src/pages/releases.md.ts
+  s_d56fbcb2a53fe6::t_6ae72f6fca998e 10,40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a4a0f7af70084bfbc7245611bbea5983bf72acda",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_d56fbcb2a53fe6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9083f8e0-b864-4512-9df2-7cbdc0410e92",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

@@ -21,15 +21,18 @@ const nextUrl =
   <form class="blog-index-pagination--per" action={base} method="get">
     <label>
       Blogs per page
-      <select name="per">
-        {
-          PER_PAGE_OPTIONS.map((n) => (
-            <option value={n} selected={n === query.perPage}>
-              {n}
-            </option>
-          ))
-        }
-      </select>
+      <span class="blog-index-pagination--select">
+        <select name="per">
+          {
+            PER_PAGE_OPTIONS.map((n) => (
+              <option value={n} selected={n === query.perPage}>
+                {n}
+              </option>
+            ))
+          }
+        </select>
+        <Icon name="chevron-down" size="sm" />
+      </span>
     </label>
     {query.topic && <input type="hidden" name="topic" value={query.topic} />}
     {query.q && <input type="hidden" name="q" value={query.q} />}
@@ -38,39 +41,41 @@ const nextUrl =
 
   <div class="blog-index-pagination--pages">
     <span>Page {query.page} of {totalPages}</span>
-    {
-      prevUrl ? (
-        <a
-          href={prevUrl}
-          class="blog-index-pagination--btn"
-          rel="prev"
-          aria-label="Previous page"
-          data-blog-link
-        >
-          <Icon name="arrow-left" size="sm" />
-        </a>
-      ) : (
-        <span class="blog-index-pagination--btn" aria-disabled="true">
-          <Icon name="arrow-left" size="sm" />
-        </span>
-      )
-    }
-    {
-      nextUrl ? (
-        <a
-          href={nextUrl}
-          class="blog-index-pagination--btn"
-          rel="next"
-          aria-label="Next page"
-          data-blog-link
-        >
-          <Icon name="arrow-right" size="sm" />
-        </a>
-      ) : (
-        <span class="blog-index-pagination--btn" aria-disabled="true">
-          <Icon name="arrow-right" size="sm" />
-        </span>
-      )
-    }
+    <div class="blog-index-pagination--nav">
+      {
+        prevUrl ? (
+          <a
+            href={prevUrl}
+            class="blog-index-pagination--btn"
+            rel="prev"
+            aria-label="Previous page"
+            data-blog-link
+          >
+            <Icon name="arrow-left" size="sm" />
+          </a>
+        ) : (
+          <span class="blog-index-pagination--btn" aria-disabled="true">
+            <Icon name="arrow-left" size="sm" />
+          </span>
+        )
+      }
+      {
+        nextUrl ? (
+          <a
+            href={nextUrl}
+            class="blog-index-pagination--btn"
+            rel="next"
+            aria-label="Next page"
+            data-blog-link
+          >
+            <Icon name="arrow-right" size="sm" />
+          </a>
+        ) : (
+          <span class="blog-index-pagination--btn" aria-disabled="true">
+            <Icon name="arrow-right" size="sm" />
+          </span>
+        )
+      }
+    </div>
   </div>
 </nav>

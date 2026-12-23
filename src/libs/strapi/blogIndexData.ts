@@ -10,17 +10,16 @@ import {
   parseBlogIndexQuery,
   pickFeatured,
   rowCategoriesOf,
-  toBlogPost,
+  spotlightOf,
+  toBlogPosts,
   topicsOf,
   type BlogIndexQuery,
   type BlogPost,
   type BlogTerm,
   type Page,
+  type Spotlight,
 } from '../blogIndex';
 import { fetchStrapiArticles } from './articles';
-
-/** Latest posts per Blog Type row (rows are switched on per Blog Type in the CMS). */
-const SPOTLIGHT_SIZE = 3;
 
 export interface BlogIndexData {
   base: string;
@@ -36,7 +35,8 @@ export interface BlogIndexData {
   page: Page<BlogPost>;
   /** Posts matching the current filters, hero included, so the count is the same on every page. */
   total: number;
-  spotlights: { category: BlogTerm; posts: BlogPost[] }[];
+  /** Blog Type rows switched on in the CMS. */
+  spotlights: Spotlight[];
   notFound: boolean;
 }
 
@@ -52,7 +52,7 @@ export async function loadBlogIndex({
   searchParams,
 }: LoadOptions): Promise<BlogIndexData> {
   const articles = await fetchStrapiArticles();
-  const posts = articles.map((a) => toBlogPost(a, getStrapiMediaUrl));
+  const posts = toBlogPosts(articles, getStrapiMediaUrl);
   const query = parseBlogIndexQuery(searchParams, pathPage);
   const categories = categoriesOf(posts);
   const activeCategory = categories.find((c) => c.slug === categorySlug);
@@ -70,10 +70,7 @@ export async function loadBlogIndex({
 
   const spotlights =
     isUnfilteredHome && query.page === 1
-      ? rowCategoriesOf(articles).map((category) => ({
-          category,
-          posts: filterPosts(posts, { category: category.slug }).slice(0, SPOTLIGHT_SIZE),
-        }))
+      ? rowCategoriesOf(articles).map((category) => spotlightOf(posts, category))
       : [];
 
   return {

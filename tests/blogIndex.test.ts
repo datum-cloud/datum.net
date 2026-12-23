@@ -2,7 +2,7 @@
 // the rules that decide what a reader sees: editors pick the hero with the CMS `featured`
 // flag (not recency), filters narrow by category, topic tag and search, and every filtered
 // view keeps a shareable URL with only the parameters that differ from the defaults.
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_PER_PAGE,
@@ -13,9 +13,11 @@ import {
   pickFeatured,
   MAX_FEATURED,
   rowCategoriesOf,
+  spotlightOf,
   RETIRED_CATEGORY_SLUGS,
   categoriesOf,
   toBlogPost,
+  toBlogPosts,
   topicsOf,
   type BlogPost,
 } from '../src/libs/blogIndex.ts';
@@ -194,4 +196,136 @@ test('old Category links land on /blog instead of a 404, but no current Blog Typ
   for (const slug of ['engineering', 'product', 'perspectives', 'community', 'company']) {
     assert.ok(!RETIRED_CATEGORY_SLUGS.has(slug), `${slug} is a live Blog Type`);
   }
+});
+
+test('the Engineering row is titled "Under the hood" (Figma) and shows its three newest posts', () => {
+  // Input is newest-first, as fetchStrapiArticles returns it; the row must not reorder.
+  const engPosts = ['e1', 'e2', 'e3', 'e4'].map((slug) => post(slug, { category: eng }));
+  const row = spotlightOf([post('c1', { category: community }), ...engPosts], eng);
+  assert.equal(row.title, 'Under the hood');
+  assert.equal(row.category, eng, '"See all" still links to and names the Blog Type');
+  assert.deepEqual(
+    row.posts.map((p) => p.slug),
+    ['e1', 'e2', 'e3']
+  );
+});
+
+describe('"Under the hood" row: only the 3 newest Engineering posts', () => {
+  // Readers use the row to catch up on recent Engineering writing, so it must show exactly
+  // the three latest Engineering posts by publish date, whatever else is on the blog.
+  const at = (day: number) => `2026-12-${String(day).padStart(2, '0')}T00:00:00.000Z`;
+  const engAt = (slug: string, day: number) => post(slug, { category: eng, date: at(day) });
+
+  test('picks the newest by publish date, not by the order posts arrive in', () => {
+    // Out of order on purpose: an editor backdating a post or a reordered CMS response
+    // must not push an older post into the row.
+    const posts = [
+      engAt('e10', 10),
+      engAt('e18', 18),
+      engAt('e02', 2),
+      engAt('e15', 15),
+      engAt('e12', 12),
+    ];
+    assert.deepEqual(
+      spotlightOf(posts, eng).posts.map((p) => p.slug),
+      ['e18', 'e15', 'e12']
+    );
+  });
+
+  test('never includes other Blog Types, even when they are newer', () => {
+    const posts = [
+      post('community-new', { category: community, date: at(20) }),
+      post('untyped-new', { date: at(19) }),
+      engAt('e05', 5),
+      engAt('e03', 3),
+      engAt('e04', 4),
+      engAt('e01', 1),
+    ];
+    const row = spotlightOf(posts, eng).posts;
+    assert.ok(
+      row.every((p) => p.category?.slug === 'engineering'),
+      'only Engineering posts'
+    );
+    assert.deepEqual(
+      row.map((p) => p.slug),
+      ['e05', 'e04', 'e03']
+    );
+  });
+
+  test('shows fewer than 3 when there are fewer Engineering posts, without filling from other types', () => {
+    const posts = [post('c1', { category: community, date: at(9) }), engAt('e07', 7)];
+    assert.deepEqual(
+      spotlightOf(posts, eng).posts.map((p) => p.slug),
+      ['e07']
+    );
+  });
+});
+
+test('other Blog Types switched on in the CMS keep their own name as the row title', () => {
+  assert.equal(spotlightOf([post('c1', { category: community })], community).title, 'Community');
+});
+
+describe('blog grid order: newest first on All and every category page', () => {
+  // Readers expect the latest writing first. The order must come from each post's publish
+  // date, not from the CMS response order, so a reordered or unsorted response can't shuffle
+  // the blog.
+  const article = (slug: string, day: number, type?: string) =>
+    ({
+      documentId: slug,
+      slug,
+      title: slug,
+      originalPublishedAt: `2026-12-${String(day).padStart(2, '0')}T00:00:00.000Z`,
+      blogType: type ? { name: type, slug: type } : undefined,
+    }) as StrapiArticle;
+  // Deliberately out of order.
+  const ARTICLES = [
+    article('d05', 5, 'engineering'),
+    article('d20', 20, 'community'),
+    article('d01', 1),
+    article('d12', 12, 'engineering'),
+    article('d16', 16, 'engineering'),
+    article('d09', 9, 'community'),
+  ];
+  const posts = toBlogPosts(ARTICLES, (url) => url);
+
+  test('All lists every post newest first', () => {
+    assert.deepEqual(
+      posts.map((p) => p.slug),
+      ['d20', 'd16', 'd12', 'd09', 'd05', 'd01']
+    );
+  });
+
+  test('a category page keeps newest first', () => {
+    assert.deepEqual(
+      filterPosts(posts, { category: 'engineering' }).map((p) => p.slug),
+      ['d16', 'd12', 'd05']
+    );
+    assert.deepEqual(
+      filterPosts(posts, { category: 'community' }).map((p) => p.slug),
+      ['d20', 'd09']
+    );
+  });
+
+  test('pages continue the same order, so page 2 starts where page 1 ended', () => {
+    assert.deepEqual(
+      [1, 2, 3].map((n) => paginate(posts, n, 2).items.map((p) => p.slug)),
+      [
+        ['d20', 'd16'],
+        ['d12', 'd09'],
+        ['d05', 'd01'],
+      ]
+    );
+  });
+
+  test('with nothing flagged, the featured spot falls back to the newest post by date', () => {
+    assert.deepEqual(
+      pickFeatured(posts).map((p) => p.slug),
+      ['d20']
+    );
+  });
+
+  test('sorting does not change the CMS list it was given', () => {
+    toBlogPosts(ARTICLES, (url) => url);
+    assert.equal(ARTICLES[0].slug, 'd05');
+  });
 });

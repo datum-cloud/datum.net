@@ -440,9 +440,14 @@ const { class: className = '' } = Astro.props;
   .m-poke {
     transform-origin: 113px 238px;
   }
-  .mascot-404:focus,
-  .mascot-404:focus-visible {
+  /* No ring on mouse/touch focus; keyboard focus gets a visible one. */
+  .mascot-404:focus {
     outline: none;
+  }
+  .mascot-404:focus-visible {
+    outline: 3px solid #4d6356;
+    outline-offset: 6px;
+    border-radius: 12px;
   }
   .is-poked .m-poke {
     animation: m-poke 0.65s cubic-bezier(0.3, 1.4, 0.5, 1);

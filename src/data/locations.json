@@ -79,8 +79,6 @@
     "metro": "Santiago",
     "latitude": -33.4489,
     "longitude": -70.6693,
-    "mapX": 27,
-    "mapY": 77.32,
     "group": "LATAM",
     "services": ["dns-networking-miloapis-com"]
   },

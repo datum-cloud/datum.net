@@ -66,8 +66,11 @@ export interface StaticLocation {
   regionCode: string;
   metro: string;
   group: string;
-  mapX: number;
-  mapY: number;
+  latitude: number;
+  longitude: number;
+  /** Hand-placed pin, in percent of the map image. Leave both out to have it computed. */
+  mapX?: number;
+  mapY?: number;
   services: string[];
 }
 
@@ -121,6 +124,48 @@ function byCity(a: NetworkLocation, b: NetworkLocation): number {
   return a.city.localeCompare(b.city);
 }
 
+// world-map-dots.png is a Mercator map drawn as a grid of dots. These values are in pixels
+// of that image, found by matching its dots to the real coastlines; measure them again if
+// the image is replaced.
+const MAP_IMAGE = {
+  width: 2108,
+  height: 1200,
+  /** Where latitude 0, longitude 0 falls. */
+  originX: 1000.9,
+  originY: 782.8,
+  pxPerDegree: 5.87,
+  /** Center of the top-left grid position, and the distance between dots. */
+  gridX: 30.2,
+  gridY: 26.7,
+  gridStep: 16.38,
+};
+
+/**
+ * Pin position for a place, in percent of the map image, moved to the nearest grid
+ * position so the pin lines up with the dots. The map is stylized: expect the pin within
+ * about two dots of where a designer would put it.
+ */
+export function projectToMap(latitude: number, longitude: number): { mapX: number; mapY: number } {
+  const { width, height, originX, originY, pxPerDegree, gridX, gridY, gridStep } = MAP_IMAGE;
+  const toDegrees = 180 / Math.PI;
+  const mercatorY =
+    Math.log(Math.tan(Math.PI / 4 + latitude / toDegrees / 2)) * toDegrees * pxPerDegree;
+  const snap = (px: number, start: number): number =>
+    start + Math.round((px - start) / gridStep) * gridStep;
+  const percent = (px: number, size: number): number => Number(((px / size) * 100).toFixed(2));
+  return {
+    mapX: percent(snap(originX + longitude * pxPerDegree, gridX), width),
+    mapY: percent(snap(originY - mercatorY, gridY), height),
+  };
+}
+
+/** The hand-placed pin when the entry has one, otherwise the computed one. */
+function pinPosition(loc: StaticLocation): { mapX: number; mapY: number } {
+  const { mapX, mapY } = loc;
+  if (mapX !== undefined && mapY !== undefined) return { mapX, mapY };
+  return projectToMap(loc.latitude, loc.longitude);
+}
+
 /** The fallback: services are the shown ones the static locations list, in column order. */
 export function buildFromStatic(staticLocations: readonly StaticLocation[]): NetworkLocationsData {
   const services = shownServices(new Set(staticLocations.flatMap((loc) => loc.services)));
@@ -132,8 +177,7 @@ export function buildFromStatic(staticLocations: readonly StaticLocation[]): Net
         regionCode: loc.regionCode,
         city: loc.metro,
         group: loc.group,
-        mapX: loc.mapX,
-        mapY: loc.mapY,
+        ...pinPosition(loc),
         services: loc.services.filter((id) => shownIds.has(id)),
       }))
       .sort(byCity),
@@ -191,8 +235,7 @@ export function buildFromApi(
         regionCode: known.regionCode,
         city: known.metro,
         group: known.group,
-        mapX: known.mapX,
-        mapY: known.mapY,
+        ...pinPosition(known),
         services: services.map((s) => s.id).filter((id) => up.has(`${id}/${known.regionCode}`)),
       };
     })

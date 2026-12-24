@@ -362,7 +362,8 @@ const cloudPortalUrl =
 
   // Signing out on datum.net clears the Rybbit ID this site stored. Rybbit keeps
   // it per origin, so the portal clears its own copy on its own Log Out.
-  document.querySelectorAll<HTMLAnchorElement>('[data-rybbit-signout]').forEach((link) => {
+  const signOutLinks = document.querySelectorAll<HTMLAnchorElement>('[data-rybbit-signout]');
+  signOutLinks.forEach((link) => {
     link.addEventListener('click', () => {
       if (window.rybbit) window.rybbit.clearUserId();
     });

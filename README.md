@@ -285,19 +285,22 @@ If the Front Matter panel is not showing:
 
 ### Strapi-backed content
 
-Blog posts, authors, and roadmap milestones are sourced from a Strapi v5 CMS
-and cached on the SSR server via [`@datum-cloud/strapi-revalidate`](https://www.npmjs.com/package/@datum-cloud/strapi-revalidate).
+Blog posts and authors are sourced from a Strapi v5 CMS and cached on the SSR server via [`@datum-cloud/strapi-revalidate`](https://www.npmjs.com/package/@datum-cloud/strapi-revalidate).
 The package owns the GraphQL client, the tag-aware filesystem cache, and the
 webhook handler; datum-specific transforms (article block stripping, top-3
 cover preservation, reading-time calculation, author team sorting, card-category
 normalization) live alongside the fetchers in [`src/libs/strapi/`](./src/libs/strapi/).
 
-| Concern                             | Lives in                                                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Shared client + cache               | [`src/libs/strapi/_runtime.ts`](./src/libs/strapi/_runtime.ts)                                             |
-| Article / author / roadmap fetchers | [`src/libs/strapi/`](./src/libs/strapi/)                                                                   |
-| Inbound webhook                     | [`src/pages/api/webhooks/strapi-content.ts`](./src/pages/api/webhooks/strapi-content.ts)                   |
-| Admin cache API + force-regen       | [`src/pages/api/cache/`](./src/pages/api/cache/), [`docs/STRAPI_CACHE_API.md`](./docs/STRAPI_CACHE_API.md) |
+Roadmap content comes from GitHub, not Strapi: `/roadmap` reads the GitHub
+Projects board ([`src/libs/githubBacklog.ts`](./src/libs/githubBacklog.ts)) and
+`/releases` reads GitHub milestones ([`src/libs/githubRoadmap.ts`](./src/libs/githubRoadmap.ts)).
+
+| Concern                       | Lives in                                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Shared client + cache         | [`src/libs/strapi/_runtime.ts`](./src/libs/strapi/_runtime.ts)                                             |
+| Article / author fetchers     | [`src/libs/strapi/`](./src/libs/strapi/)                                                                   |
+| Inbound webhook               | [`src/pages/api/webhooks/strapi-content.ts`](./src/pages/api/webhooks/strapi-content.ts)                   |
+| Admin cache API + force-regen | [`src/pages/api/cache/`](./src/pages/api/cache/), [`docs/STRAPI_CACHE_API.md`](./docs/STRAPI_CACHE_API.md) |
 
 Relevant environment variables (full set in [`.env.example`](./.env.example)):
 

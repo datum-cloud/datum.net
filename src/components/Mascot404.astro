@@ -1,0 +1,655 @@
+---
+// Worried Datum mascot for the 404 page. Layers are inlined (not <img>) so each
+// part can animate independently; all motion is CSS and respects reduced-motion.
+const { class: className = '' } = Astro.props;
+---
+
+<div class:list={['mascot-404-wrap relative', className]} data-mascot-root>
+  <p
+    class="m-bubble pointer-events-none absolute -top-4 left-[22%] z-10"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="m-bubble-follow block">
+      <span
+        class="m-bubble-pill bg-midnight-fjord datum-text-sm block rounded-full px-4 py-2 text-white"
+        data-mascot-bubble></span>
+    </span>
+  </p>
+  <svg
+    class="mascot-404 block h-auto w-full cursor-pointer"
+    viewBox="0 0 227 241"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    role="button"
+    tabindex="0"
+    aria-label="Datum mascot looking worried. Poke it."
+    data-mascot
+  >
+    <g class="m-poke">
+      <g class="m-marks"
+        ><g class="m-mark m-mark--a"
+          ><path
+            d="M12.537 24.4465C10.237 23.7465 9.03704 21.3465 9.73704 19.1465C10.437 16.9465 12.8369 15.6464 15.1369 16.3464C17.3369 17.1464 29.437 28.0465 29.437 28.0465C29.437 28.0465 14.737 25.2465 12.537 24.4465Z"
+            fill="#4D6356"
+            stroke-width="0.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke="#4D6356"></path></g
+        ><g class="m-mark m-mark--b"
+          ><path
+            d="M29.937 5.84632C29.237 3.64632 30.537 1.24639 32.837 0.546393C35.037 -0.0536067 37.437 1.24642 38.137 3.44642C38.737 5.74642 38.337 21.7463 38.337 21.7463C38.337 21.7463 30.637 8.14632 29.937 5.84632Z"
+            fill="#4D6356"
+            stroke-width="0.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke="#4D6356"></path></g
+        ></g
+      >
+      <g class="m-body-all">
+        <g class="m-arm-left">
+          <path
+            d="M31.837 109.946C30.237 111.346 28.737 113.046 27.537 115.046C22.337 123.246 14.237 135.246 8.33703 148.546C5.73703 154.346 3.93703 159.146 2.83703 163.046C-0.262972 173.146 9.53698 181.446 18.537 183.146C24.037 184.146 30.937 183.946 34.437 178.546L51.637 139.146"
+            fill="#E5ECA1"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke="#4D6356"></path>
+          <g style="mix-blend-mode:multiply">
+            <path
+              d="M38.937 120.546C37.237 125.546 35.337 130.446 33.337 135.246C30.437 142.146 27.337 148.946 24.337 155.846C21.837 161.646 19.6369 167.546 17.1369 173.346C16.0369 176.146 14.837 178.846 13.737 181.646C15.337 182.346 16.937 182.846 18.537 183.146C24.037 184.146 30.937 183.946 34.437 178.546L51.6369 139.146L38.937 120.546Z"
+              fill="#E5ECA1"></path>
+          </g>
+        </g>
+        <g class="m-legs">
+          <path
+            d="M75.0369 238.447C82.4369 238.447 88.6369 232.946 89.4369 225.646C91.3369 208.846 94.1369 181.246 92.5369 178.246C89.2369 171.846 42.237 165.546 40.337 178.246C39.537 183.846 41.9369 209.546 43.6369 225.346C44.4369 232.646 50.537 238.246 57.837 238.246H75.0369V238.447Z"
+            fill="#E5ECA1"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke="#4D6356"></path>
+          <g style="mix-blend-mode:multiply">
+            <path
+              d="M74.7371 187.146C75.8371 195.046 73.537 212.546 68.937 219.146C64.237 225.646 57.0371 230.246 49.2371 231.846C48.4371 232.546 49.437 233.746 50.337 234.246C59.037 238.846 69.337 237.546 79.037 236.146C82.737 235.646 86.937 234.746 88.637 231.446C89.237 230.446 89.437 229.246 89.637 228.046C91.537 218.346 93.737 208.646 93.537 198.746C93.537 197.746 93.637 187.546 93.137 186.846C92.337 185.846 90.9371 185.646 89.7371 185.546C86.0371 185.446 82.437 185.646 78.837 186.446"
+              fill="#E5ECA1"></path>
+          </g>
+          <path
+            d="M154.437 238.447C161.837 238.447 168.037 232.946 168.937 225.646C170.737 208.846 173.537 181.246 172.037 178.246C168.737 171.846 121.637 165.546 119.837 178.246C119.037 183.846 121.437 209.546 123.037 225.346C123.837 232.646 129.937 238.246 137.237 238.246H154.437V238.447Z"
+            fill="#E5ECA1"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke="#4D6356"></path>
+        </g>
+        <g class="m-torso">
+          <path
+            d="M48.537 185.346L41.337 184.546C35.037 183.246 30.637 177.747 30.437 171.447C30.137 159.447 30.4369 137.346 33.6369 103.846C36.7369 72.4464 40.337 53.1465 42.837 42.5465C44.337 36.0465 50.0369 31.5465 56.6369 31.4465C70.2369 31.2465 94.737 31.4464 119.837 33.8464C145.037 36.3464 170.337 41.1465 184.237 44.0465C190.737 45.3465 195.537 51.0464 195.637 57.7464C195.937 69.9464 195.737 91.6464 192.737 121.746C189.737 152.546 185.537 174.446 182.837 186.346C181.437 192.646 175.937 197.046 169.537 197.146L162.837 196.546"
+            fill="#E5ECA1"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke="#4D6356"></path>
+          <g style="mix-blend-mode:multiply">
+            <path
+              d="M121.737 199.346C121.737 198.846 121.637 198.446 121.537 197.946C121.737 197.346 121.937 196.646 121.537 196.046C121.537 195.946 121.437 195.846 121.337 195.746C121.137 194.646 120.737 193.546 120.037 192.646C119.137 191.546 117.837 192.846 116.537 192.446C115.037 192.046 111.737 192.846 110.237 192.546C108.137 192.146 99.137 191.346 97.037 191.146C100.637 190.646 112.937 187.546 116.437 186.646C123.337 184.746 129.937 181.746 136.837 180.246C142.837 178.946 148.437 178.646 154.437 176.446C162.537 173.546 170.237 169.646 177.137 164.546C178.437 163.646 183.037 159.746 186.537 155.946C186.437 157.946 186.337 159.846 186.137 161.846C185.637 168.046 185.037 174.446 183.237 180.446C182.537 182.946 181.537 185.646 180.237 187.846C178.737 190.246 176.637 192.246 174.337 193.946C172.237 195.446 170.237 196.946 168.937 199.246C168.537 199.946 168.237 200.646 167.937 201.346C167.337 200.546 166.437 199.946 164.737 199.646C159.137 198.546 146.537 205.046 142.637 208.646C138.537 212.446 135.537 217.546 134.337 223.046C133.237 228.646 136.237 232.746 135.637 238.446C131.937 237.746 128.837 235.046 126.837 231.746C124.937 228.546 123.937 224.746 122.937 221.146C121.237 214.646 119.637 207.846 120.737 201.346C121.537 201.046 121.837 200.146 121.737 199.346Z"
+              fill="#E5ECA1"></path>
+          </g>
+          <g style="mix-blend-mode:multiply">
+            <path
+              d="M101.537 124.546C100.637 124.246 99.737 123.946 98.737 123.546C97.137 122.946 96.037 122.346 94.537 121.346C93.437 120.446 92.637 119.746 91.737 118.546C92.437 119.046 93.137 119.546 93.837 120.046C95.637 121.446 97.637 122.646 99.737 123.746C100.337 124.046 100.937 124.246 101.537 124.546Z"
+              fill="#E5ECA1"></path>
+          </g>
+          <g class="m-face">
+            <g class="m-eye m-eye--r"
+              ><path
+                d="M164.337 92.3464C168.7 92.3464 172.237 88.8095 172.237 84.4465C172.237 80.0834 168.7 76.5464 164.337 76.5464C159.974 76.5464 156.437 80.0834 156.437 84.4465C156.437 88.8095 159.974 92.3464 164.337 92.3464Z"
+                fill="#4D6356"></path>
+              <path
+                d="M162.737 84.4465C163.952 84.4465 164.937 83.4614 164.937 82.2464C164.937 81.0314 163.952 80.0464 162.737 80.0464C161.522 80.0464 160.537 81.0314 160.537 82.2464C160.537 83.4614 161.522 84.4465 162.737 84.4465Z"
+                fill="white"></path></g
+            >
+            <g class="m-eye m-eye--l"
+              ><path
+                d="M68.6369 82.9465C73 82.9465 76.537 79.4095 76.537 75.0464C76.537 70.6834 73 67.1464 68.6369 67.1464C64.2739 67.1464 60.737 70.6834 60.737 75.0464C60.737 79.4095 64.2739 82.9465 68.6369 82.9465Z"
+                fill="#4D6356"></path>
+              <path
+                d="M66.937 75.0464C68.152 75.0464 69.1369 74.0614 69.1369 72.8464C69.1369 71.6313 68.152 70.6464 66.937 70.6464C65.722 70.6464 64.737 71.6313 64.737 72.8464C64.737 74.0614 65.722 75.0464 66.937 75.0464Z"
+                fill="white"></path></g
+            >
+            <g class="m-mouth m-mouth--worried">
+              <path
+                d="M101.237 93.8464C103.637 89.0464 108.537 85.8464 114.237 85.8464C119.937 85.8464 125.337 89.4464 127.537 94.6464"
+                fill="#E5ECA1"
+                stroke="#4D6356"
+                stroke-width="4.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+            </g>
+            <ellipse
+              class="m-mouth m-mouth--surprised"
+              cx="114"
+              cy="92"
+              rx="6.5"
+              ry="8.5"
+              fill="#4D6356"></ellipse>
+            <path
+              class="m-mouth m-mouth--cranky"
+              d="M103 93C108 90.5 119 90.5 126 93"
+              fill="none"
+              stroke="#4D6356"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+            <path
+              class="m-mouth m-mouth--ticklish"
+              d="M99 87C103 101 125 101 129 87Z"
+              fill="#4D6356"
+              stroke="#4D6356"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+            <path
+              class="m-mouth m-mouth--sheepish"
+              d="M104 90C109 97 119 97 124 90"
+              fill="none"
+              stroke="#4D6356"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+            <path
+              class="m-mouth m-mouth--dizzy"
+              d="M100 92C104 86 108 86 112 92S120 98 128 92"
+              fill="none"
+              stroke="#4D6356"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+            <g
+              class="m-brows"
+              fill="none"
+              stroke="#4D6356"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M57 60L79 68"></path>
+              <path d="M177 70L153 78"></path>
+            </g>
+            <g
+              class="m-happy-eyes"
+              fill="none"
+              stroke="#4D6356"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M60 78C63 66 74 66 77.5 78"></path>
+              <path d="M155.5 87C158.5 75 169.5 75 173 87"></path>
+            </g>
+          </g>
+        </g>
+        <g class="m-arm-right">
+          <path
+            d="M186.437 144.046C221.137 135.946 249.037 91.2464 189.237 31.0464C181.837 23.5464 169.737 29.4465 164.437 36.9465C161.237 41.5465 156.637 50.6464 160.137 56.0464C160.137 56.0464 188.137 68.4464 188.037 101.246"
+            fill="#E5ECA1"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke="#4D6356"></path>
+          <g style="mix-blend-mode:multiply">
+            <path
+              d="M189.837 112.646C190.537 113.246 191.437 113.546 192.737 113.646C195.037 113.646 196.837 111.646 197.937 109.546C204.137 96.7464 197.337 75.7464 191.337 64.0464C185.337 52.4464 176.137 43.0464 165.437 35.6464C165.037 36.0464 164.737 36.5465 164.437 36.9465C161.237 41.5465 156.637 50.6464 160.137 56.0464C160.137 56.0464 188.137 68.4464 188.037 101.246C188.037 104.546 186.837 110.446 189.837 112.646Z"
+              fill="#E5ECA1"></path>
+          </g>
+        </g>
+      </g>
+    </g>
+    <circle class="m-ripple" cx="0" cy="0" r="10" stroke="#4D6356" stroke-width="3" fill="none"
+    ></circle>
+  </svg>
+</div>
+
+<script>
+  // Poke the mascot: click, tap, Enter or Space. Each poke retriggers a short
+  // squash-and-jump; the speech bubble escalates, and a run of quick pokes
+  // makes it dizzy. The bubble text is the reduced-motion-safe feedback.
+  // Each line has a matching face: the mood picks the eyes and mouth (see data-mood in CSS).
+  const LINES = [
+    { text: 'Eek!', mood: 'surprised' },
+    { text: 'Hey!', mood: 'cranky' },
+    { text: 'I’m already lost!', mood: 'worried' },
+    { text: 'Ow, that tickles!', mood: 'ticklish' },
+    { text: 'Okay, okay!', mood: 'sheepish' },
+  ];
+  const DIZZY = { text: 'Whoa… everything’s spinning.', mood: 'dizzy' };
+  const DIZZY_AFTER = 6;
+  const POKE_MS = 650;
+  const BUBBLE_MS = 1800;
+  const STREAK_RESET_MS = 2500;
+
+  const svg = document.querySelector<SVGSVGElement>('[data-mascot]');
+  const bubble = document.querySelector<HTMLElement>('[data-mascot-bubble]');
+  const root = document.querySelector<HTMLElement>('[data-mascot-root]');
+
+  if (svg && bubble && root) {
+    let streak = 0;
+    let lastPoke = 0;
+    let poseTimer: number | undefined;
+    let bubbleTimer: number | undefined;
+
+    // Poke point in SVG user units (viewBox 227x241). Keyboard pokes hit the belly.
+    const BODY_CENTER_X = 113;
+    const BELLY = { x: BODY_CENTER_X, y: 130 };
+    const MAX_TILT_DEG = 10;
+    const MAX_SHIFT_PX = 8;
+    const MIN_BUBBLE_TILT_DEG = 2;
+    const BUBBLE_TILT_RANGE_DEG = 5;
+    const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+    const toSvgPoint = (e?: MouseEvent) => {
+      const ctm = svg.getScreenCTM();
+      if (!e || !ctm) return BELLY;
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+      return { x: clamp(pt.x, 0, 227), y: clamp(pt.y, 0, 241) };
+    };
+
+    // Bounce away from the poke: lean/shift opposite the side hit, squash harder
+    // the higher up it lands, and drop a ripple on the exact spot.
+    const aimReaction = ({ x, y }: { x: number; y: number }) => {
+      const side = clamp((x - BODY_CENTER_X) / 100, -1, 1);
+      const height = 1 - clamp(y / 241, 0, 1);
+      root.style.setProperty('--m-rot', `${-side * MAX_TILT_DEG}deg`);
+      root.style.setProperty('--m-dx', `${-side * MAX_SHIFT_PX}px`);
+      root.style.setProperty('--m-squash', (0.04 + height * 0.1).toFixed(3));
+      root.style.setProperty('--m-hop', `${-(6 + height * 10).toFixed(1)}px`);
+      root.style.setProperty('--m-ripple-origin', `${x}px ${y}px`);
+      // Each poke leaves the bubble a little crooked, never perfectly level.
+      const tilt =
+        (Math.random() < 0.5 ? -1 : 1) *
+        (MIN_BUBBLE_TILT_DEG + Math.random() * BUBBLE_TILT_RANGE_DEG);
+      root.style.setProperty('--m-bubble-tilt', `${tilt.toFixed(1)}deg`);
+      const ripple = svg.querySelector('.m-ripple');
+      ripple?.setAttribute('cx', String(x));
+      ripple?.setAttribute('cy', String(y));
+    };
+
+    const poke = (e?: MouseEvent) => {
+      aimReaction(toSvgPoint(e));
+      const now = Date.now();
+      streak = now - lastPoke > STREAK_RESET_MS ? 1 : streak + 1;
+      lastPoke = now;
+      const dizzy = streak >= DIZZY_AFTER;
+
+      root.classList.remove('is-poked', 'is-dizzy');
+      void root.getBoundingClientRect(); // restart the CSS animation
+      root.classList.add(dizzy ? 'is-dizzy' : 'is-poked');
+      window.clearTimeout(poseTimer);
+      poseTimer = window.setTimeout(
+        () => root.classList.remove('is-poked', 'is-dizzy'),
+        dizzy ? POKE_MS * 3 : POKE_MS
+      );
+
+      const line = dizzy ? DIZZY : LINES[(streak - 1) % LINES.length];
+      bubble.textContent = line.text;
+      bubble.classList.add('is-visible');
+      root.dataset.mood = line.mood;
+      window.clearTimeout(bubbleTimer);
+      // The face goes back to worried when the bubble goes away.
+      bubbleTimer = window.setTimeout(() => {
+        bubble.classList.remove('is-visible');
+        delete root.dataset.mood;
+      }, BUBBLE_MS);
+    };
+
+    svg.addEventListener('click', (e) => poke(e));
+    svg.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        poke();
+      }
+    });
+  }
+</script>
+
+<style>
+  .mascot-404 {
+    overflow: visible;
+    --m-ease: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  .mascot-404 * {
+    transform-box: view-box;
+  }
+
+  /* Whole body: slow nervous sway, pivoting at the feet. */
+  .m-body-all {
+    transform-origin: 113px 238px;
+    animation: m-sway 4.8s var(--m-ease) infinite;
+  }
+  /* Raised arm: short head-scratch bursts, then a pause. */
+  .m-arm-right {
+    transform-origin: 190px 150px;
+    animation: m-scratch 3.2s ease-in-out infinite;
+  }
+  /* Resting arm hangs and swings a touch against the sway. */
+  .m-arm-left {
+    transform-origin: 48px 118px;
+    animation: m-arm-sway 4.8s var(--m-ease) infinite;
+  }
+  /* Eyes: look around for the way home, with a blink every cycle. */
+  .m-face {
+    animation: m-glance 6.4s var(--m-ease) infinite;
+  }
+  .m-eye {
+    animation: m-blink 6.4s ease-in-out infinite;
+  }
+  .m-eye--r {
+    transform-origin: 164px 84px;
+  }
+  .m-eye--l {
+    transform-origin: 68px 75px;
+  }
+  /* Worry marks flick in and out. */
+  .m-mark {
+    transform-origin: 22px 20px;
+    animation: m-flick 2.4s ease-in-out infinite;
+  }
+  .m-mark--b {
+    animation-delay: 0.18s;
+  }
+
+  @keyframes m-sway {
+    0%,
+    100% {
+      transform: rotate(-1.4deg);
+    }
+    50% {
+      transform: rotate(1.4deg);
+    }
+  }
+  @keyframes m-arm-sway {
+    0%,
+    100% {
+      transform: rotate(2.5deg);
+    }
+    50% {
+      transform: rotate(-2.5deg);
+    }
+  }
+  @keyframes m-scratch {
+    0%,
+    45%,
+    100% {
+      transform: rotate(0deg) translate(0, 0);
+    }
+    12% {
+      transform: rotate(-5deg) translate(-1px, 1px);
+    }
+    20% {
+      transform: rotate(3deg) translate(1px, -1px);
+    }
+    28% {
+      transform: rotate(-5deg) translate(-1px, 1px);
+    }
+    36% {
+      transform: rotate(3deg) translate(1px, -1px);
+    }
+  }
+  @keyframes m-glance {
+    0%,
+    10%,
+    100% {
+      transform: translateX(0);
+    }
+    25%,
+    40% {
+      transform: translateX(-5px);
+    }
+    55%,
+    75% {
+      transform: translateX(5px);
+    }
+    90% {
+      transform: translateX(0);
+    }
+  }
+  @keyframes m-blink {
+    0%,
+    46%,
+    50%,
+    100% {
+      transform: scaleY(1);
+    }
+    48% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes m-flick {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.35;
+      transform: scale(0.82);
+    }
+  }
+
+  /* Poke reaction. Pivot at the feet so it squashes into the ground. */
+  .m-poke {
+    transform-origin: 113px 238px;
+  }
+  /* No ring on mouse/touch focus; keyboard focus gets a visible one. */
+  .mascot-404:focus {
+    outline: none;
+  }
+  .mascot-404:focus-visible {
+    outline: 3px solid #4d6356;
+    outline-offset: 6px;
+    border-radius: 12px;
+  }
+  .is-poked .m-poke {
+    animation: m-poke 0.65s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .m-ripple {
+    opacity: 0;
+    transform-origin: var(--m-ripple-origin, 0 0);
+    pointer-events: none;
+  }
+  .is-poked .m-ripple,
+  .is-dizzy .m-ripple {
+    animation: m-ripple 0.55s ease-out;
+  }
+  .is-poked .m-arm-right {
+    animation: m-flail 0.65s ease-out;
+  }
+  .is-dizzy .m-poke {
+    animation: m-dizzy 1.95s ease-in-out;
+  }
+
+  /* Expressions. Default face is worried; a poke sets data-mood on the root and
+     swaps the mouth, eyes and brows to match the bubble line. */
+  .m-mouth {
+    display: none;
+  }
+  .m-mouth--worried {
+    display: inline;
+  }
+  .m-brows,
+  .m-happy-eyes {
+    opacity: 0;
+  }
+  [data-mood] .m-face,
+  [data-mood] .m-eye {
+    animation: none;
+  }
+  [data-mood] .m-eye {
+    transition: transform 0.15s ease-out;
+  }
+  [data-mood] .m-mouth--worried {
+    display: none;
+  }
+  [data-mood='surprised'] .m-mouth--surprised,
+  [data-mood='cranky'] .m-mouth--cranky,
+  [data-mood='ticklish'] .m-mouth--ticklish,
+  [data-mood='sheepish'] .m-mouth--sheepish,
+  [data-mood='dizzy'] .m-mouth--dizzy {
+    display: inline;
+  }
+  [data-mood='worried'] .m-mouth--worried {
+    display: inline;
+  }
+  [data-mood='surprised'] .m-eye {
+    transform: scale(1.45);
+  }
+  [data-mood='cranky'] .m-eye {
+    transform: scaleY(0.55);
+  }
+  [data-mood='cranky'] .m-brows {
+    opacity: 1;
+  }
+  [data-mood='sheepish'] .m-eye {
+    transform: scaleY(0.8);
+  }
+  [data-mood='ticklish'] .m-eye {
+    opacity: 0;
+  }
+  [data-mood='ticklish'] .m-happy-eyes {
+    opacity: 1;
+  }
+  .is-dizzy .m-eye {
+    animation: m-spin 0.65s linear 3;
+  }
+
+  /* Bubble: outer layer sways with the body, middle layer follows the poke
+     bounce, inner pill pops in at a random tilt. */
+  .m-bubble {
+    animation: m-bubble-sway 4.8s var(--m-ease, cubic-bezier(0.45, 0, 0.25, 1)) infinite;
+  }
+  .is-poked .m-bubble-follow {
+    animation: m-bubble-follow 0.65s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .m-bubble-pill {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9) rotate(var(--m-bubble-tilt, 0deg));
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+  .m-bubble-pill.is-visible {
+    opacity: 1;
+    transform: rotate(var(--m-bubble-tilt, 0deg));
+  }
+  @keyframes m-bubble-sway {
+    0%,
+    100% {
+      transform: translateX(-6px);
+    }
+    50% {
+      transform: translateX(6px);
+    }
+  }
+  @keyframes m-bubble-follow {
+    0% {
+      transform: none;
+    }
+    20% {
+      transform: translateX(calc(var(--m-dx, 0px) * 0.6));
+    }
+    50% {
+      transform: translate(calc(var(--m-dx, 0px) * -0.4), calc(var(--m-hop, -14px) * 1.3));
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes m-poke {
+    0% {
+      transform: none;
+    }
+    20% {
+      transform: translateX(calc(var(--m-dx, 0px) * 0.6)) rotate(var(--m-rot, 0deg))
+        scale(calc(1 + var(--m-squash, 0.08) * 0.7), calc(1 - var(--m-squash, 0.08)));
+    }
+    50% {
+      transform: translate(calc(var(--m-dx, 0px) * -0.4), var(--m-hop, -14px))
+        rotate(calc(var(--m-rot, 0deg) * -0.5)) scale(0.97, 1.05);
+    }
+    75% {
+      transform: rotate(calc(var(--m-rot, 0deg) * 0.25)) scale(1.03, 0.97);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes m-flail {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(-14deg);
+    }
+    55% {
+      transform: rotate(8deg);
+    }
+  }
+  @keyframes m-dizzy {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    15% {
+      transform: rotate(-6deg);
+    }
+    35% {
+      transform: rotate(6deg);
+    }
+    55% {
+      transform: rotate(-4deg);
+    }
+    75% {
+      transform: rotate(3deg);
+    }
+  }
+  @keyframes m-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes m-ripple {
+    from {
+      opacity: 0.8;
+      transform: scale(0.2);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-poked .m-poke,
+    .is-poked .m-arm-right,
+    .is-dizzy .m-poke,
+    .is-dizzy .m-eye,
+    .is-poked .m-ripple,
+    .is-dizzy .m-ripple,
+    .is-poked .m-bubble-follow,
+    .m-bubble,
+    .m-bubble-pill {
+      animation: none;
+      transition: none;
+    }
+    .m-body-all,
+    .m-arm-right,
+    .m-arm-left,
+    .m-face,
+    .m-eye,
+    .m-mark {
+      animation: none;
+    }
+  }
+</style>

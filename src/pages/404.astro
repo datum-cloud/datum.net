@@ -4,16 +4,16 @@ import Layout from '@layouts/Layout.astro';
 import Hero from '@components/Hero.astro';
 import Footer from '@components/Footer.astro';
 import Button from '@components/Button.astro';
-import Image404 from '@assets/images/404.png';
-import { Image } from 'astro:assets';
+import Mascot404 from '@components/Mascot404.astro';
 
 const title = "Sorry, we can't find that page";
 const description = 'The page you are looking for does not exist.';
+const heading = 'Uh-oh! Looks like you’re lost! Let’s get you home.';
 ---
 
 <Layout title={title} description={description} bodyClass="page-404">
   <section class="datum-container">
-    <Hero class="light" title={title} />
+    <Hero class="light" title={heading} />
 
     {
       /* bg-platinum, matching the Hero above it: the section previously used
@@ -23,11 +23,10 @@ const description = 'The page you are looking for does not exist.';
         rather than a deliberate section break. Same color = no seam, matching
         the pattern already used on /essentials and /developers. */
     }
-    <div class="section--block bg-platinum pb-14 md:pb-20 lg:pb-28">
+    <div class="section--block bg-platinum z-20 pb-14 md:pb-20 lg:pb-28">
       <main class="mx-auto max-w-391 px-6">
-        <Image src={Image404} alt="404" class="mx-auto mb-12 h-auto w-full max-w-[423px]" />
+        <Mascot404 class="mx-auto mb-12 h-auto w-full max-w-[227px] md:max-w-[272px]" />
         <article class="prose prose-xl mx-auto text-center">
-          <p class="mb-12">Please check the URL and try again.</p>
           <Button
             text="Return to homepage"
             href="/"

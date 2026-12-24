@@ -91,6 +91,7 @@ const cloudPortalUrl =
               class="nav-user-menu-item"
               href={new URL('/logout', cloudPortalUrl).href}
               data-portal-path="/logout"
+              data-rybbit-signout
             >
               Sign out
             </a>
@@ -265,14 +266,14 @@ const cloudPortalUrl =
   // Ties this visitor to their cloud-portal profile in Rybbit. user.id is the
   // OIDC `sub` the portal passes to identify(), so both sites share one profile.
   // The Rybbit script is deferred, so wait for it instead of assuming it loaded.
-  const syncRybbitIdentity = (user: { id: string; displayName: string; email?: string } | null) => {
+  //
+  // The ID is cleared only on an explicit sign-out (see data-rybbit-signout),
+  // not when the portal session has simply expired, so a returning customer's
+  // visits stay attributed to them.
+  const syncRybbitIdentity = (user: { id: string; displayName: string; email?: string }) => {
     const startedAt = Date.now();
     const apply = () => {
       if (window.rybbit?.identify) {
-        if (!user) {
-          window.rybbit.clearUserId();
-          return;
-        }
         const traits: Record<string, unknown> = { name: user.displayName };
         if (user.email) traits.email = user.email;
         window.rybbit.identify(user.id, traits);
@@ -313,10 +314,7 @@ const cloudPortalUrl =
       });
       if (!res.ok) return;
       const status = (await res.json()) as SessionStatus;
-      if (!status.signedIn) {
-        syncRybbitIdentity(null);
-        return;
-      }
+      if (!status.signedIn) return;
       syncRybbitIdentity(status.user);
 
       const name = status.user.displayName;
@@ -361,6 +359,15 @@ const cloudPortalUrl =
       });
     }
   };
+
+  // Signing out on datum.net clears the Rybbit ID this site stored. Rybbit keeps
+  // it per origin, so the portal clears its own copy on its own Log Out.
+  const signOutLinks = document.querySelectorAll<HTMLAnchorElement>('[data-rybbit-signout]');
+  signOutLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      if (window.rybbit) window.rybbit.clearUserId();
+    });
+  });
 
   loadPortalUser();
 </script>

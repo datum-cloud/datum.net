@@ -248,11 +248,22 @@ test('buildLabsUrl drops defaults', () => {
   assert.equal(buildLabsUrl({ page: 1, perPage: 10, sort: 'newest' }), '/labs');
   assert.equal(
     buildLabsUrl({ page: 2, perPage: 10, sort: 'newest', product: 'compute' }),
-    '/labs?product=compute&page=2'
+    '/labs/product/compute?page=2'
   );
   assert.equal(
     buildLabsUrl({ page: 1, perPage: 20, sort: 'oldest', ecosystem: 'istio', q: 'a b' }),
-    '/labs?ecosystem=istio&q=a+b&sort=oldest&per=20'
+    '/labs/ecosystem/istio?q=a+b&sort=oldest&per=20'
+  );
+  // Product owns the path when both are picked.
+  assert.equal(
+    buildLabsUrl({
+      page: 1,
+      perPage: 10,
+      sort: 'newest',
+      product: 'compute',
+      ecosystem: 'istio',
+    }),
+    '/labs/product/compute?ecosystem=istio'
   );
 });
 

@@ -1,0 +1,25 @@
+---
+// src/pages/labs/product/[slug].astro
+// Labs shorts for one Datum product. Search, sort and paging stay in the query string.
+export const prerender = false;
+
+import LabsIndexPage from '@components/labs/LabsIndexPage.astro';
+import { buildLabsIndex, buildLabsUrl, parseLabsQuery } from '@libs/labs/labsIndex';
+import { loadShorts } from '@libs/labs/shortsSource';
+import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
+
+const { slug } = Astro.params;
+const query = { ...parseLabsQuery(Astro.url.searchParams), product: slug };
+const index = buildLabsIndex(await loadShorts(), query);
+const term = index.products.find((t) => t.slug === slug);
+if (!term) {
+  // An empty 404 makes Astro serve the site's 404 page with a real 404 status.
+  return new Response(null, { status: 404, statusText: 'Not found' });
+}
+if (index.page.outOfRange) {
+  return Astro.redirect(buildLabsUrl({ ...query, page: index.page.totalPages }));
+}
+Astro.response.headers.set('Cache-Control', STRAPI_SSR_CACHE_CONTROL);
+---
+
+<LabsIndexPage index={index} query={query} term={term} />

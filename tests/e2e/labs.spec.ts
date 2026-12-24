@@ -15,15 +15,40 @@ test.describe('Labs index', () => {
 
   test('a product filter narrows the list and keeps a shareable URL', async ({ page }) => {
     await page.goto('/labs');
-    const filter = page.locator('[data-labs-filter="product"] a[href*="product="]').first();
+    const filter = page.locator('[data-labs-filter="product"] a[href^="/labs/product/"]').first();
     test.skip((await filter.count()) === 0, 'no short has a product yet');
     const name = (await filter.textContent())?.trim() ?? '';
     await filter.click();
-    await expect(page).toHaveURL(/[?&]product=/);
+    await expect(page).toHaveURL(/\/labs\/product\/[^/?]+$/);
     const eyebrows = page.locator('.labs-post-card--eyebrow');
     for (const text of await eyebrows.allTextContents()) {
       expect(text.trim().toLowerCase()).toBe(name.toLowerCase());
     }
+  });
+
+  test('search inside a product stays on the product page', async ({ page }) => {
+    await page.goto('/labs/product/datum-compute');
+    const search = page.getByRole('searchbox', { name: 'Search Labs' });
+    await search.fill('istio');
+    await search.press('Enter');
+    await expect(page).toHaveURL(/\/labs\/product\/datum-compute\?q=istio$/);
+  });
+
+  test('old filter parameters redirect to the paths and keep the rest', async ({ request }) => {
+    for (const [from, to] of [
+      ['/labs?product=datum-compute&sort=oldest', '/labs/product/datum-compute?sort=oldest'],
+      ['/labs?ecosystem=istio', '/labs/ecosystem/istio'],
+      ['/labs/ecosystem/istio?product=compute', '/labs/product/compute?ecosystem=istio'],
+    ]) {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status()).toBe(301);
+      expect(response.headers().location).toBe(to);
+    }
+  });
+
+  test('an unknown product or ecosystem is a 404', async ({ request }) => {
+    expect((await request.get('/labs/product/zzzz-none')).status()).toBe(404);
+    expect((await request.get('/labs/ecosystem/zzzz-none')).status()).toBe(404);
   });
 
   test('a search with no match shows the empty state and no pagination', async ({ page }) => {

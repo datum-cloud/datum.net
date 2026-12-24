@@ -339,17 +339,31 @@ export function parseLabsQuery(params: URLSearchParams): LabsQuery {
   };
 }
 
-/** `/labs` plus only the parameters that differ from the defaults. */
+/**
+ * Path of the listing: the product, else the ecosystem, else plain `/labs`. When both are picked
+ * the product owns the path and the ecosystem stays a parameter, so each view has one URL.
+ */
+export function labsBasePath(query: Pick<LabsQuery, 'product' | 'ecosystem'>): string {
+  if (query.product) return `/labs/product/${encodeURIComponent(query.product)}`;
+  if (query.ecosystem) return `/labs/ecosystem/${encodeURIComponent(query.ecosystem)}`;
+  return '/labs';
+}
+
+/** Parameters that differ from the defaults and are not already in `labsBasePath`; no page. */
+export function labsUrlParams(query: LabsQuery): Record<string, string> {
+  return {
+    ...(query.product && query.ecosystem ? { ecosystem: query.ecosystem } : {}),
+    ...(query.q ? { q: query.q } : {}),
+    ...(query.sort !== 'newest' ? { sort: query.sort } : {}),
+    ...(query.perPage !== DEFAULT_LABS_PER_PAGE ? { per: String(query.perPage) } : {}),
+  };
+}
+
 export function buildLabsUrl(query: LabsQuery): string {
-  const params = new URLSearchParams();
-  if (query.product) params.set('product', query.product);
-  if (query.ecosystem) params.set('ecosystem', query.ecosystem);
-  if (query.q) params.set('q', query.q);
-  if (query.sort !== 'newest') params.set('sort', query.sort);
-  if (query.perPage !== DEFAULT_LABS_PER_PAGE) params.set('per', String(query.perPage));
+  const params = new URLSearchParams(labsUrlParams(query));
   if (query.page > 1) params.set('page', String(query.page));
   const qs = params.toString();
-  return qs ? `/labs?${qs}` : '/labs';
+  return qs ? `${labsBasePath(query)}?${qs}` : labsBasePath(query);
 }
 
 export interface LabsIndex {

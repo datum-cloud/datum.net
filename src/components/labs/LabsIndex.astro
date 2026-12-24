@@ -16,6 +16,8 @@ import {
   LABS_PER_PAGE_OPTIONS,
   buildLabsUrl,
   hasLabsFilters,
+  labsBasePath,
+  labsUrlParams,
   type LabsIndex,
   type LabsQuery,
 } from '@libs/labs/labsIndex';
@@ -76,19 +78,14 @@ const showPatch = showPatchAssistant(Astro.url, import.meta.env.DEV, patchEnv())
         {
           page.totalPages > 1 && (
             <BlogIndexPagination
-              base="/labs"
+              base={labsBasePath(query)}
               query={query}
               totalPages={page.totalPages}
               label="Labs pagination"
               perPageLabel="Posts per page"
               perPageOptions={LABS_PER_PAGE_OPTIONS}
               pageUrl={(n: number) => buildLabsUrl({ ...query, page: n })}
-              hiddenParams={{
-                product: query.product,
-                ecosystem: query.ecosystem,
-                q: query.q,
-                sort: query.sort === 'newest' ? undefined : query.sort,
-              }}
+              hiddenParams={{ ...labsUrlParams(query), per: undefined }}
             />
           )
         }

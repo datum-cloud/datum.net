@@ -4,9 +4,10 @@
 // Search is a GET form; the "Ask Patch" assistant replaces it only when `showPatch` is on.
 import Icon from '@components/Icon.astro';
 import {
-  DEFAULT_LABS_PER_PAGE,
   LABS_SORTS,
   buildLabsUrl,
+  labsBasePath,
+  labsUrlParams,
   type LabsQuery,
   type LabsSort,
 } from '@libs/labs/labsIndex';
@@ -20,6 +21,7 @@ interface Props {
 
 const { query, total, patchTarget } = Astro.props as Props;
 const SORT_LABELS: Record<LabsSort, string> = { newest: 'Newest', oldest: 'Oldest' };
+const hidden = Object.entries(labsUrlParams(query)).filter(([name]) => name !== 'q');
 ---
 
 <div class="labs-toolbar">
@@ -62,7 +64,12 @@ const SORT_LABELS: Record<LabsSort, string> = { newest: 'Newest', oldest: 'Oldes
         Search
       </button>
     ) : (
-      <form class="blog-search labs-toolbar--search" action="/labs" method="get" role="search">
+      <form
+        class="blog-search labs-toolbar--search"
+        action={labsBasePath(query)}
+        method="get"
+        role="search"
+      >
         <label>
           <span class="sr-only">Search Labs</span>
           <Icon name="search" size="sm" />
@@ -75,12 +82,9 @@ const SORT_LABELS: Record<LabsSort, string> = { newest: 'Newest', oldest: 'Oldes
             aria-label="Search Labs"
           />
         </label>
-        {query.product && <input type="hidden" name="product" value={query.product} />}
-        {query.ecosystem && <input type="hidden" name="ecosystem" value={query.ecosystem} />}
-        {query.sort !== 'newest' && <input type="hidden" name="sort" value={query.sort} />}
-        {query.perPage !== DEFAULT_LABS_PER_PAGE && (
-          <input type="hidden" name="per" value={query.perPage} />
-        )}
+        {hidden.map(([name, value]) => (
+          <input type="hidden" name={name} value={value} />
+        ))}
       </form>
     )
   }

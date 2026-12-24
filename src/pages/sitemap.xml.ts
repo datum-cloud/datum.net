@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { fetchStrapiArticleSitemapRows } from '@libs/strapi/articles';
+import { ecosystemsOf, labsBasePath, productsOf } from '@libs/labs/labsIndex';
 import { loadShorts } from '@libs/labs/shortsSource';
 
 // ---------------------------------------------------------------------------
@@ -100,7 +101,14 @@ async function fetchBlogEntries(): Promise<SitemapEntry[]> {
 async function fetchLabsEntries(): Promise<SitemapEntry[]> {
   try {
     const shorts = await loadShorts();
-    return shorts.map((p) => ({ url: `${SITE_URL}/labs/${p.slug}`, lastmod: p.date || undefined }));
+    const listings = [
+      ...productsOf(shorts).map((t) => labsBasePath({ product: t.slug })),
+      ...ecosystemsOf(shorts).map((t) => labsBasePath({ ecosystem: t.slug })),
+    ];
+    return [
+      ...listings.map((path) => ({ url: `${SITE_URL}${path}` })),
+      ...shorts.map((p) => ({ url: `${SITE_URL}/labs/${p.slug}`, lastmod: p.date || undefined })),
+    ];
   } catch {
     return [];
   }

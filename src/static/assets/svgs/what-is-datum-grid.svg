@@ -77,7 +77,7 @@
   <path
     data-line-draw=""
     pathLength="1"
-    d="M40.5 520L40.5 600"
+    d="M40.5 520L40.5 1000"
     stroke="#C3C6C9"
     shape-rendering="crispEdges"
     vector-effect="non-scaling-stroke"

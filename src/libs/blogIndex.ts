@@ -26,6 +26,21 @@ export interface BlogTerm {
   slug: string;
 }
 
+/** Category tab order from the design (Figma 370:26865); types not listed here follow, A–Z. */
+const CATEGORY_ORDER: readonly string[] = [
+  'engineering',
+  'product',
+  'perspectives',
+  'community',
+  'company',
+];
+
+/** Display names where the CMS spelling is off. Slugs (and so URLs) are never changed. */
+const TOPIC_LABELS: Readonly<Record<string, string>> = {
+  ipv6: 'IPv6',
+  'kubernetes-milo': 'Kubernetes',
+};
+
 export interface BlogPost {
   slug: string;
   title: string;
@@ -76,7 +91,9 @@ export function toBlogPost(
     category: article.blogType?.slug
       ? { name: article.blogType.name, slug: article.blogType.slug }
       : undefined,
-    tags: (article.tags ?? []).filter((t) => t.slug).map(({ name, slug }) => ({ name, slug })),
+    tags: (article.tags ?? [])
+      .filter((t) => t.slug)
+      .map(({ name, slug }) => ({ name: TOPIC_LABELS[slug] ?? name, slug })),
     author: article.author?.name
       ? { name: article.author.name, avatarUrl: mediaUrl(article.author.avatar?.url) }
       : undefined,
@@ -173,8 +190,16 @@ function uniqueTerms(terms: BlogTerm[]): BlogTerm[] {
   return [...bySlug.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+const categoryRank = (slug: string): number => {
+  const i = CATEGORY_ORDER.indexOf(slug);
+  return i === -1 ? CATEGORY_ORDER.length : i;
+};
+
+/** Categories that have posts, in design order. */
 export function categoriesOf(posts: readonly BlogPost[]): BlogTerm[] {
-  return uniqueTerms(posts.flatMap((p) => (p.category ? [p.category] : [])));
+  return uniqueTerms(posts.flatMap((p) => (p.category ? [p.category] : []))).sort(
+    (a, b) => categoryRank(a.slug) - categoryRank(b.slug) || a.name.localeCompare(b.name)
+  );
 }
 
 export function topicsOf(posts: readonly BlogPost[]): BlogTerm[] {

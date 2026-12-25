@@ -169,7 +169,7 @@ test('URLs keep the existing /blog/N paths and only carry non-default params', (
 });
 
 test('filter bar options come from posts that exist, so no tab or topic leads to an empty page', () => {
-  assert.deepEqual(categoriesOf(POSTS), [community, eng]);
+  assert.deepEqual(categoriesOf(POSTS), [eng, community]);
   assert.deepEqual(topicsOf(POSTS), [vpc, ipv6]);
 });
 
@@ -328,4 +328,33 @@ describe('blog grid order: newest first on All and every category page', () => {
     toBlogPosts(ARTICLES, (url) => url);
     assert.equal(ARTICLES[0].slug, 'd05');
   });
+});
+
+test('category tabs follow the design order, not A–Z', () => {
+  const named = (name: string) => ({ name, slug: name.toLowerCase() });
+  const posts = ['Company', 'Community', 'Perspectives', 'Product', 'Engineering', 'Zeta'].map(
+    (name) => post(name, { category: named(name) })
+  );
+  assert.deepEqual(
+    categoriesOf(posts).map((c) => c.name),
+    ['Engineering', 'Product', 'Perspectives', 'Community', 'Company', 'Zeta']
+  );
+});
+
+test('CMS tag spellings are tidied for display while slugs stay put', () => {
+  const article = {
+    documentId: 'd2',
+    title: 'T',
+    slug: 't',
+    tags: [
+      { name: 'IPV6', slug: 'ipv6' },
+      { name: 'Kubernetes/Milo', slug: 'kubernetes-milo' },
+      { name: 'Edge', slug: 'edge' },
+    ],
+  } as StrapiArticle;
+  assert.deepEqual(toBlogPost(article, () => undefined).tags, [
+    { name: 'IPv6', slug: 'ipv6' },
+    { name: 'Kubernetes', slug: 'kubernetes-milo' },
+    { name: 'Edge', slug: 'edge' },
+  ]);
 });

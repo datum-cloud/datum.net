@@ -15,8 +15,13 @@ const { class: className = '' } = Astro.props;
   <div class="max-width-nav relative px-0">
     <span class="section-line section-line--left section-line--bottom lg:hidden"></span>
     <span class="section-line section-line--left section-line--top lg:hidden"></span>
+    {
+      /* The grid's outer line sits 40px into the SVG, so -left-10 puts it on the page's left
+        line. Its last segment runs past the 600px viewBox, so it reaches the bottom of a taller
+        section; overflow-hidden on the section trims the rest. */
+    }
     <WhatIsDatumGrid
-      class="line-draw pointer-events-none absolute top-0 left-0 z-0 hidden h-full max-h-[600px] w-auto lg:-left-8.5 lg:block xl:-left-9 2xl:-left-9"
+      class="line-draw pointer-events-none absolute top-0 -left-10 z-0 hidden h-150 w-auto overflow-visible lg:block"
       aria-hidden="true"
     />
     <div class:list={['large-pad relative', className]}>

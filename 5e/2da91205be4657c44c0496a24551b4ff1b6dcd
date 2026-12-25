@@ -1,0 +1,38 @@
+tests/upstreamErrors.test.ts
+  s_15fb98cfde71fe::t_a82b6446f6332b 44-48,110,118
+src/libs/strapi/partialCache.ts
+  s_15fb98cfde71fe::t_46aa1fba6bb8f3 11-12,18,20-23
+tests/deniedArticleFields.test.ts
+  s_15fb98cfde71fe::t_a82b6446f6332b 1-181
+src/libs/strapi/articles.ts
+  s_15fb98cfde71fe::t_46aa1fba6bb8f3 17,224-230,234,243,246,250-255,257-261,266-267,275-285,336-339,341-343,354-366
+src/libs/strapi/resilientGraphqlClient.ts
+  s_15fb98cfde71fe::t_46aa1fba6bb8f3 11,20,27,29,171
+package.json
+  s_15fb98cfde71fe::t_a82b6446f6332b 37
+src/libs/strapi/_runtime.ts
+  s_15fb98cfde71fe::t_46aa1fba6bb8f3 181-189
+src/libs/strapi/deniedFields.ts
+  s_15fb98cfde71fe::t_355604b2c558e0 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5e2da91205be4657c44c0496a24551b4ff1b6dcd",
+  "prompts": {},
+  "humans": {
+    "h_c7951bc64db670": {
+      "author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_15fb98cfde71fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8dcf908f-ca8f-43ce-aaf5-dedfbc016450",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

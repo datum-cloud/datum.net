@@ -17,6 +17,7 @@
  */
 
 import { graph } from './github';
+import { createLastGoodSource } from './lastGoodSource';
 import { redisClient, redisKeyPrefix } from './strapi/_runtime';
 
 export interface RoadmapMilestone {
@@ -35,6 +36,8 @@ const GITHUB_REPO = 'enhancements';
 // changes, so the TTL is just a fallback safety net rather than the primary
 // refresh mechanism.
 const CACHE_TTL_SECONDS = 24 * 60 * 60; // 1 day
+/** Wait after a failed fetch, so an outage doesn't slow down every request. */
+const RETRY_DELAY_MS = 60 * 1000;
 
 const REDIS_CACHE_KEY = `${redisKeyPrefix}github:roadmaps`;
 
@@ -182,7 +185,7 @@ function buildIssuesListMarkdown(issues: GitHubMilestoneIssueNode[]): string {
   return `<div><p style="margin-bottom: 2rem;"><strong>What's included in this milestone:</strong></p><ul style="margin-top: 0;">${items}</ul></div>`;
 }
 
-/** Fetch all milestone pages from the GitHub GraphQL API. */
+/** Fetch all milestone pages from the GitHub GraphQL API. Throws when a page can't be loaded. */
 async function fetchFromGitHub(): Promise<RoadmapMilestone[]> {
   const items: RoadmapMilestone[] = [];
   let cursor: string | null = null;
@@ -194,17 +197,15 @@ async function fetchFromGitHub(): Promise<RoadmapMilestone[]> {
     };
     if (cursor) variables.cursor = cursor;
 
-    let data: unknown;
-    try {
-      data = await graph(ROADMAP_MILESTONES_QUERY, variables);
-    } catch (err) {
-      console.error('[githubRoadmap] GraphQL fetch error:', err);
-      break;
-    }
+    const data: unknown = await graph(ROADMAP_MILESTONES_QUERY, variables);
 
     const response = data as GitHubMilestonesResponse | null;
     const page = response?.repository?.milestones;
-    if (!page) break;
+    if (!page) {
+      throw new Error(
+        '[githubRoadmap] GitHub API returned no data — check APP_ID/APP_PRIVATE_KEY/APP_INSTALLATION_ID'
+      );
+    }
 
     for (const node of page.nodes) {
       if (typeof node.number !== 'number' || !node.title || !node.dueOn) continue;
@@ -244,77 +245,49 @@ export async function isGitHubRoadmapsCached(): Promise<boolean> {
   return memCache.data !== null && Date.now() < memCache.expiresAt;
 }
 
-/** Clear Redis and in-memory roadmap milestones cache without refetching. */
-export async function clearGitHubRoadmapsCache(): Promise<void> {
-  if (redisClient) {
-    try {
-      await redisClient.del(REDIS_CACHE_KEY);
-    } catch (err) {
-      console.warn('[githubRoadmap] Redis delete error:', err);
-    }
-  }
-  memCache.data = null;
-  memCache.expiresAt = 0;
-}
-
-/**
- * Clear roadmap milestones cache and fetch fresh data from GitHub.
- * @throws When the GitHub fetch fails after cache was cleared
- */
-export async function forceRegenerateGitHubRoadmaps(): Promise<RoadmapMilestone[]> {
-  await clearGitHubRoadmapsCache();
-  const items = await fetchFromGitHub();
-  await writeToRedis(items);
-
-  if (!redisClient) {
-    memCache.data = items;
-    memCache.expiresAt = Date.now() + CACHE_TTL_SECONDS * 1000;
-  }
-
-  return items;
-}
-
-/**
- * Fetch roadmap milestones from the datum-cloud/enhancements GitHub repo.
- *
- * Cache read order:
- *  1. Redis (if configured) — 30-min TTL
- *  2. In-memory map (local dev, single-instance)
- *  3. Live fetch from GitHub API → write result back to cache
- *
- * Never throws — returns empty array on complete failure.
- */
-export async function fetchGitHubRoadmaps(): Promise<RoadmapMilestone[]> {
-  // 1. Try Redis
-  const cached = await readFromRedis();
-  if (cached) return cached;
-
-  // 2. Try in-memory (local dev / no Redis)
-  if (
-    !redisClient &&
-    memCache.data &&
-    Date.now() < memCache.expiresAt &&
-    isValidCachedMilestones(memCache.data)
-  ) {
+/** Read cached roadmap milestones from Redis, or from memory when Redis is not configured. */
+async function readCache(): Promise<RoadmapMilestone[] | null> {
+  if (redisClient) return readFromRedis();
+  if (memCache.data && Date.now() < memCache.expiresAt && isValidCachedMilestones(memCache.data)) {
     return memCache.data;
   }
+  return null;
+}
 
-  // 3. Fetch live
-  try {
-    const items = await fetchFromGitHub();
-
+async function writeCache(items: RoadmapMilestone[]): Promise<void> {
+  if (redisClient) {
     await writeToRedis(items);
-
-    if (!redisClient) {
-      memCache.data = items;
-      memCache.expiresAt = Date.now() + CACHE_TTL_SECONDS * 1000;
-    }
-
-    return items;
-  } catch (err) {
-    console.error('[githubRoadmap] Failed to fetch roadmap milestones:', err);
-    return [];
+    return;
   }
+  memCache.data = items;
+  memCache.expiresAt = Date.now() + CACHE_TTL_SECONDS * 1000;
+}
+
+const roadmapSource = createLastGoodSource<RoadmapMilestone>({
+  label: 'githubRoadmap',
+  readCache,
+  writeCache,
+  fetchFresh: fetchFromGitHub,
+  retryDelayMs: RETRY_DELAY_MS,
+});
+
+/**
+ * Fetch fresh roadmap milestones from GitHub and replace the cache.
+ * @throws When the GitHub fetch fails; the cached milestones are kept
+ */
+export async function forceRegenerateGitHubRoadmaps(): Promise<RoadmapMilestone[]> {
+  return roadmapSource.refresh();
+}
+
+/**
+ * Fetch roadmap milestones from the datum-cloud/enhancements GitHub repo, through
+ * Redis (if configured) or the in-memory cache.
+ *
+ * Never throws. A failed fetch is not cached: it returns the last good milestones
+ * (or an empty array) and is retried after RETRY_DELAY_MS.
+ */
+export async function fetchGitHubRoadmaps(): Promise<RoadmapMilestone[]> {
+  return roadmapSource.load();
 }
 
 export interface GroupedRoadmaps {

@@ -8,10 +8,39 @@
  */
 
 import type { GraphQLClientOptions } from '@datum-cloud/strapi-revalidate';
+import type { GraphQLPath } from './deniedFields';
 
 interface GraphQLResponse<T> {
   data: T;
-  errors?: Array<{ message: string }>;
+  errors?: GraphQLError[];
+}
+
+interface GraphQLError {
+  message: string;
+  path?: GraphQLPath;
+  extensions?: { code?: string };
+}
+
+export interface QueryOptions {
+  /**
+   * Accept data in which Strapi denied some nested fields (they are `null`), and get
+   * told which ones. Without this, any GraphQL error makes the query return `null`.
+   */
+  onPartial?: (deniedPaths: GraphQLPath[]) => void;
+}
+
+/** True when every error is a denied field inside an entry, so the entries themselves are usable. */
+function isOnlyNestedFieldsDenied(errors: GraphQLError[]): boolean {
+  return errors.every(
+    (error) => error.extensions?.code === 'FORBIDDEN' && (error.path?.length ?? 0) > 1
+  );
+}
+
+/** A denied required field nulls its whole entry, and callers can't use a null entry. */
+function hasNullEntry(data: unknown): boolean {
+  return Object.values(data as Record<string, unknown>).some(
+    (value) => Array.isArray(value) && value.includes(null)
+  );
 }
 
 let unavailableLogged = false;
@@ -61,13 +90,17 @@ export class ResilientGraphQLStrapiClient {
     this.options = options;
   }
 
-  async query<T>(query: string, variables: Record<string, unknown> = {}): Promise<T | null> {
+  async query<T>(
+    query: string,
+    variables: Record<string, unknown> = {},
+    options: QueryOptions = {}
+  ): Promise<T | null> {
     const { retry } = this.options;
     let lastError: unknown = null;
 
     for (let attempt = 0; attempt <= retry; attempt++) {
       try {
-        const result = await this.executeOnce<T>(query, variables);
+        const result = await this.executeOnce<T>(query, variables, options);
         if (result !== null) return result;
         return null;
       } catch (err) {
@@ -97,7 +130,8 @@ export class ResilientGraphQLStrapiClient {
 
   private async executeOnce<T>(
     query: string,
-    variables: Record<string, unknown>
+    variables: Record<string, unknown>,
+    { onPartial }: QueryOptions
   ): Promise<T | null> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), this.options.timeout);
@@ -124,6 +158,19 @@ export class ResilientGraphQLStrapiClient {
 
       const result = (await response.json()) as GraphQLResponse<T>;
       if (result.errors && result.errors.length > 0) {
+        if (
+          onPartial &&
+          result.data &&
+          isOnlyNestedFieldsDenied(result.errors) &&
+          !hasNullEntry(result.data)
+        ) {
+          const fields = new Set(
+            result.errors.map((e) => e.path?.filter((p) => typeof p === 'string').join('.'))
+          );
+          console.error(`Strapi denied access to ${[...fields].join(', ')}, using partial data`);
+          onPartial(result.errors.map((e) => e.path ?? []));
+          return result.data;
+        }
         console.error('Strapi GraphQL errors:', result.errors);
         return null;
       }

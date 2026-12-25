@@ -32,6 +32,7 @@ import {
 } from '@datum-cloud/strapi-revalidate';
 import { RedisCacheDriver } from './drivers/redis';
 import { ResilientCacheDriver } from './drivers/resilient';
+import { setPartial } from './partialCache';
 import { createResilientStrapiClient } from './resilientGraphqlClient';
 
 const DEFAULT_STRAPI_URL = 'https://grateful-excitement-dfe9d47bad.strapiapp.com';
@@ -172,6 +173,21 @@ export function isRedisReady(): boolean {
 }
 
 export const cache = new CacheManager({ primary, fallback, defaultTtl: ttl, debug });
+
+/** TTL for data with denied fields, so it becomes complete soon after access is restored. */
+const PARTIAL_CACHE_TTL_SECONDS = 5 * 60;
+
+/** Cache data that has denied fields: short TTL, and an existing fallback copy is kept. */
+export async function cachePartial(
+  key: string,
+  data: unknown,
+  options: { tags: string[]; legacyKey: string }
+): Promise<void> {
+  await setPartial({ primary, fallback }, key, data, {
+    ttl: PARTIAL_CACHE_TTL_SECONDS,
+    ...options,
+  });
+}
 
 /**
  * Delete a single key from the persistent fallback cache (`.cache/strapi-fallback`).

@@ -35,11 +35,11 @@ overrides:
   braces: file:vendor/braces
   deepmerge-ts: ^8.0.2
   http-cache-semantics: ^4.3.0
-  minimatch@9: ^11.0.10
-  minimatch@10: ^11.0.10
+  minimatch@9: ^11.0.12
+  minimatch@10: ^11.0.12
   # GHSA-3924-r96c-gp9w: glob@14 resolved minimatch 11.0.9.
-  minimatch@11: ^11.0.10
-  glob@10: ^14.0.8
+  minimatch@11: ^11.0.12
+  glob@10: ^14.0.9
   markdownlint-cli>js-yaml: ^5.4.3
   markdownlint-cli>smol-toml: ^1.9.1
   postcss-selector-parser: ^7.1.8

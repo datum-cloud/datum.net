@@ -8,6 +8,7 @@
  */
 
 import type { GraphQLClientOptions } from '@datum-cloud/strapi-revalidate';
+import type { GraphQLPath } from './deniedFields';
 
 interface GraphQLResponse<T> {
   data: T;
@@ -16,16 +17,16 @@ interface GraphQLResponse<T> {
 
 interface GraphQLError {
   message: string;
-  path?: Array<string | number>;
+  path?: GraphQLPath;
   extensions?: { code?: string };
 }
 
 export interface QueryOptions {
   /**
    * Accept data in which Strapi denied some nested fields (they are `null`), and get
-   * told about it. Without this, any GraphQL error makes the query return `null`.
+   * told which ones. Without this, any GraphQL error makes the query return `null`.
    */
-  onPartial?: () => void;
+  onPartial?: (deniedPaths: GraphQLPath[]) => void;
 }
 
 /** True when every error is a denied field inside an entry, so the entries themselves are usable. */
@@ -167,7 +168,7 @@ export class ResilientGraphQLStrapiClient {
             result.errors.map((e) => e.path?.filter((p) => typeof p === 'string').join('.'))
           );
           console.error(`Strapi denied access to ${[...fields].join(', ')}, using partial data`);
-          onPartial();
+          onPartial(result.errors.map((e) => e.path ?? []));
           return result.data;
         }
         console.error('Strapi GraphQL errors:', result.errors);

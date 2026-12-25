@@ -8,14 +8,17 @@ interface PartialCacheDrivers {
 
 /**
  * Cache data that has denied fields. The fallback copy never expires and is what an
- * outage serves, so it is only written when there is none yet.
+ * outage serves, so it is only written when there is none yet, also not under
+ * `legacyKey`: the copy at `key` is read first and would hide the legacy one.
  */
 export async function setPartial(
   { primary, fallback }: PartialCacheDrivers,
   key: string,
   data: unknown,
-  options: { ttl: number; tags?: string[] }
+  options: { ttl: number; tags?: string[]; legacyKey: string }
 ): Promise<void> {
-  await primary.set(key, data, options);
-  if ((await fallback.get(key)) === null) await fallback.set(key, data);
+  const { legacyKey, ...setOptions } = options;
+  await primary.set(key, data, setOptions);
+  const existing = (await fallback.get(key)) ?? (await fallback.get(legacyKey));
+  if (existing === null) await fallback.set(key, data);
 }

@@ -41,7 +41,11 @@ describe('Strapi denies a nested field', () => {
     const onPartial = mock.fn();
     const data = await client.query('{ articles }', {}, { onPartial });
     assert.deepEqual(data, partial.data);
-    assert.equal(onPartial.mock.callCount(), 1, 'needed so the caller can shorten its cache TTL');
+    assert.deepEqual(
+      onPartial.mock.calls.map((call) => call.arguments),
+      [[[['articles', 0, 'blogType']]]],
+      'needed so the caller can shorten its cache TTL and fill the denied field'
+    );
   });
 
   test('other callers still get null, so they never cache incomplete data unknowingly', async () => {
@@ -103,7 +107,7 @@ describe('caching partial articles', () => {
   test('never replaces a complete fallback copy, which is what an outage serves', async () => {
     const primary = driver();
     const fallback = driver('complete');
-    await setPartial({ primary, fallback }, 'k', 'partial', { ttl: 300 });
+    await setPartial({ primary, fallback }, 'k', 'partial', { ttl: 300, legacyKey: 'old-k' });
     assert.equal(primary.state.value, 'partial');
     assert.equal(fallback.state.value, 'complete');
   });
@@ -111,7 +115,7 @@ describe('caching partial articles', () => {
   test('fills an empty fallback, so a fresh image still has articles after the short TTL', async () => {
     const primary = driver();
     const fallback = driver();
-    await setPartial({ primary, fallback }, 'k', 'partial', { ttl: 300 });
+    await setPartial({ primary, fallback }, 'k', 'partial', { ttl: 300, legacyKey: 'old-k' });
     assert.equal(fallback.state.value, 'partial');
   });
 });

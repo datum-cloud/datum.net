@@ -178,8 +178,15 @@ export const cache = new CacheManager({ primary, fallback, defaultTtl: ttl, debu
 const PARTIAL_CACHE_TTL_SECONDS = 5 * 60;
 
 /** Cache data that has denied fields: short TTL, and an existing fallback copy is kept. */
-export async function cachePartial(key: string, data: unknown, tags: string[]): Promise<void> {
-  await setPartial({ primary, fallback }, key, data, { ttl: PARTIAL_CACHE_TTL_SECONDS, tags });
+export async function cachePartial(
+  key: string,
+  data: unknown,
+  options: { tags: string[]; legacyKey: string }
+): Promise<void> {
+  await setPartial({ primary, fallback }, key, data, {
+    ttl: PARTIAL_CACHE_TTL_SECONDS,
+    ...options,
+  });
 }
 
 /**

@@ -12,6 +12,8 @@ interface Window {
   gtag?: (...args: unknown[]) => void;
   // Signed-in cloud-portal user, set by Nav.astro for the HelpScout Beacon prefill.
   __portalUser?: { name: string; email?: string };
+  // The cloud portal's URL for this host, resolved by Nav.astro.
+  __portalUrl?: string;
 }
 
 declare namespace App {

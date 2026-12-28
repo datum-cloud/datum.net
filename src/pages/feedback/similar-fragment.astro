@@ -1,0 +1,32 @@
+---
+// src/pages/feedback/similar-fragment.astro
+// "Similar feedback" rows for what the visitor is typing (?q=), swapped into the Feedback
+// page's list by feedbackClient.ts. Reads the cached posts only.
+export const prerender = false;
+export const partial = true;
+
+import { getFeedbackData, isFeedbackServiceEnabled } from '@libs/feedbackServiceApi';
+import { similarPosts } from '@libs/feedbackIndex';
+import FeedbackPostRow from '@components/feedback/FeedbackPostRow.astro';
+
+// Enough of the text to find matches; the rest only costs time.
+const MAX_TEXT = 500;
+
+if (!isFeedbackServiceEnabled()) {
+  return new Response(null, { status: 404 });
+}
+
+const text = (Astro.url.searchParams.get('q') ?? '').slice(0, MAX_TEXT);
+const { posts } = await getFeedbackData();
+const similar = similarPosts(posts, text);
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+
+{
+  similar.map((post) => (
+    <li>
+      <FeedbackPostRow post={post} />
+    </li>
+  ))
+}

@@ -164,7 +164,7 @@ function escapeHtml(value: string): string {
 }
 
 /** Build a markdown list of issues linked to a milestone, for appending to its description. */
-function buildIssuesListMarkdown(issues: GitHubMilestoneIssueNode[]): string {
+export function buildIssuesListMarkdown(issues: GitHubMilestoneIssueNode[]): string {
   const validIssues = issues.filter(
     (issue): issue is Required<GitHubMilestoneIssueNode> =>
       typeof issue.number === 'number' &&

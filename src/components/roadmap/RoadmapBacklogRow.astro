@@ -1,6 +1,7 @@
 ---
 // src/components/roadmap/RoadmapBacklogRow.astro
 import Icon from '@components/Icon.astro';
+import VoteButton from '@components/feedback/VoteButton.astro';
 import type { GitHubBacklogItem } from '@libs/githubBacklog';
 
 interface Props {
@@ -8,40 +9,68 @@ interface Props {
 }
 
 const { item } = Astro.props as Props;
+// Feedback-service items can be upvoted (Figma 13:123289); the drawer links to GitHub.
+const voteKey = item.votes !== undefined ? item.detailKey : undefined;
 ---
 
-<article class="roadmap-item">
-  <div class="roadmap-item--top">
-    <div class="roadmap-item--text">
-      <h3 class="roadmap-item--title">
-        <button
-          type="button"
-          class="roadmap-item--trigger"
-          data-roadmap-item={item.number}
-          aria-haspopup="dialog"
+{
+  voteKey ? (
+    <article class="roadmap-item roadmap-item--voting">
+      <VoteButton name={voteKey} title={item.title} votes={item.votes ?? 0} />
+      <div class="roadmap-item--text">
+        <h3 class="roadmap-item--title">
+          <button
+            type="button"
+            class="roadmap-item--trigger"
+            data-roadmap-item={voteKey}
+            aria-haspopup="dialog"
+          >
+            {item.title}
+          </button>
+        </h3>
+        {item.excerpt && <p class="roadmap-item--excerpt">{item.excerpt}</p>}
+        {item.labels.length > 0 && (
+          <ul class="roadmap-item--tags" data-roadmap-tags>
+            {item.labels.map((label) => (
+              <li class="roadmap-item--tag">{label}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </article>
+  ) : (
+    <article class="roadmap-item">
+      <div class="roadmap-item--top">
+        <div class="roadmap-item--text">
+          <h3 class="roadmap-item--title">
+            <button
+              type="button"
+              class="roadmap-item--trigger"
+              data-roadmap-item={item.detailKey ?? item.number}
+              aria-haspopup="dialog"
+            >
+              {item.title}
+            </button>
+          </h3>
+          {item.excerpt && <p class="roadmap-item--excerpt">{item.excerpt}</p>}
+        </div>
+        <a
+          class="roadmap-item--external"
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open #${item.number} on GitHub`}
         >
-          {item.title}
-        </button>
-      </h3>
-      {item.excerpt && <p class="roadmap-item--excerpt">{item.excerpt}</p>}
-    </div>
-    <a
-      class="roadmap-item--external"
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Open #${item.number} on GitHub`}
-    >
-      <Icon name="external-link" size="sm" />
-    </a>
-  </div>
-  {
-    item.labels.length > 0 && (
-      <ul class="roadmap-item--tags" data-roadmap-tags>
-        {item.labels.map((label) => (
-          <li class="roadmap-item--tag">{label}</li>
-        ))}
-      </ul>
-    )
-  }
-</article>
+          <Icon name="external-link" size="sm" />
+        </a>
+      </div>
+      {item.labels.length > 0 && (
+        <ul class="roadmap-item--tags" data-roadmap-tags>
+          {item.labels.map((label) => (
+            <li class="roadmap-item--tag">{label}</li>
+          ))}
+        </ul>
+      )}
+    </article>
+  )
+}

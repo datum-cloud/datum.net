@@ -1,0 +1,40 @@
+---
+// src/components/feedback/FeedbackForm.astro
+// "Tell us..." (Figma 13:124125). One box: the portal makes a title from the first line.
+// feedbackForm.ts sends it; without JS there is nothing to send to, so Submit stays off.
+// The design's "+" (attachments) is left out: the service can't take them from the
+// website yet (docs/website.md, "Not there yet").
+---
+
+<section class="feedback-form" aria-labelledby="feedback-form-heading">
+  <div class="feedback-form--intro">
+    <h2 id="feedback-form-heading" class="feedback-section--heading">Tell us...</h2>
+    <p class="feedback-form--lead">
+      Found a bug, hit a frustration, <br class="max-lg:hidden" />or have an idea?
+    </p>
+  </div>
+
+  <form class="feedback-form--card" data-feedback-form novalidate>
+    <textarea
+      name="body"
+      aria-label="Your feedback"
+      class="feedback-form--input"
+      placeholder="Tell us what’s on your mind..."
+      minlength="10"
+      maxlength="4000"
+      rows="4"
+      data-feedback-body></textarea>
+    <p class="feedback-form--status" role="status" aria-live="polite" data-feedback-status></p>
+    <div class="feedback-form--actions">
+      <button type="reset" class="feedback-form--button" data-feedback-cancel>Cancel</button>
+      <button
+        type="submit"
+        class="feedback-form--button feedback-form--submit"
+        disabled
+        data-feedback-submit
+      >
+        Submit
+      </button>
+    </div>
+  </form>
+</section>

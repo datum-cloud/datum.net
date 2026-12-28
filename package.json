@@ -34,7 +34,8 @@
     "test:security": "node --test tests/securityGuards.test.ts",
     "test:locations": "node --test tests/networkLocations.test.ts",
     "test:blog": "node --test tests/blogIndex.test.ts",
-    "test:unit": "pnpm run test:changelog && pnpm run test:newsletter && pnpm run test:article && pnpm run test:markdown && pnpm run test:security && pnpm run test:locations && pnpm run test:blog"
+    "test:feedback": "node --test tests/feedbackService.test.ts tests/feedbackRoadmap.test.ts tests/feedbackReleases.test.ts tests/feedbackIndex.test.ts tests/feedbackPortal.test.ts",
+    "test:unit": "pnpm run test:changelog && pnpm run test:newsletter && pnpm run test:article && pnpm run test:markdown && pnpm run test:security && pnpm run test:locations && pnpm run test:blog && pnpm run test:feedback"
   },
   "dependencies": {
     "@alpinejs/collapse": "^3.17.6",

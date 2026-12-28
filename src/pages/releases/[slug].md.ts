@@ -4,12 +4,8 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
-import {
-  fetchGitHubRoadmaps,
-  getRoadmapMonthKey,
-  getRoadmapSlug,
-  getRoadmapReleaseName,
-} from '@libs/githubRoadmap';
+import { getRoadmapMonthKey, getRoadmapSlug, getRoadmapReleaseName } from '@libs/githubRoadmap';
+import { getReleaseMilestones } from '@libs/releasesSource';
 import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
 import { toAsciiMarkdown } from '@utils/markdownExport';
 import { markdownSeoHeaders } from '@utils/pageMarkdown';
@@ -21,7 +17,7 @@ export const GET: APIRoute = async ({ params }) => {
   }
 
   try {
-    const roadmaps = await fetchGitHubRoadmaps();
+    const roadmaps = await getReleaseMilestones();
     let roadmap = roadmaps.find((entry) => entry.slug === slug);
 
     // Legacy YYYY-MM slugs: resolve to canonical slug the same way [slug].astro does.

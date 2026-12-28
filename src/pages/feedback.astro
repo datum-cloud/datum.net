@@ -1,0 +1,70 @@
+---
+// src/pages/feedback.astro
+// "We're all ears": send feedback and browse, filter and upvote what others asked for.
+// Built only on the feedback service, so it 404s while FEEDBACK_SERVICE_ENABLED is off.
+export const prerender = false;
+
+import '@styles/page-feedback.css';
+import { getCollectionEntry } from '@utils/collectionUtils';
+import { getFeedbackData, isFeedbackServiceEnabled } from '@libs/feedbackServiceApi';
+import { parseFeedbackQuery, selectFeedbackPosts } from '@libs/feedbackIndex';
+
+import Layout from '@layouts/Layout.astro';
+import Hero from '@components/Hero.astro';
+import Footer from '@components/Footer.astro';
+import ModuleConnector from '@components/home/ModuleConnector.astro';
+import ReleaseTabs from '@components/roadmap/ReleaseTabs.astro';
+import RoadmapItemDrawer from '@components/roadmap/RoadmapItemDrawer.astro';
+import SectionLine from '@components/SectionLine.astro';
+import FeedbackForm from '@components/feedback/FeedbackForm.astro';
+import FeedbackList from '@components/feedback/FeedbackList.astro';
+import FeedbackClient from '@components/feedback/FeedbackClient.astro';
+
+if (!isFeedbackServiceEnabled()) {
+  return Astro.redirect('/404');
+}
+
+const page = await getCollectionEntry('pages', 'feedback');
+const fm = page.data;
+const meta = fm.meta || {};
+
+const base = '/feedback';
+const query = parseFeedbackQuery(Astro.url.searchParams);
+const { posts } = await getFeedbackData();
+const list = selectFeedbackPosts(posts, query);
+---
+
+<Layout
+  title={fm.title}
+  description={fm.description}
+  bodyClass="page-backlog page-feedback"
+  meta={meta}
+>
+  <section class="datum-container">
+    <div class="relative">
+      <Hero
+        class="light content-alt"
+        title={fm.title}
+        showSectionLines
+        sectionLines={{ left: true, right: true, top: true }}
+      >
+        <ReleaseTabs slot="before-content" />
+      </Hero>
+
+      <div class="section--block relative bg-white pt-0">
+        <div class="max-width-nav bottom-pad relative">
+          <SectionLine left right bottom />
+          <div class="feedback-page">
+            <FeedbackForm />
+            <FeedbackList base={base} query={query} list={list} />
+          </div>
+        </div>
+      </div>
+      <RoadmapItemDrawer />
+      <FeedbackClient />
+      <ModuleConnector />
+    </div>
+
+    <Footer />
+  </section>
+</Layout>

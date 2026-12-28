@@ -4,6 +4,7 @@ import {
   AtSign,
   ArrowLeft,
   ArrowUp,
+  CircleArrowUp,
   ArrowRightToLine,
   ArrowDownUp,
   ArrowLeftRight,
@@ -162,6 +163,7 @@ import {
 const iconMap = {
   'arrow-left': ArrowLeft,
   'arrow-up': ArrowUp,
+  'circle-arrow-up': CircleArrowUp,
   'arrow-right': ArrowRight,
   'arrow-right-to-line': ArrowRightToLine,
   'arrow-down-up': ArrowDownUp,

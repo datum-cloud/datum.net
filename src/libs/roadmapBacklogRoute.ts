@@ -5,8 +5,9 @@
 // src/pages/api/roadmap/backlog-meta.ts). Kept in one place so the two
 // routes can't drift: same data, same rate-limit budget, same error shape.
 
-import { getGitHubBacklogItem, getGitHubBacklogMeta } from '@libs/githubBacklog';
-import { renderIssueMarkdown } from '@libs/githubMarkdown';
+import { getGitHubBacklogMeta } from '@libs/githubBacklog';
+import { isFeedbackServiceEnabled } from '@libs/feedbackServiceApi';
+import { getRoadmapItemDetail } from '@libs/roadmapSource';
 import { checkRateLimit } from '@libs/rateLimit';
 import { problemResponse } from '@libs/httpProblem';
 
@@ -77,7 +78,10 @@ export async function handleBacklogMetaRequest(
 // far below this; it only exists to stop a scraper hammering the renderer.
 const ITEM_RATE_LIMIT = { limit: 30, windowMs: 10_000 };
 
-/** Shared handler for `GET /api/v1/roadmap/backlog-item/:number`. */
+/**
+ * Shared handler for `GET /api/v1/roadmap/backlog-item/:number`. With the feedback
+ * service on, `:number` is the post name (e.g. datum-cloud.enhancements.912).
+ */
 export async function handleBacklogItemRequest(
   clientAddress: string | undefined,
   numberParam: string | undefined
@@ -102,28 +106,30 @@ export async function handleBacklogItemRequest(
     );
   }
 
-  const number = Number(numberParam);
-  if (!numberParam || !Number.isSafeInteger(number) || number <= 0) {
-    return problemResponse(
-      { status: 400, title: 'Bad Request', detail: 'Issue number must be a positive integer.' },
-      { headers: commonHeaders }
-    );
-  }
-
   try {
-    const item = await getGitHubBacklogItem(number);
+    const item = await getRoadmapItemDetail(numberParam);
+    if (item === 'invalid') {
+      return problemResponse(
+        {
+          status: 400,
+          title: 'Bad Request',
+          detail: isFeedbackServiceEnabled()
+            ? 'The key must be a post name such as datum-cloud.enhancements.912.'
+            : 'Issue number must be a positive integer.',
+        },
+        { headers: commonHeaders }
+      );
+    }
     if (!item) {
       return problemResponse(
         {
           status: 404,
           title: 'Not Found',
-          detail: `Roadmap item #${number} was not found.`,
+          detail: `Roadmap item ${numberParam} was not found.`,
         },
         { headers: commonHeaders }
       );
     }
-
-    const html = await renderIssueMarkdown(item.body);
 
     return new Response(
       JSON.stringify({
@@ -131,7 +137,8 @@ export async function handleBacklogItemRequest(
         title: item.title,
         url: item.url,
         labels: item.labels,
-        html,
+        html: item.html,
+        ...(item.name ? { name: item.name, votes: item.votes } : {}),
       }),
       {
         status: 200,

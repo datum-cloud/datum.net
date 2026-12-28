@@ -74,6 +74,13 @@ export interface GitHubBacklogItem {
   body: string;
   /** Plain-text, single-paragraph summary of `body` for list rows. */
   excerpt: string;
+  /**
+   * What the item drawer looks the item up by. Set for feedback-service items (the
+   * post name, since issue numbers repeat across repos); GitHub items use `number`.
+   */
+  detailKey?: string;
+  /** Upvotes; only feedback-service items have them. */
+  votes?: number;
 }
 
 /** Roadmap page columns, in display order. */

@@ -300,6 +300,9 @@ const cloudPortalUrl =
 
     try {
       const portal = new URL(PORTAL_URL_BY_HOST.get(location.hostname) ?? links[0].href);
+      // For other scripts that call the portal (feedback votes); set before the
+      // session check so they never fall back to the build-time URL.
+      window.__portalUrl = portal.href;
       links.forEach((link) => (link.href = portal.href));
       const pathLinks = document.querySelectorAll<HTMLAnchorElement>('[data-portal-path]');
       pathLinks.forEach((link) => {

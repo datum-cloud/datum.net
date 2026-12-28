@@ -1,0 +1,41 @@
+---
+// src/components/feedback/FeedbackPostRow.astro
+// One post in the Feedback page list (Figma 13:124428). The title opens the shared
+// item drawer (RoadmapItemDrawer), which looks the post up by name.
+import VoteButton from './VoteButton.astro';
+import { categoryLabels } from '@libs/feedbackRoadmap';
+import type { FeedbackPost } from '@libs/feedbackService';
+
+interface Props {
+  post: FeedbackPost;
+}
+
+const { post } = Astro.props as Props;
+const labels = categoryLabels(post.categories);
+---
+
+<article class="roadmap-item feedback-post">
+  <VoteButton name={post.name} title={post.title} votes={post.votes} />
+  <div class="roadmap-item--text feedback-post--text">
+    <h3 class="roadmap-item--title feedback-post--title">
+      <button
+        type="button"
+        class="roadmap-item--trigger"
+        data-roadmap-item={post.name}
+        aria-haspopup="dialog"
+      >
+        {post.title}
+      </button>
+    </h3>
+    {post.summary && <p class="roadmap-item--excerpt">{post.summary}</p>}
+    {
+      labels.length > 0 && (
+        <ul class="roadmap-item--tags" data-roadmap-tags>
+          {labels.map((label) => (
+            <li class="roadmap-item--tag">{label}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>

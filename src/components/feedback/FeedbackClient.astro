@@ -1,0 +1,40 @@
+---
+// src/components/feedback/FeedbackClient.astro
+// The browser side of voting and sending feedback: the confirmation toast
+// (Figma 13:126430) and feedbackClient.ts.
+// Include once on any page that renders VoteButton or FeedbackForm.
+import Icon from '@components/Icon.astro';
+
+// "We'll update you…" is only true where the service sends update emails; production
+// doesn't yet (docs/website.md, "Updates by email").
+const emailUpdates =
+  (process.env.FEEDBACK_EMAIL_UPDATES_ENABLED || import.meta.env.FEEDBACK_EMAIL_UPDATES_ENABLED) ===
+  'true';
+---
+
+<feedback-client data-email-updates={emailUpdates ? 'true' : 'false'}>
+  <div class="feedback-toast" role="status" aria-live="polite" hidden data-feedback-toast>
+    <p class="feedback-toast--text">
+      <strong data-toast-title></strong>
+      <span data-toast-body></span>
+      <a class="feedback-toast--link" hidden data-toast-link>View that post</a>
+    </p>
+    <button type="button" class="feedback-toast--close" aria-label="Dismiss" data-toast-close>
+      <Icon name="close" />
+    </button>
+  </div>
+</feedback-client>
+
+<script>
+  import { initFeedbackClient } from './feedbackClient';
+
+  class FeedbackClient extends HTMLElement {
+    connectedCallback() {
+      initFeedbackClient(this);
+    }
+  }
+
+  if (!customElements.get('feedback-client')) {
+    customElements.define('feedback-client', FeedbackClient);
+  }
+</script>

@@ -1,6 +1,5 @@
-// Reads posts, releases and changelog entries from the feedback service
-// (feedback.miloapis.com) and shapes them for the Roadmap, Releases, Changelog and
-// Feedback pages. See milo-os/feedback docs/website.md for the API contract.
+// Reads posts and releases from the feedback service (feedback.miloapis.com) and
+// shapes them for the Roadmap, Releases and Feedback pages. See milo-os/feedback docs/website.md for the API contract.
 // No I/O and no local imports here, so node --test can load this file directly;
 // the API calls live in feedbackServiceApi.ts.
 
@@ -61,17 +60,6 @@ export interface ApiRelease {
   };
 }
 
-export interface ApiChangelogEntry {
-  metadata?: ApiMetadata;
-  status?: {
-    title?: string;
-    bodyHTML?: string;
-    publishedAt?: string;
-    posts?: string[];
-    github?: ApiGithub;
-  };
-}
-
 export interface ListPage<T> {
   items?: T[];
   metadata?: { continue?: string };
@@ -111,19 +99,9 @@ export interface FeedbackRelease {
   githubUrl: string;
 }
 
-export interface FeedbackChangelogEntry {
-  name: string;
-  title: string;
-  publishedAt: string;
-  bodyHTML: string;
-  githubUrl: string;
-  posts: string[];
-}
-
 export interface FeedbackData {
   posts: FeedbackPost[];
   releases: FeedbackRelease[];
-  changelog: FeedbackChangelogEntry[];
   /** 'empty' when the service has never been read successfully. */
   source: 'api' | 'empty';
 }
@@ -131,7 +109,6 @@ export interface FeedbackData {
 export const EMPTY_FEEDBACK_DATA: FeedbackData = Object.freeze({
   posts: [],
   releases: [],
-  changelog: [],
   source: 'empty',
 }) as FeedbackData;
 
@@ -208,26 +185,11 @@ export function toRelease(api: ApiRelease): FeedbackRelease | null {
   };
 }
 
-export function toChangelogEntry(api: ApiChangelogEntry): FeedbackChangelogEntry | null {
-  const name = api.metadata?.name;
-  const status = api.status;
-  if (!name || !status?.title || !status.publishedAt) return null;
-  return {
-    name,
-    title: status.title,
-    publishedAt: status.publishedAt,
-    bodyHTML: status.bodyHTML ?? '',
-    githubUrl: status.github?.url ?? '',
-    posts: strings(status.posts),
-  };
-}
-
 const present = <T>(value: T | null): value is T => value !== null;
 
 export interface ApiLists {
   posts: ApiPost[];
   releases: ApiRelease[];
-  changelog: ApiChangelogEntry[];
 }
 
 /** Keep only `org`'s records and map them; records missing required fields are dropped. */
@@ -240,10 +202,6 @@ export function buildFeedbackData(lists: ApiLists, org: string = FEEDBACK_ORG): 
     releases: lists.releases
       .filter((r) => inOrg(r.metadata, org))
       .map(toRelease)
-      .filter(present),
-    changelog: lists.changelog
-      .filter((c) => inOrg(c.metadata, org))
-      .map(toChangelogEntry)
       .filter(present),
     source: 'api',
   };

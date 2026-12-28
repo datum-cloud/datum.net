@@ -1,4 +1,4 @@
-// The Roadmap, Releases, Changelog and Feedback pages are built from one cached read of
+// The Roadmap, Releases and Feedback pages are built from one cached read of
 // the feedback service. These tests pin down what a visitor would notice if it broke:
 // lists cut short after the first page, sandbox test posts on the public site, one bad
 // record taking a page down, the wrong post at the top of a sort, and a page that hangs
@@ -85,7 +85,6 @@ test('posts from the sandbox org never reach the public pages', () => {
       apiPost('sandbox.repo.2', 'datum-feedback-sandbox'),
     ],
     releases: [],
-    changelog: [],
   });
   assert.deepEqual(
     data.posts.map((p) => p.name),
@@ -101,7 +100,6 @@ test('a post without a title is dropped rather than rendered blank or breaking t
   const data = buildFeedbackData({
     posts: [broken, apiPost('datum-cloud.enhancements.1')],
     releases: [],
-    changelog: [],
   });
   assert.equal(data.posts.length, 1);
   assert.equal(data.source, 'api');
@@ -175,7 +173,7 @@ test('sortPosts breaks a tie by recency and leaves the cached list untouched', (
 
 // ---- cache ----
 
-const DATA: FeedbackData = { posts: [post('a')], releases: [], changelog: [], source: 'api' };
+const DATA: FeedbackData = { posts: [post('a')], releases: [], source: 'api' };
 const TIMES = { ttlMs: 1000, retryMs: 100, timeoutMs: 50 };
 
 test('reads are reused for the TTL and concurrent page views share one load', async () => {

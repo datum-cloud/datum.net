@@ -8,7 +8,6 @@ import {
   buildFeedbackData,
   createFeedbackSource,
   listAll,
-  type ApiChangelogEntry,
   type ApiPost,
   type ApiRelease,
   type FeedbackData,
@@ -27,7 +26,6 @@ const PAGE_LIMIT = 500;
 const BASE_PATH = '/apis/feedback.miloapis.com/v1alpha1';
 const POSTS_PATH = `${BASE_PATH}/posts`;
 const RELEASES_PATH = `${BASE_PATH}/releases`;
-const CHANGELOG_PATH = `${BASE_PATH}/changelogentries`;
 
 const readEnv = (name: string): string | undefined => process.env[name] || import.meta.env[name];
 
@@ -67,14 +65,13 @@ function list<T>(apiEndpoint: string, token: string, path: string): Promise<T[]>
 
 async function loadFromApi(): Promise<FeedbackData> {
   const { apiEndpoint, getToken } = getTokenSource();
-  // One token for the three lists; on a cold cache each would otherwise mint its own.
+  // One token for both lists; on a cold cache each would otherwise mint its own.
   const token = await getToken();
-  const [posts, releases, changelog] = await Promise.all([
+  const [posts, releases] = await Promise.all([
     list<ApiPost>(apiEndpoint, token, POSTS_PATH),
     list<ApiRelease>(apiEndpoint, token, RELEASES_PATH),
-    list<ApiChangelogEntry>(apiEndpoint, token, CHANGELOG_PATH),
   ]);
-  return buildFeedbackData({ posts, releases, changelog });
+  return buildFeedbackData({ posts, releases });
 }
 
 export const getFeedbackData = createFeedbackSource({

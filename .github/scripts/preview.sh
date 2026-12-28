@@ -130,7 +130,17 @@ cmd_self_test() {
   ! assert_safe "datum-net-gp" 2> /dev/null || die "guard allowed datum-net-gp"
   ! assert_safe "datum-net-gp-staging" 2> /dev/null || die "guard allowed datum-net-gp-staging"
   ! assert_safe "other-app" 2> /dev/null || die "guard allowed a name outside the prefix"
-  log "preview name checks passed"
+  local policy
+  policy="$(auth_manifest "test-user:test-password" "${PREFIX}example" | tail -n 1)"
+  EXPECTED_WORKLOAD="${PREFIX}example" POLICY_JSON="$policy" python3 -I -c '
+import json, os, sys
+refs = json.loads(os.environ["POLICY_JSON"])["spec"]["targetRefs"]
+expected = [{"group": "gateway.networking.k8s.io", "kind": "HTTPRoute", "name": os.environ["EXPECTED_WORKLOAD"]}]
+if refs != expected:
+    print(f"basic auth targetRefs are {refs}, want {expected}", file=sys.stderr)
+    sys.exit(1)
+' || die "basic auth policy does not target only the proxy route"
+  log "preview name and auth scope checks passed"
 }
 
 # Writes step outputs for the selected branch.
@@ -202,15 +212,8 @@ sys.exit(1 if problems else 0)
   log "Secret ${PREVIEW_SECRET_NAME} passed the check"
 }
 
-# Creates or updates <workload>-basic-auth and the SecurityPolicy on the
-# workload's Gateway. The Gateway exists only after the first deploy.
-cmd_auth() {
-  local workload creds manifest status=0
-  workload="$(current_workload)"
-  creds="$(credentials)"
-  manifest="$(mktemp)"
-  chmod 600 "$manifest"
-  PREVIEW_CREDS="$creds" PREVIEW_WORKLOAD="$workload" python3 -I -c '
+auth_manifest() {
+  PREVIEW_CREDS="$1" PREVIEW_WORKLOAD="$2" python3 -I -c '
 import base64, hashlib, json, os, sys
 user, password = os.environ["PREVIEW_CREDS"].split(":", 1)
 workload = os.environ["PREVIEW_WORKLOAD"]
@@ -227,12 +230,23 @@ policy = {
     "kind": "SecurityPolicy",
     "metadata": {"name": workload, "namespace": "default"},
     "spec": {
-        "targetRefs": [{"group": "gateway.networking.k8s.io", "kind": "Gateway", "name": workload}],
+        "targetRefs": [{"group": "gateway.networking.k8s.io", "kind": "HTTPRoute", "name": workload}],
         "basicAuth": {"users": {"group": "", "kind": "Secret", "name": workload + "-basic-auth"}},
     },
 }
 sys.stdout.write(json.dumps(secret) + "\n---\n" + json.dumps(policy) + "\n")
-' > "$manifest"
+'
+}
+
+# Creates or updates <workload>-basic-auth and the SecurityPolicy on the
+# workload's HTTPRoute. The HTTPRoute exists only after the first deploy.
+cmd_auth() {
+  local workload creds manifest status=0
+  workload="$(current_workload)"
+  creds="$(credentials)"
+  manifest="$(mktemp)"
+  chmod 600 "$manifest"
+  auth_manifest "$creds" "$workload" > "$manifest"
   datumctl apply -f "$manifest" --project "$DATUM_PROJECT" || status=$?
   rm -f "$manifest"
   [ "$status" -eq 0 ] || die "could not apply basic auth for ${workload}"

@@ -182,7 +182,7 @@ Static data files:
 - `announcement.json` - Announcement banner config
 - `downloads.json` - Download page entries
 - `features.json` - Feature descriptions
-- `locations.json` - Office/location data
+- `locations.json` - Public catalog of network locations, shown on `/locations`. To add one, fill in `latitude` and `longitude`; the map pin is computed from them (`projectToMap` in `src/libs/networkLocations.ts`). Add `mapX` and `mapY` (percent of the map image) only to place the pin by hand.
 - `logos.json` - Logo data
 - `navigation.json` - Navigation structure
 - `schemaOrgSite.ts` - Schema.org site data

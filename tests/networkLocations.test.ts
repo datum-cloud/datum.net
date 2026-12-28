@@ -9,6 +9,7 @@ import {
   buildFromApi,
   buildFromStatic,
   createNetworkLocationsSource,
+  projectToMap,
   regionBySlug,
   type ApiLists,
   type ApiLocation,
@@ -21,6 +22,8 @@ const STATIC: StaticLocation[] = [
     regionCode: 'us-east-1',
     metro: 'Ashburn',
     group: 'NA',
+    latitude: 39.0438,
+    longitude: -77.4874,
     mapX: 24.75,
     mapY: 44.55,
     services: ['networking-datumapis-com', 'compute'],
@@ -29,6 +32,8 @@ const STATIC: StaticLocation[] = [
     regionCode: 'ae-north-1',
     metro: 'Dubai',
     group: 'MEA',
+    latitude: 25.2048,
+    longitude: 55.2708,
     mapX: 62.82,
     mapY: 52.74,
     services: ['networking-datumapis-com'],
@@ -186,6 +191,41 @@ test('a catalog city takes its name, region and pin from locations.json', () => 
   assert.equal(dubai.city, 'Dubai');
   assert.equal(dubai.group, 'MEA');
   assert.equal(dubai.mapX, 62.82);
+});
+
+test('a catalog city without a hand-placed pin gets one from its latitude and longitude', () => {
+  const dubai: StaticLocation = { ...STATIC[1], mapX: undefined, mapY: undefined };
+  const expected = projectToMap(dubai.latitude, dubai.longitude);
+  const fromApi = buildFromApi(
+    { locations: [location('ae-north-1', 'AE')], services: [], availabilities: [] },
+    [dubai],
+    quiet
+  );
+  for (const [pin] of [fromApi.locations, buildFromStatic([dubai]).locations]) {
+    assert.deepEqual({ mapX: pin.mapX, mapY: pin.mapY }, expected);
+  }
+  // Half a pair is not a position, so it is computed too rather than drawn at "undefined%".
+  const [half] = buildFromStatic([{ ...dubai, mapX: 10 }]).locations;
+  assert.deepEqual({ mapX: half.mapX, mapY: half.mapY }, expected);
+});
+
+test('hand-placed pins in locations.json are close to where the city is on the map', () => {
+  // One dot of world-map-dots.png (2108 x 1200, dots 16.38 px apart). Designers nudge pins
+  // to look right, by up to about two dots; more than three is a mistyped position.
+  const dots = (pin: { mapX: number; mapY: number }, lat: number, lon: number): number => {
+    const at = projectToMap(lat, lon);
+    return Math.hypot((pin.mapX - at.mapX) * 21.08, (pin.mapY - at.mapY) * 12) / 16.38;
+  };
+  for (const loc of catalog as StaticLocation[]) {
+    const [pin] = buildFromStatic([loc]).locations;
+    const off = dots(pin, loc.latitude, loc.longitude);
+    assert.ok(off < 3, `${loc.metro} is ${off.toFixed(1)} dots from its latitude/longitude`);
+  }
+  // Santiago used to be drawn level with São Paulo, ten degrees too far north.
+  const byCity = Object.fromEntries(
+    buildFromStatic(catalog as StaticLocation[]).locations.map((l) => [l.city, l])
+  );
+  assert.ok(byCity['Santiago'].mapY > byCity['São Paulo'].mapY + 3);
 });
 
 test('the static fallback lists the shown services locations.json mentions, in column order', () => {

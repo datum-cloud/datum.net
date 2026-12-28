@@ -25,6 +25,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
+    "test:e2e:feedback": "playwright test --config playwright.feedback.config.ts",
     "test:e2e:report": "playwright show-report",
     "test:server": "node --test tests/server.test.mjs",
     "test:changelog": "node --test tests/changelogMdx.test.ts tests/changelogView.test.ts",

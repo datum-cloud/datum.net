@@ -71,30 +71,31 @@ For detailed information about the project structure, see [PROJECT_STRUCTURE.md]
 
 All commands are run from the root of the project, from a terminal:
 
-| Command                    | Action                                                                            |
-| :------------------------- | :-------------------------------------------------------------------------------- |
-| `pnpm install`             | Installs dependencies                                                             |
-| `pnpm run dev`             | Starts local dev server at `localhost:4321`                                       |
-| `pnpm run build`           | Build your production site to `./dist/`                                           |
-| `pnpm run build:cache`     | Warm up the Strapi cache (see `docs/STRAPI_CACHE_API.md`)                         |
-| `pnpm run preview`         | Preview your build locally, before deploying                                      |
-| `pnpm run start`           | Run the production Node server entry (`./server.mjs`)                             |
-| `pnpm run start:dev`       | Run the Node server entry with `.env` loaded, without rebuilding                  |
-| `pnpm run start:original`  | Run the raw Astro-generated server entry (`./dist/server/entry.mjs`)              |
-| `pnpm run astro ...`       | Run CLI commands like `astro add`, `astro check`                                  |
-| `pnpm run astro -- --help` | Get help using the Astro CLI                                                      |
-| `pnpm run lint`            | Check for linting and formatting issues                                           |
-| `pnpm run lint:fix`        | Automatically fix linting and formatting issues                                   |
-| `pnpm run lint:md`         | Check for markdown linting issues                                                 |
-| `pnpm run lint:md:fix`     | Automatically fix markdown linting issues                                         |
-| `pnpm run format`          | Format all files using Prettier                                                   |
-| `pnpm run format:check`    | Check if files are formatted correctly                                            |
-| `pnpm run typecheck`       | Astro typescript check                                                            |
-| `pnpm run precommit`       | Typecheck, ESLint, and markdown lint (Husky formats/lints staged files on commit) |
-| `pnpm run test:e2e`        | Run Playwright E2E tests in headless mode                                         |
-| `pnpm run test:e2e:ui`     | Run Playwright E2E tests in interactive UI mode                                   |
-| `pnpm run test:e2e:debug`  | Run Playwright E2E tests in debug mode                                            |
-| `pnpm run test:e2e:report` | Show the last Playwright HTML report                                              |
+| Command                      | Action                                                                            |
+| :--------------------------- | :-------------------------------------------------------------------------------- |
+| `pnpm install`               | Installs dependencies                                                             |
+| `pnpm run dev`               | Starts local dev server at `localhost:4321`                                       |
+| `pnpm run build`             | Build your production site to `./dist/`                                           |
+| `pnpm run build:cache`       | Warm up the Strapi cache (see `docs/STRAPI_CACHE_API.md`)                         |
+| `pnpm run preview`           | Preview your build locally, before deploying                                      |
+| `pnpm run start`             | Run the production Node server entry (`./server.mjs`)                             |
+| `pnpm run start:dev`         | Run the Node server entry with `.env` loaded, without rebuilding                  |
+| `pnpm run start:original`    | Run the raw Astro-generated server entry (`./dist/server/entry.mjs`)              |
+| `pnpm run astro ...`         | Run CLI commands like `astro add`, `astro check`                                  |
+| `pnpm run astro -- --help`   | Get help using the Astro CLI                                                      |
+| `pnpm run lint`              | Check for linting and formatting issues                                           |
+| `pnpm run lint:fix`          | Automatically fix linting and formatting issues                                   |
+| `pnpm run lint:md`           | Check for markdown linting issues                                                 |
+| `pnpm run lint:md:fix`       | Automatically fix markdown linting issues                                         |
+| `pnpm run format`            | Format all files using Prettier                                                   |
+| `pnpm run format:check`      | Check if files are formatted correctly                                            |
+| `pnpm run typecheck`         | Astro typescript check                                                            |
+| `pnpm run precommit`         | Typecheck, ESLint, and markdown lint (Husky formats/lints staged files on commit) |
+| `pnpm run test:e2e`          | Run Playwright E2E tests in headless mode                                         |
+| `pnpm run test:e2e:ui`       | Run Playwright E2E tests in interactive UI mode                                   |
+| `pnpm run test:e2e:debug`    | Run Playwright E2E tests in debug mode                                            |
+| `pnpm run test:e2e:feedback` | Run the feedback-service E2E tests against a mock service                         |
+| `pnpm run test:e2e:report`   | Show the last Playwright HTML report                                              |
 
 ---
 
@@ -469,12 +470,13 @@ pnpm exec playwright install
 
 #### Running Tests
 
-| Command                    | Action                                       |
-| :------------------------- | :------------------------------------------- |
-| `pnpm run test:e2e`        | Run all tests in headless mode               |
-| `pnpm run test:e2e:ui`     | Run tests with UI mode (recommended for dev) |
-| `pnpm run test:e2e:debug`  | Run tests in debug mode                      |
-| `pnpm run test:e2e:report` | Show the last test report                    |
+| Command                      | Action                                                                             |
+| :--------------------------- | :--------------------------------------------------------------------------------- |
+| `pnpm run test:e2e`          | Run all tests in headless mode                                                     |
+| `pnpm run test:e2e:ui`       | Run tests with UI mode (recommended for dev)                                       |
+| `pnpm run test:e2e:debug`    | Run tests in debug mode                                                            |
+| `pnpm run test:e2e:feedback` | Run the feedback-service tests (own server and mock service, `tests/e2e-feedback`) |
+| `pnpm run test:e2e:report`   | Show the last test report                                                          |
 
 #### Test Structure
 

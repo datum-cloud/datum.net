@@ -1,0 +1,28 @@
+tests/e2e-feedback/feedback.spec.ts
+  s_20da81e8f0c2b7::t_fd200778a27f55 118-131,197-200
+src/static/styles/components-feedback.css
+  s_20da81e8f0c2b7::t_fd200778a27f55 43-46
+src/libs/feedbackPortal.ts
+  s_20da81e8f0c2b7::t_fd200778a27f55 73-74,78,102-103
+  s_20da81e8f0c2b7::t_d805462b1cffb3 104
+src/components/feedback/feedbackClient.ts
+  s_20da81e8f0c2b7::t_fd200778a27f55 34-53,109,116-117,207-211,216,375-381
+tests/feedbackPortal.test.ts
+  s_20da81e8f0c2b7::t_fd200778a27f55 34-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6b1f2febb8e0eaaf68a9e7456730c3b9bd3cce0f",
+  "prompts": {},
+  "sessions": {
+    "s_20da81e8f0c2b7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b384263e-087e-4128-9c1a-1b0fc0fdc1b2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

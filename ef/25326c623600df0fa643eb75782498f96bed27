@@ -1,0 +1,23 @@
+pnpm-workspace.yaml
+  s_8b282ebaab6b4e::t_76d85900ca58a4 38-40,42
+osv-scanner.toml
+  s_8b282ebaab6b4e::t_76d85900ca58a4 5-44
+pnpm-lock.yaml
+  s_8b282ebaab6b4e::t_8c3f11335f6d33 188-190,1180-1181,2328-2329,4061-4062,6340,6511,7239,7697,8797,9473,10007,10009-10010
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ef25326c623600df0fa643eb75782498f96bed27",
+  "prompts": {},
+  "sessions": {
+    "s_8b282ebaab6b4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0005d4a2-b309-4607-b0a9-01c962e8cc3f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

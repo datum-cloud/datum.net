@@ -54,3 +54,12 @@ test('an image without an italic line keeps its alt text caption', async () => {
   assert.match(html, /<figcaption>Alt only<\/figcaption>/);
   assert.match(html, /<p>Plain text\.<\/p>/);
 });
+
+test('headings get GitHub-style ids, including repeats', async () => {
+  const html = await renderLabsMarkdown(
+    '## 7. The flight sample\n\n### 6.1 Safari: "The stream hasn\'t started yet"\n\n## Limits\n\n## Limits\n'
+  );
+  assert.ok(html.includes('id="7-the-flight-sample"'), html);
+  assert.ok(html.includes('id="61-safari-the-stream-hasnt-started-yet"'), html);
+  assert.ok(html.includes('id="limits"') && html.includes('id="limits-1"'), html);
+});

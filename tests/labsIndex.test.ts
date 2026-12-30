@@ -144,7 +144,7 @@ test('absolutizeAssets rewrites relative images and links', () => {
   );
   assert.equal(
     out,
-    `![a](${RAW}/assets/x.png) [r](${BLOB}/short-istio-reference.md#5-a) [d](https://x.example/y) [h](#local)`
+    `![a](${RAW}/assets/x.png) [r](/labs/istio/reference#5-a) [d](https://x.example/y) [h](#local)`
   );
 });
 
@@ -452,4 +452,17 @@ test('toLabsPost reads product and tags from the meta line when front matter has
   );
   assert.equal(fm.products[0]?.name, 'Connectors');
   assert.deepEqual(fm.tags, ['mesh']);
+});
+
+test('absolutizeAssets points links between shorts and references at the site', () => {
+  const out = absolutizeAssets(
+    '[p](short-istio.md) [o](../alb/short-alb-reference.md#2-claims) ' +
+      `[g](${BLOB}/short-istio-reference.md#1-a) [l](assets/lab/README.md)`,
+    'istio'
+  );
+  assert.equal(
+    out,
+    '[p](/labs/istio) [o](/labs/alb/reference#2-claims) ' +
+      `[g](/labs/istio/reference#1-a) [l](${RAW}/assets/lab/README.md)`
+  );
 });

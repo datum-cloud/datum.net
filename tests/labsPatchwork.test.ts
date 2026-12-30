@@ -39,6 +39,7 @@ const ITEM = {
   assetBase: `${RAW}/`,
   editUrl: `${BLOB}/short-route.md`,
   referenceUrl: `${BLOB}/short-route-reference.md`,
+  referenceMarkdownUrl: `${RAW}/short-route-reference.md`,
 };
 
 const MARKDOWN = `---
@@ -84,7 +85,16 @@ test('a feed item becomes a post, feed fields winning over front matter', async 
   );
   assert.deepEqual(post.related, ['watch']);
   assert.ok(post.markdown.includes(`![d](${RAW}/assets/02.png)`), post.markdown);
-  assert.ok(post.markdown.includes(`(${BLOB}/short-route-reference.md#1-a)`), post.markdown);
+  assert.ok(post.markdown.includes('(/labs/route/reference#1-a)'), post.markdown);
+});
+
+test('the reference is read from the feed URL, or not at all when it is outside', async () => {
+  const [post] = await loadPatchworkPosts(reader([ITEM]).read);
+  assert.equal(post.reference?.url, `${RAW}/short-route-reference.md`);
+  const outside = { ...ITEM, referenceMarkdownUrl: 'https://evil.example/x.md' };
+  const [other] = await loadPatchworkPosts(reader([outside]).read);
+  // Falls back to the file name next to the post.
+  assert.equal(other.reference?.url, `${RAW}/short-route-reference.md`);
 });
 
 test('a post matches the filter of each of its products', async () => {

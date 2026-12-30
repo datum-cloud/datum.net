@@ -49,7 +49,7 @@ const breadcrumbs = [
 const tools = [
   {
     label: 'Have your agents run it',
-    href: post.referenceUrl ?? post.sourceUrl,
+    href: post.referenceUrl ? `/labs/${post.slug}/reference.md` : post.sourceUrl,
     iconName: 'bot',
   },
   { label: 'Edit on GitHub', href: post.sourceUrl, iconName: 'square-pen' },

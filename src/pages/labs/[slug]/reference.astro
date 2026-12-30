@@ -1,0 +1,113 @@
+---
+// src/pages/labs/[slug]/reference.astro
+// The technical reference behind a Datum Labs short, so links to it stay on the site. Working
+// notes show as written; not for search engines.
+export const prerender = false;
+
+import '@styles/page-labs.css';
+import Layout from '@layouts/Layout.astro';
+import Hero from '@components/Hero.astro';
+import Footer from '@components/Footer.astro';
+import SectionLine from '@components/SectionLine.astro';
+import MediaLightbox from '@components/MediaLightbox.astro';
+import DiagramTabs from '@components/DiagramTabs.astro';
+import ModuleConnector from '@components/home/ModuleConnector.astro';
+import ArticleSidebar from '@components/blog/ArticleSidebar.astro';
+import ArticleImageFit from '@components/blog/ArticleImageFit.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
+import { getShort } from '@libs/labs/shortsSource';
+import { loadReference } from '@libs/labs/labsReference';
+import { renderLabsMarkdown } from '@libs/labs/labsMarkdown';
+import { addHeadingIds } from '@utils/articleHeadings';
+import { STRAPI_SSR_CACHE_CONTROL } from '@libs/strapi/httpCache';
+
+const post = await getShort(Astro.params.slug ?? '');
+let reference = null;
+if (post) {
+  try {
+    reference = await loadReference(post);
+  } catch (error) {
+    console.error('[labs] Could not load a reference:', error);
+    return new Response('Reference unavailable, try again shortly', { status: 503 });
+  }
+}
+if (!post || !reference) {
+  // An empty 404 makes Astro serve the site's 404 page with a real 404 status.
+  return new Response(null, { status: 404, statusText: 'Not found' });
+}
+
+Astro.response.headers.set('Cache-Control', STRAPI_SSR_CACHE_CONTROL);
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+
+const { html, headings } = addHeadingIds(await renderLabsMarkdown(reference.markdown));
+const path = `/labs/${post.slug}/reference`;
+const breadcrumbs = [
+  { text: 'Labs', href: '/labs' },
+  { text: post.title, href: `/labs/${post.slug}` },
+  { text: 'Reference', href: path },
+];
+const tools = post.referenceUrl
+  ? [{ label: 'View on GitHub', href: post.referenceUrl, iconName: 'square-pen' }]
+  : [];
+---
+
+<Layout
+  title={`${reference.title} – Datum Labs`}
+  description={post.summary}
+  article={true}
+  bodyClass={`page-labs page-labs--post`}
+>
+  <section class="datum-container">
+    <Hero class="light" hideContent={true} hideHero />
+
+    <div class="relative">
+      <section class="section--block section--block--x-pad bg-white">
+        <div class="max-width-nav spacing-pad relative">
+          <SectionLine left right top />
+          <div class="max-width-nopad">
+            <Breadcrumbs items={breadcrumbs} class="breadcrumbs--canyon labs-breadcrumbs" />
+          </div>
+          <div class="max-width-nopad blog-detail labs-detail pb-14 md:pb-20 lg:pb-28">
+            <ArticleSidebar
+              title={reference.title}
+              pageUrl={`https://www.datum.net${path}`}
+              markdownUrl={`${path}.md`}
+              headings={headings}
+              showBack={false}
+              toolsLabel="Tools:"
+              tools={tools}
+              showShare={false}
+            />
+
+            <article class="blog-article labs-article">
+              <header class="blog-article-header">
+                <h1 class="blog-article-title labs-article-title">{reference.title}</h1>
+              </header>
+
+              <div class="blog-article-content">
+                <div set:html={html} />
+              </div>
+            </article>
+          </div>
+
+          <DiagramTabs />
+          <ArticleImageFit />
+          <MediaLightbox
+            selector=".blog-article-content img"
+            videoSelector=""
+            diagramSelector=".blog-article-content pre.mermaid"
+          />
+        </div>
+      </section>
+      <ModuleConnector right />
+    </div>
+
+    <Footer
+      showIllustration
+      ctaTitleLead="Launch an Instance,"
+      ctaTitleAccent="for free!"
+      ctaTitle=""
+      ctaDescription="Try Datum Compute, or have your agent do it for you"
+    />
+  </section>
+</Layout>

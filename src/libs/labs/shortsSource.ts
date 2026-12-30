@@ -208,11 +208,11 @@ export function createShortsSource(options: ShortsSourceOptions = {}) {
   return mergeSources([createCachedSource('shorts from GitHub', load, options)]);
 }
 
-// The `v2` keys keep cached posts from before `products` existed out of the new code.
+// Bump the version in these keys when `LabsPost` changes, so old cached posts are not reused.
 const defaultSource = mergeSources([
-  createShortsSource({ store: runtimeStore('labs-shorts:v2') }),
+  createShortsSource({ store: runtimeStore('labs-shorts:v3') }),
   createCachedSource('the patchwork feed', () => loadPatchworkPosts(), {
-    store: runtimeStore('labs-patchwork:v2'),
+    store: runtimeStore('labs-patchwork:v3'),
   }),
 ]);
 

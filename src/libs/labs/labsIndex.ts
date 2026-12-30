@@ -43,6 +43,8 @@ export interface LabsPost {
   /** Absolute URL of the card image. */
   preview?: string;
   referenceUrl?: string;
+  /** Where the technical reference's markdown is read from, for /labs/<slug>/reference. */
+  reference?: { url: string; bases: AssetBases };
   sourceUrl: string;
   /** Front matter `related_docs: [{ title, url }]`. */
   relatedDocs: { title: string; url: string }[];
@@ -104,14 +106,30 @@ function resolveUrl(bases: AssetBases, url: string, asImage: boolean): string {
   return `${asImage || path.startsWith('assets/') ? bases.raw : bases.blob}/${path}`;
 }
 
-/** Point relative images at raw GitHub and relative links at the GitHub file view. */
+const RELATIVE_SHORT =
+  /^(?:\.{1,2}\/)*(?:[a-z0-9-]+\/)?short-([a-z0-9-]+?)(-reference)?\.md(#.*)?$/;
+const GITHUB_SHORT =
+  /^https:\/\/github\.com\/datum-labs\/(?:shorts|patchwork)\/blob\/[^/]+\/(?:shorts|tech-bites)\/([a-z0-9-]+)\/short-\1(-reference)?\.md(#.*)?$/;
+
+/** The page on this site for a link to a short or its reference, else undefined. */
+function sitePath(url: string): string | undefined {
+  const m = url.match(RELATIVE_SHORT) ?? url.match(GITHUB_SHORT);
+  if (!m) return undefined;
+  const [, slug, reference, anchor = ''] = m;
+  return `/labs/${slug}${reference ? '/reference' : ''}${anchor}`;
+}
+
+/**
+ * Point links between shorts and references at this site, other relative links at the GitHub
+ * file view, and relative images at raw GitHub.
+ */
 export function absolutizeAssets(markdown: string, from: string | AssetBases): string {
   const bases = typeof from === 'string' ? shortsBases(from) : from;
   return markdown
     .replace(
       /(!?)\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g,
       (_m, bang: string, text: string, url: string, title: string) =>
-        `${bang}[${text}](${resolveUrl(bases, url, bang === '!')}${title})`
+        `${bang}[${text}](${(!bang && sitePath(url)) || resolveUrl(bases, url, bang === '!')}${title})`
     )
     .replace(
       /(<img\b[^>]*\bsrc=")([^"]+)(")/gi,
@@ -282,6 +300,7 @@ export function toLabsPost(
     ...(reference && safeUrl(bases, reference, false)
       ? { referenceUrl: safeUrl(bases, reference, false) }
       : {}),
+    reference: { url: `${bases.raw}/short-${topic}-reference.md`, bases },
     sourceUrl: `${bases.blob}/${shortFileName(topic)}`,
     relatedDocs: (Array.isArray(data.related_docs) ? data.related_docs : []).flatMap((doc) => {
       const title = str(doc?.title);

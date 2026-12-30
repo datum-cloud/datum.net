@@ -292,6 +292,9 @@ importers:
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
+      github-slugger:
+        specifier: ^2.0.0
+        version: 2.0.0
       ioredis:
         specifier: ^6.0.0
         version: 6.0.0(supports-color@10.2.2)

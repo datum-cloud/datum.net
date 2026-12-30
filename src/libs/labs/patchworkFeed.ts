@@ -82,6 +82,7 @@ export function toPatchworkPost(item: Json, markdown: string, bases: AssetBases)
   const date = sortDate(item.sortDate);
   const preview = url(obj(item.thumbnail).src, true);
   const referenceUrl = url(item.referenceUrl);
+  const referenceMarkdownUrl = orgRawUrl(item.referenceMarkdownUrl);
   const relatedDocs = list(item.relatedDocs).flatMap((doc) => {
     const title = str(obj(doc).title);
     const href = url(obj(doc).url);
@@ -111,6 +112,7 @@ export function toPatchworkPost(item: Json, markdown: string, bases: AssetBases)
     featured: item.featured === true,
     ...(preview ? { preview } : {}),
     ...(referenceUrl ? { referenceUrl } : {}),
+    ...(referenceMarkdownUrl ? { reference: { url: referenceMarkdownUrl, bases } } : {}),
     sourceUrl: url(item.editUrl) ?? post.sourceUrl,
     ...(relatedDocs.length ? { relatedDocs } : {}),
     related: list(item.related).flatMap((s) => str(s) ?? []),

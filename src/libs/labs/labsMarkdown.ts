@@ -10,6 +10,7 @@ import remarkRehype from 'remark-rehype';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from 'rehype-sanitize';
 import rehypeStringify from 'rehype-stringify';
+import GithubSlugger from 'github-slugger';
 import rehypeExpressiveCode from 'rehype-expressive-code';
 import { expressiveCodeRehypeOptions } from '../../utils/expressiveCodeOptions.ts';
 import { transformMarkdownFigures } from '../../utils/markdownFigure.ts';
@@ -75,6 +76,30 @@ function rehypeLabsFigureCaptions() {
   };
 }
 
+const textOf = (node: ElementContent): string =>
+  node.type === 'text'
+    ? node.value
+    : node.type === 'element'
+      ? node.children.map(textOf).join('')
+      : '';
+
+/** Heading ids the way GitHub makes them, so `#anchors` written for GitHub land here too. */
+function rehypeGithubHeadingIds() {
+  return (tree: Root) => {
+    const slugger = new GithubSlugger();
+    const visit = (nodes: RootContent[]) => {
+      for (const node of nodes) {
+        if (node.type !== 'element') continue;
+        if (/^h[1-6]$/.test(node.tagName) && !node.properties.id) {
+          node.properties.id = slugger.slug(node.children.map(textOf).join(''));
+        }
+        visit(node.children);
+      }
+    };
+    visit(tree.children);
+  };
+}
+
 export async function renderLabsMarkdown(markdown: string): Promise<string> {
   const file = await unified()
     .use(remarkParse)
@@ -82,6 +107,7 @@ export async function renderLabsMarkdown(markdown: string): Promise<string> {
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
     .use(rehypeSanitize, schema)
+    .use(rehypeGithubHeadingIds)
     .use(rehypeLabsFigureCaptions)
     .use(rehypeExternalLinks)
     .use(rehypeMermaid)

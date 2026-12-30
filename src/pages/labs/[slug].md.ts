@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ params }) => {
   if (!post) return new Response('Not found', { status: 404 });
 
   const summary = post.summary ? `> ${post.summary}\n\n` : '';
-  const source = `Source: ${post.sourceUrl}${post.referenceUrl ? `\nReference: ${post.referenceUrl}` : ''}\n\n`;
+  const source = `Source: ${post.sourceUrl}${post.referenceUrl ? `\nReference: https://www.datum.net/labs/${post.slug}/reference.md` : ''}\n\n`;
   return new Response(`# ${post.title}\n\n${summary}${source}${post.markdown}`, {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',

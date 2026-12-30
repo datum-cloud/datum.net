@@ -44,8 +44,9 @@
     @apply m-0 flex min-h-0 w-full min-w-0 flex-1 flex-col items-center justify-center;
   }
 
+  /* Never larger than the image itself: shrink to fit the screen, but do not stretch it. */
   .media-lightbox-img {
-    @apply block h-auto w-full max-w-full rounded-md object-contain object-center;
+    @apply block h-auto w-auto max-w-full rounded-md object-contain object-center;
     max-height: calc(100vh - 16rem);
   }
 
@@ -56,7 +57,7 @@
   }
 
   .media-lightbox-figure.is-scrollable .media-lightbox-img {
-    @apply mx-auto w-full;
+    @apply mx-auto;
     max-height: none;
   }
 

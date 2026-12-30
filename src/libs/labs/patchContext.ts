@@ -31,7 +31,7 @@ function score(post: LabsPost, asked: Set<string>): number {
     [
       post.slug,
       post.title,
-      post.product?.name ?? '',
+      ...post.products.map((term) => term.name),
       ...post.ecosystem.map((term) => term.name),
       ...post.tags,
     ].join(' ')

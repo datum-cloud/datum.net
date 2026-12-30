@@ -17,7 +17,7 @@ const tags = post.tags.slice(0, 3);
     {post.preview && <img src={post.preview} alt="" loading="lazy" decoding="async" />}
   </span>
   <span class="nav-labs-card--body">
-    {post.product && <span class="nav-labs-card--eyebrow">{post.product.name}</span>}
+    {post.products[0] && <span class="nav-labs-card--eyebrow">{post.products[0].name}</span>}
     <span class="nav-labs-card--title">{post.title}</span>
     {
       tags.length > 0 && (

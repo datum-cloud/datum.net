@@ -30,7 +30,7 @@ const authorLabel = post.author
   </a>
 
   <div class="labs-post-card--body">
-    {post.product && <p class="labs-post-card--eyebrow">{post.product.name}</p>}
+    {post.products[0] && <p class="labs-post-card--eyebrow">{post.products[0].name}</p>}
 
     <div class="labs-post-card--heading">
       <Heading class="labs-post-card--title">

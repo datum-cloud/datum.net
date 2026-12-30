@@ -126,6 +126,7 @@ const post = (slug: string, title: string, extra: Partial<LabsPost> = {}): LabsP
   title,
   summary: '',
   date: '',
+  products: [],
   ecosystem: [],
   tags: [],
   featured: false,

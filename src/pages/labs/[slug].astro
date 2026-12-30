@@ -36,9 +36,7 @@ Astro.response.headers.set('Cache-Control', STRAPI_SSR_CACHE_CONTROL);
 
 const { html, headings } = addHeadingIds(await renderLabsMarkdown(post.markdown));
 const related = relatedLabsPosts(posts, post);
-const authors = await resolveLabsAuthors(
-  [post, ...related].flatMap((p) => (p.author ? [p.author.name] : []))
-);
+const authors = await resolveLabsAuthors([post, ...related]);
 const author = post.author ? authors.get(post.author.name) : undefined;
 
 const pageUrl = `https://www.datum.net/labs/${post.slug}`;
@@ -46,7 +44,7 @@ const statusParts = labsStatusParts(post);
 // Figma: "Labs / <product>" above the columns; a short with no product ends on its title.
 const breadcrumbs = [
   { text: 'Labs', href: '/labs' },
-  { text: post.product?.name ?? post.title, href: `/labs/${post.slug}` },
+  { text: post.products[0]?.name ?? post.title, href: `/labs/${post.slug}` },
 ];
 const tools = [
   {

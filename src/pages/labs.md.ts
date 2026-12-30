@@ -15,12 +15,12 @@ export const GET: APIRoute = async () => {
   const lines = [
     '# Datum Labs',
     '',
-    'Hands-on, lab-tested patterns running on Datum Cloud. Each short shows a real setup end to end, with a reference you can copy. Source: https://github.com/datum-labs/shorts',
+    'Hands-on, lab-tested patterns running on Datum Cloud. Each short shows a real setup end to end, with a reference you can copy. Sources: https://github.com/datum-labs/shorts and https://github.com/datum-labs/patchwork',
     '',
     '## Shorts',
     '',
     ...posts.map((p) => {
-      const meta = [p.product?.name, p.date].filter(Boolean).join(', ');
+      const meta = [p.products[0]?.name, p.date].filter(Boolean).join(', ');
       return `- [${p.title}](${SITE}/labs/${p.slug})${meta ? ` (${meta})` : ''}${p.summary ? ` - ${p.summary}` : ''} Markdown: ${SITE}/labs/${p.slug}.md`;
     }),
     '',

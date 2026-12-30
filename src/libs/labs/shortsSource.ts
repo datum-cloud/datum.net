@@ -1,15 +1,16 @@
 /**
- * Loads Datum Labs shorts from github.com/datum-labs/shorts (issue #1958).
- *
- * The repo is public, so it is read without credentials: one GitHub API call lists the tree,
- * then each `short-<topic>.md` is read from raw.githubusercontent.com (not API rate-limited).
+ * Loads Datum Labs posts (issue #1958) from two public sources and merges them:
+ * - github.com/datum-labs/shorts: one GitHub API call lists the tree, then each
+ *   `short-<topic>.md` is read from raw.githubusercontent.com (not API rate-limited).
+ * - datum-labs/patchwork: the published `labs.json` feed (see `patchworkFeed.ts`).
  *
  * Cache: Redis when the Strapi runtime has a client (shared across replicas), else an
- * in-memory value. Entries are fresh for `ttlMs` (1 h); a failed refresh keeps serving the last
- * good list, so a GitHub outage never turns /labs into an error page.
+ * in-memory value, one entry per source. Entries are fresh for `ttlMs` (1 h); a failed refresh
+ * keeps serving the last good list, so an outage of one source never empties /labs.
  */
 import { SHORTS_BRANCH, SHORTS_REPO, rawUrl, shortFileName, toLabsPost } from './labsIndex.ts';
 import type { LabsPost } from './labsIndex.ts';
+import { loadPatchworkPosts } from './patchworkFeed.ts';
 
 export interface ShortsFetcher {
   listTopics(): Promise<string[]>;
@@ -82,15 +83,13 @@ export function memoryStore(): ShortsStore {
 }
 
 /** Redis when available, memory otherwise. Imported lazily so unit tests skip the runtime. */
-function runtimeStore(): ShortsStore {
+function runtimeStore(name: string): ShortsStore {
   const memory = memoryStore();
   const KEY_TTL_SECONDS = 7 * 24 * 60 * 60; // keep stale copies for outages
   const redis = async () => {
     try {
       const { redisClient, redisKeyPrefix } = await import('../strapi/_runtime');
-      return redisClient
-        ? { client: redisClient, key: `${redisKeyPrefix}github:labs-shorts` }
-        : null;
+      return redisClient ? { client: redisClient, key: `${redisKeyPrefix}github:${name}` } : null;
     } catch {
       return null;
     }
@@ -122,18 +121,26 @@ function runtimeStore(): ShortsStore {
   };
 }
 
-export interface ShortsSourceOptions {
-  fetcher?: ShortsFetcher;
+export interface CacheOptions {
   store?: ShortsStore;
   ttlMs?: number;
-  /** After a failed refresh, wait this long before asking GitHub again. */
+  /** After a failed refresh, wait this long before asking the source again. */
   retryMs?: number;
   now?: () => number;
 }
 
-export function createShortsSource(options: ShortsSourceOptions = {}) {
-  const fetcher = options.fetcher ?? githubShortsFetcher();
-  const store = options.store ?? runtimeStore();
+export interface LabsSource {
+  loadShorts(): Promise<LabsPost[]>;
+  invalidate(): Promise<void>;
+}
+
+/** Caches whatever `load` returns, serving the last good list when it throws. */
+export function createCachedSource(
+  label: string,
+  load: () => Promise<LabsPost[]>,
+  options: CacheOptions = {}
+): LabsSource {
+  const store = options.store ?? memoryStore();
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
   const retryMs = Math.min(options.retryMs ?? DEFAULT_RETRY_MS, ttlMs);
   const now = options.now ?? Date.now;
@@ -141,18 +148,13 @@ export function createShortsSource(options: ShortsSourceOptions = {}) {
 
   async function refresh(stale: CachedShorts | null): Promise<LabsPost[]> {
     try {
-      const topics = await fetcher.listTopics();
-      const files = await Promise.all(topics.map((t) => fetcher.readShort(t)));
-      const posts = topics.flatMap((topic, i) => {
-        const raw = files[i];
-        return raw ? [toLabsPost(topic, raw)] : [];
-      });
+      const posts = await load();
       await store.set({ fetchedAt: now(), posts });
       return posts;
     } catch (error) {
-      console.error('[labs] Failed to load shorts from GitHub:', error);
+      console.error(`[labs] Failed to load ${label}:`, error);
       const posts = stale?.posts ?? [];
-      // Keep serving what we have and back off, instead of hitting GitHub on every request.
+      // Keep serving what we have and back off, instead of fetching on every request.
       await store.set({ fetchedAt: now() - ttlMs + retryMs, posts }).catch(() => {});
       return posts;
     }
@@ -167,14 +169,52 @@ export function createShortsSource(options: ShortsSourceOptions = {}) {
     return inFlight;
   }
 
+  return { loadShorts, invalidate: () => store.clear() };
+}
+
+/** One list out of several sources. On a shared slug the later source wins. */
+export function mergeSources(sources: readonly LabsSource[]) {
+  async function loadShorts(): Promise<LabsPost[]> {
+    const lists = await Promise.all(sources.map((source) => source.loadShorts()));
+    return [...new Map(lists.flat().map((post) => [post.slug, post])).values()];
+  }
+
   async function getShort(slug: string): Promise<LabsPost | null> {
     return (await loadShorts()).find((p) => p.slug === slug) ?? null;
   }
 
-  return { loadShorts, getShort, invalidate: () => store.clear() };
+  async function invalidate(): Promise<void> {
+    await Promise.all(sources.map((source) => source.invalidate()));
+  }
+
+  return { loadShorts, getShort, invalidate };
 }
 
-const defaultSource = createShortsSource();
+export interface ShortsSourceOptions extends CacheOptions {
+  fetcher?: ShortsFetcher;
+}
+
+/** The datum-labs/shorts repo on its own. */
+export function createShortsSource(options: ShortsSourceOptions = {}) {
+  const fetcher = options.fetcher ?? githubShortsFetcher();
+  const load = async () => {
+    const topics = await fetcher.listTopics();
+    const files = await Promise.all(topics.map((t) => fetcher.readShort(t)));
+    return topics.flatMap((topic, i) => {
+      const raw = files[i];
+      return raw ? [toLabsPost(topic, raw)] : [];
+    });
+  };
+  return mergeSources([createCachedSource('shorts from GitHub', load, options)]);
+}
+
+// The `v2` keys keep cached posts from before `products` existed out of the new code.
+const defaultSource = mergeSources([
+  createShortsSource({ store: runtimeStore('labs-shorts:v2') }),
+  createCachedSource('the patchwork feed', () => loadPatchworkPosts(), {
+    store: runtimeStore('labs-patchwork:v2'),
+  }),
+]);
 
 export const loadShorts = () => defaultSource.loadShorts();
 export const getShort = (slug: string) => defaultSource.getShort(slug);

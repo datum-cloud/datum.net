@@ -22,9 +22,7 @@ interface Props {
 }
 
 const { index, query, term } = Astro.props as Props;
-const authors = await resolveLabsAuthors(
-  index.page.items.flatMap((p) => (p.author ? [p.author.name] : []))
-);
+const authors = await resolveLabsAuthors(index.page.items);
 
 const title = term
   ? `${term.name} – Datum Labs`

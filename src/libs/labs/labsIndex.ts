@@ -1,7 +1,8 @@
 /**
- * Datum Labs (issue #1958): turns a "short" from github.com/datum-labs/shorts into a post and
- * owns the index rules (filters, search, sort, shareable URLs). Pure functions so pages and
- * tests share one source of truth; fetching lives in `shortsSource.ts`.
+ * Datum Labs (issue #1958): turns a "short" markdown file into a post and owns the index rules
+ * (filters, search, sort, shareable URLs). Pure functions so pages and tests share one source of
+ * truth; fetching lives in `shortsSource.ts` (datum-labs/shorts) and `patchworkFeed.ts`
+ * (datum-labs/patchwork).
  */
 import { parse as parseYaml } from 'yaml';
 import { paginate, type Page } from '../blogIndex.ts';
@@ -31,8 +32,9 @@ export interface LabsPost {
   date: string;
   /** The date as written in front matter (e.g. `Draft, Nov 2026`), for display. */
   dateLabel?: string;
-  author?: { name: string; assistedByPatch: boolean };
-  product?: LabsTerm;
+  author?: { name: string; assistedByPatch: boolean; avatarUrl?: string };
+  /** Primary product first; empty when the short names none. */
+  products: LabsTerm[];
   ecosystem: LabsTerm[];
   tags: string[];
   captured?: string;
@@ -44,6 +46,8 @@ export interface LabsPost {
   sourceUrl: string;
   /** Front matter `related_docs: [{ title, url }]`. */
   relatedDocs: { title: string; url: string }[];
+  /** Slugs the publisher picked as related, shown before the computed ones. */
+  related?: string[];
   /** Body without front matter, hero logo and meta line; asset URLs already absolute. */
   markdown: string;
 }
@@ -57,8 +61,18 @@ export interface LabsQuery {
   q?: string;
 }
 
+/** Folders a short's relative URLs resolve against, without trailing slashes. */
+export interface AssetBases {
+  raw: string;
+  blob: string;
+}
+
+const shortsBases = (topic: string): AssetBases => ({
+  raw: `${RAW_BASE}/${topic}`,
+  blob: `${BLOB_BASE}/${topic}`,
+});
+
 export const rawUrl = (topic: string, path: string) => `${RAW_BASE}/${topic}/${path}`;
-export const blobUrl = (topic: string, path: string) => `${BLOB_BASE}/${topic}/${path}`;
 export const shortFileName = (topic: string) => `short-${topic}.md`;
 
 export function slugifyTerm(text: string): string {
@@ -76,31 +90,32 @@ const isRelative = (url: string) => !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(url);
 const SAFE_SCHEME = /^(https?:|mailto:)/i;
 
 /** Front-matter URL → absolute URL, or undefined when its scheme could run script. */
-function safeUrl(topic: string, raw: string, asImage: boolean): string | undefined {
+export function safeUrl(bases: AssetBases, raw: string, asImage: boolean): string | undefined {
   const url = raw.trim();
   if (isRelative(url) || url.startsWith('/') || url.startsWith('#')) {
-    return resolveUrl(topic, url, asImage);
+    return resolveUrl(bases, url, asImage);
   }
   return SAFE_SCHEME.test(url) ? url : undefined;
 }
 
-function resolveUrl(topic: string, url: string, asImage: boolean): string {
+function resolveUrl(bases: AssetBases, url: string, asImage: boolean): string {
   if (!isRelative(url)) return url;
   const path = url.replace(/^\.\//, '');
-  return asImage || path.startsWith('assets/') ? rawUrl(topic, path) : blobUrl(topic, path);
+  return `${asImage || path.startsWith('assets/') ? bases.raw : bases.blob}/${path}`;
 }
 
 /** Point relative images at raw GitHub and relative links at the GitHub file view. */
-export function absolutizeAssets(markdown: string, topic: string): string {
+export function absolutizeAssets(markdown: string, from: string | AssetBases): string {
+  const bases = typeof from === 'string' ? shortsBases(from) : from;
   return markdown
     .replace(
       /(!?)\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g,
       (_m, bang: string, text: string, url: string, title: string) =>
-        `${bang}[${text}](${resolveUrl(topic, url, bang === '!')}${title})`
+        `${bang}[${text}](${resolveUrl(bases, url, bang === '!')}${title})`
     )
     .replace(
       /(<img\b[^>]*\bsrc=")([^"]+)(")/gi,
-      (_m, pre: string, url: string, post: string) => `${pre}${resolveUrl(topic, url, true)}${post}`
+      (_m, pre: string, url: string, post: string) => `${pre}${resolveUrl(bases, url, true)}${post}`
     );
 }
 
@@ -222,9 +237,13 @@ function firstParagraph(body: string): string {
   return '';
 }
 
-export function toLabsPost(topic: string, raw: string): LabsPost {
+export function toLabsPost(
+  topic: string,
+  raw: string,
+  bases: AssetBases = shortsBases(topic)
+): LabsPost {
   const { data, body: rawBody } = splitFrontmatter(raw);
-  const absolute = absolutizeAssets(rawBody, topic);
+  const absolute = absolutizeAssets(rawBody, bases);
   const { body, meta } = stripLead(absolute);
 
   // Only a heading that opens the body is the title (a `#` line in a code block is not), and it
@@ -249,7 +268,7 @@ export function toLabsPost(topic: string, raw: string): LabsPost {
     ...(authorName
       ? { author: { name: authorName, assistedByPatch: data.assisted_by_patch === true } }
       : {}),
-    ...(product ? { product: toTerm(product) } : {}),
+    products: product ? [toTerm(product)] : [],
     ecosystem: strList(data.ecosystem).map(toTerm),
     tags: strList(data.tags).length ? strList(data.tags) : (meta.tags ?? []),
     ...((str(data.captured) ?? meta.captured)
@@ -259,15 +278,15 @@ export function toLabsPost(topic: string, raw: string): LabsPost {
       ? { runNote: str(data.run_note) ?? meta.runNote }
       : {}),
     featured: data.featured === true,
-    preview: pickPreview(absolute, preview ? safeUrl(topic, preview, true) : undefined),
-    ...(reference && safeUrl(topic, reference, false)
-      ? { referenceUrl: safeUrl(topic, reference, false) }
+    preview: pickPreview(absolute, preview ? safeUrl(bases, preview, true) : undefined),
+    ...(reference && safeUrl(bases, reference, false)
+      ? { referenceUrl: safeUrl(bases, reference, false) }
       : {}),
-    sourceUrl: blobUrl(topic, shortFileName(topic)),
+    sourceUrl: `${bases.blob}/${shortFileName(topic)}`,
     relatedDocs: (Array.isArray(data.related_docs) ? data.related_docs : []).flatMap((doc) => {
       const title = str(doc?.title);
       const url = str(doc?.url);
-      const safe = url ? safeUrl(topic, url, false) : undefined;
+      const safe = url ? safeUrl(bases, url, false) : undefined;
       return title && safe ? [{ title, url: safe }] : [];
     }),
     markdown: content,
@@ -280,14 +299,14 @@ export function filterLabsPosts(
 ): LabsPost[] {
   const q = filters.q?.trim().toLowerCase();
   return posts.filter((p) => {
-    if (filters.product && p.product?.slug !== filters.product) return false;
+    if (filters.product && !p.products.some((t) => t.slug === filters.product)) return false;
     if (filters.ecosystem && !p.ecosystem.some((e) => e.slug === filters.ecosystem)) return false;
     if (!q) return true;
     const haystack = [
       p.title,
       p.summary,
       p.author?.name ?? '',
-      p.product?.name ?? '',
+      ...p.products.map((t) => t.name),
       ...p.ecosystem.map((e) => e.name),
       ...p.tags,
     ]
@@ -312,7 +331,7 @@ function uniqueTerms(terms: LabsTerm[]): LabsTerm[] {
 }
 
 export const productsOf = (posts: readonly LabsPost[]) =>
-  uniqueTerms(posts.flatMap((p) => (p.product ? [p.product] : [])));
+  uniqueTerms(posts.flatMap((p) => p.products));
 
 export const ecosystemsOf = (posts: readonly LabsPost[]) =>
   uniqueTerms(posts.flatMap((p) => p.ecosystem));
@@ -393,15 +412,22 @@ export function buildLabsIndex(posts: readonly LabsPost[], query: LabsQuery): La
   };
 }
 
-/** Up to `limit` other shorts: same product first, then a shared ecosystem, then newest. */
+const shareTerm = (a: LabsTerm[], b: LabsTerm[]) => a.some((x) => b.some((y) => x.slug === y.slug));
+
+/**
+ * Up to `limit` other shorts: the publisher's picks first, then a shared product, then a shared
+ * ecosystem, then newest.
+ */
 export function relatedLabsPosts(
   posts: readonly LabsPost[],
   current: LabsPost,
   limit = 3
 ): LabsPost[] {
+  const picks = current.related ?? [];
   const score = (p: LabsPost) =>
-    (current.product && p.product?.slug === current.product.slug ? 2 : 0) +
-    (p.ecosystem.some((e) => current.ecosystem.some((c) => c.slug === e.slug)) ? 1 : 0);
+    (picks.includes(p.slug) ? 4 + picks.length - picks.indexOf(p.slug) : 0) +
+    (shareTerm(p.products, current.products) ? 2 : 0) +
+    (shareTerm(p.ecosystem, current.ecosystem) ? 1 : 0);
   return sortLabsPosts(
     posts.filter((p) => p.slug !== current.slug),
     'newest'
@@ -415,7 +441,7 @@ export function relatedLabsPosts(
 /** The post header status line: product, then the capture line, or the front-matter date. */
 export function labsStatusParts(post: LabsPost): string[] {
   return [
-    post.product?.name,
+    post.products[0]?.name,
     post.captured ? `captured ${post.captured}` : post.dateLabel,
     post.runNote,
   ].filter((part): part is string => !!part);

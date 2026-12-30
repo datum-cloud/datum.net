@@ -3,9 +3,7 @@ import Icon from '@components/Icon.astro';
 import navigation from '@data/navigation.json';
 import type { NavData, NavMainItem } from '@/src/types/navigation';
 import { filterNavMain } from '@utils/navigationUtils';
-import LabsNavCard from '@components/labs/LabsNavCard.astro';
-import { sortLabsPosts, type LabsPost } from '@libs/labs/labsIndex';
-import { loadShorts } from '@libs/labs/shortsSource';
+import LabsNavLatest from '@components/labs/LabsNavLatest.astro';
 
 const navData = navigation as NavData;
 const mainNav = filterNavMain(navData.main);
@@ -20,17 +18,6 @@ const { items = mainNav, class: className = '' }: Props = Astro.props;
 
 // Get current URL path
 const currentPath = Astro.url.pathname;
-
-// Newest Labs short for menus with `latestLabs` (Developers). loadShorts is cached and never
-// throws on a GitHub outage; the column is left out when there is nothing to show.
-let latestLabs: LabsPost | undefined;
-if (items.some((item) => item.latestLabs)) {
-  try {
-    latestLabs = sortLabsPosts(await loadShorts(), 'newest')[0];
-  } catch {
-    latestLabs = undefined;
-  }
-}
 
 // Helper function to check if a path is active
 function isActivePath(href: string, currentPath: string): boolean {
@@ -212,14 +199,7 @@ function navDropdownParentClass(text: string): string {
                       </ul>
                     </li>
                   ))}
-                  {item.latestLabs && latestLabs && (
-                    <li class="nav-dropdown-section nav-dropdown-mega-section nav-dropdown-labs">
-                      <p class="nav-dropdown-title">
-                        <span>Latest in Labs</span>
-                      </p>
-                      <LabsNavCard post={latestLabs} />
-                    </li>
-                  )}
+                  {item.latestLabs && <LabsNavLatest server:defer />}
                 </ul>
 
                 {item.footer && (

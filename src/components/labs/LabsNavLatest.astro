@@ -1,0 +1,30 @@
+---
+// src/components/labs/LabsNavLatest.astro
+// The "Latest in Labs" column of the Developers mega-menu. Rendered as a server island
+// (server:defer) so prerendered pages still show the newest short.
+import LabsNavCard from '@components/labs/LabsNavCard.astro';
+import { sortLabsPosts, type LabsPost } from '@libs/labs/labsIndex';
+import { loadShorts } from '@libs/labs/shortsSource';
+
+// Every page view requests this island, so let browsers and the edge reuse it briefly.
+Astro.response.headers.set('Cache-Control', 'public, max-age=300');
+
+// loadShorts is cached and never throws on an outage; no posts means no column.
+let post: LabsPost | undefined;
+try {
+  post = sortLabsPosts(await loadShorts(), 'newest')[0];
+} catch {
+  post = undefined;
+}
+---
+
+{
+  post && (
+    <li class="nav-dropdown-section nav-dropdown-mega-section nav-dropdown-labs">
+      <p class="nav-dropdown-title">
+        <span>Latest in Labs</span>
+      </p>
+      <LabsNavCard post={post} />
+    </li>
+  )
+}

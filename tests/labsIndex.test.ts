@@ -68,6 +68,7 @@ function post(overrides: Partial<LabsPost>): LabsPost {
     title: 'X',
     summary: '',
     date: '2026-01-01',
+    products: [],
     ecosystem: [],
     tags: [],
     featured: false,
@@ -101,7 +102,7 @@ test('toLabsPost falls back to the meta line and first paragraph', () => {
 
 test('toLabsPost reads every optional field', () => {
   const p = toLabsPost('vpc', FULL);
-  assert.deepEqual(p.product, { name: 'Galactic VPC', slug: 'galactic-vpc' });
+  assert.deepEqual(p.products, [{ name: 'Galactic VPC', slug: 'galactic-vpc' }]);
   assert.deepEqual(
     p.ecosystem.map((e) => e.slug),
     ['istio', 'kubernetes']
@@ -124,7 +125,7 @@ test('toLabsPost tolerates missing fields', () => {
   assert.deepEqual(p.ecosystem, []);
   assert.deepEqual(p.tags, []);
   assert.equal(p.featured, false);
-  assert.equal(p.product, undefined);
+  assert.deepEqual(p.products, []);
   assert.equal(p.author, undefined);
   assert.equal(p.preview, undefined);
   assert.equal(p.date, '2026-11-01');
@@ -166,7 +167,7 @@ const POSTS = [
     slug: 'a',
     title: 'Istio mesh',
     date: '2026-11-01',
-    product: { name: 'Compute', slug: 'compute' },
+    products: [{ name: 'Compute', slug: 'compute' }],
     ecosystem: [{ name: 'Istio', slug: 'istio' }],
   }),
   post({
@@ -174,7 +175,7 @@ const POSTS = [
     title: 'Docker',
     summary: 'podman too',
     date: '2026-12-01',
-    product: { name: 'datumctl', slug: 'datumctl' },
+    products: [{ name: 'datumctl', slug: 'datumctl' }],
     tags: ['Containers'],
   }),
   post({ slug: 'c', title: 'Untagged', date: '2026-10-01' }),
@@ -357,12 +358,12 @@ Body
 test('relatedLabsPosts prefers the same product, then a shared ecosystem, then newest', () => {
   const compute = { name: 'Compute', slug: 'compute' };
   const istio = { name: 'Istio', slug: 'istio' };
-  const current = post({ slug: 'cur', product: compute, ecosystem: [istio] });
+  const current = post({ slug: 'cur', products: [compute], ecosystem: [istio] });
   const posts = [
     current,
     post({ slug: 'newest', date: '2026-12-30' }),
     post({ slug: 'same-eco', date: '2026-01-01', ecosystem: [istio] }),
-    post({ slug: 'same-product', date: '2026-02-01', product: compute }),
+    post({ slug: 'same-product', date: '2026-02-01', products: [compute] }),
     post({ slug: 'older', date: '2025-01-01' }),
   ];
   assert.deepEqual(
@@ -370,6 +371,11 @@ test('relatedLabsPosts prefers the same product, then a shared ecosystem, then n
     ['same-product', 'same-eco', 'newest']
   );
   assert.deepEqual(relatedLabsPosts([current], current), []);
+  // The publisher's picks come first, in their order.
+  assert.deepEqual(
+    relatedLabsPosts(posts, { ...current, related: ['older', 'newest'] }).map((p) => p.slug),
+    ['older', 'newest', 'same-product']
+  );
 });
 
 test('toLabsPost drops front-matter URLs with unsafe schemes', () => {
@@ -433,7 +439,7 @@ test('hasLabsFilters is true only for product, ecosystem or search', () => {
 
 test('toLabsPost reads product and tags from the meta line when front matter has none', () => {
   const p = toLabsPost('istio', ISTIO);
-  assert.deepEqual(p.product, { name: 'Datum Compute', slug: 'datum-compute' });
+  assert.deepEqual(p.products, [{ name: 'Datum Compute', slug: 'datum-compute' }]);
   assert.deepEqual(p.tags, ['Istio 1.31.3']);
   assert.deepEqual(labsStatusParts(p), [
     'Datum Compute',
@@ -444,6 +450,6 @@ test('toLabsPost reads product and tags from the meta line when front matter has
     'fm',
     ISTIO.replace('date: Nov 2026', 'date: Nov 2026\nproduct: Connectors\ntags: [mesh]')
   );
-  assert.equal(fm.product?.name, 'Connectors');
+  assert.equal(fm.products[0]?.name, 'Connectors');
   assert.deepEqual(fm.tags, ['mesh']);
 });

@@ -13,7 +13,8 @@
  */
 
 import { getReadingTimeMinutesFromContent } from '@libs/string';
-import { cache, client } from './_runtime';
+import { cache, cachePartial, client } from './_runtime';
+import { fillDeniedFields, getDeniedFields, type GraphQLPath } from './deniedFields';
 import { fetchAllGraphQLPages } from './graphqlPagination';
 import type { StrapiArticlesResponse, StrapiArticle } from '../../types/strapi';
 
@@ -220,9 +221,17 @@ function transformArticleList(articles: StrapiArticle[]): StrapiArticle[] {
   });
 }
 
+async function readArticlesFallback(): Promise<StrapiArticle[] | null> {
+  const fallback =
+    (await cache.getFallback<StrapiArticle[]>(ARTICLES_CACHE_KEY)) ??
+    (await cache.getFallback<StrapiArticle[]>(LEGACY_FALLBACK_LIST_KEY));
+  return fallback && isValidCachedArticles(fallback) ? fallback : null;
+}
+
 /**
  * Fetch every article from Strapi. Reads cache first; on Strapi failure serves
  * stale data from the persistent fallback cache instead of returning empty.
+ * Fields that Strapi denies are filled from that same fallback copy.
  */
 export async function fetchStrapiArticles(): Promise<StrapiArticle[]> {
   const cached = await cache.get<StrapiArticle[]>(ARTICLES_CACHE_KEY);
@@ -231,17 +240,31 @@ export async function fetchStrapiArticles(): Promise<StrapiArticle[]> {
     console.warn('Invalid cached Strapi articles data detected, fetching fresh data from API');
   }
 
+  const denied = new Map<string, ReadonlySet<string>>();
+  let isPartial = false;
   const articlesRaw = await fetchAllGraphQLPages(async (start, limit) => {
-    const response = await client.query<StrapiArticlesResponse>(ARTICLES_QUERY, { start, limit });
-    return response?.articles ?? null;
+    let deniedPaths: GraphQLPath[] = [];
+    const response = await client.query<StrapiArticlesResponse>(
+      ARTICLES_QUERY,
+      { start, limit },
+      {
+        onPartial: (paths) => {
+          isPartial = true;
+          deniedPaths = paths;
+        },
+      }
+    );
+    if (!response?.articles) return null;
+    getDeniedFields(response.articles, deniedPaths).forEach((fields, slug) =>
+      denied.set(slug, fields)
+    );
+    return response.articles;
   });
 
   if (!articlesRaw) {
     console.warn('Strapi unavailable — checking persistent fallback cache for articles');
-    const fallback =
-      (await cache.getFallback<StrapiArticle[]>(ARTICLES_CACHE_KEY)) ??
-      (await cache.getFallback<StrapiArticle[]>(LEGACY_FALLBACK_LIST_KEY));
-    if (fallback && isValidCachedArticles(fallback)) {
+    const fallback = await readArticlesFallback();
+    if (fallback) {
       console.warn(`Serving ${fallback.length} articles from stale fallback cache`);
       return fallback;
     }
@@ -249,8 +272,17 @@ export async function fetchStrapiArticles(): Promise<StrapiArticle[]> {
   }
 
   const articles = transformArticleList(articlesRaw);
-  await cache.set(ARTICLES_CACHE_KEY, articles, { tags: ['articles'] });
-  return articles;
+  if (!isPartial) {
+    await cache.set(ARTICLES_CACHE_KEY, articles, { tags: ['articles'] });
+    return articles;
+  }
+
+  const filled = fillDeniedFields(articles, denied, (await readArticlesFallback()) ?? []);
+  await cachePartial(ARTICLES_CACHE_KEY, filled, {
+    tags: ['articles'],
+    legacyKey: LEGACY_FALLBACK_LIST_KEY,
+  });
+  return filled;
 }
 
 /**
@@ -301,15 +333,37 @@ async function readArticleDetailFallback(slug: string): Promise<StrapiArticle | 
   return fallback && isValidStrapiArticle(fallback) ? fallback : null;
 }
 
-/** Fetch full article detail from Strapi and persist to the per-slug cache file. */
+/**
+ * Fetch full article detail from Strapi and persist to the per-slug cache file.
+ * Fields that Strapi denies are filled from the fallback copy.
+ */
 async function pullArticleDetailFromApi(slug: string): Promise<StrapiArticle | null> {
-  const response = await client.query<StrapiArticlesResponse>(ARTICLE_BY_SLUG_QUERY, { slug });
+  let deniedPaths: GraphQLPath[] | null = null;
+  const onPartial = (paths: GraphQLPath[]) => {
+    deniedPaths = paths;
+  };
+  const response = await client.query<StrapiArticlesResponse>(
+    ARTICLE_BY_SLUG_QUERY,
+    { slug },
+    { onPartial }
+  );
   if (!response?.articles?.length) return null;
 
   const article = withReadingTime(response.articles[0]);
   const cacheKey = `${ARTICLE_CACHE_PREFIX}${slug}`;
-  await cache.set(cacheKey, article, { tags: [`article:${slug}`] });
-  return article;
+  if (!deniedPaths) {
+    await cache.set(cacheKey, article, { tags: [`article:${slug}`] });
+    return article;
+  }
+
+  const fallback = await readArticleDetailFallback(slug);
+  const denied = getDeniedFields(response.articles, deniedPaths);
+  const [filled] = fillDeniedFields([article], denied, fallback ? [fallback] : []);
+  await cachePartial(cacheKey, filled, {
+    tags: [`article:${slug}`],
+    legacyKey: `${LEGACY_FALLBACK_DETAIL_PREFIX}${slug}`,
+  });
+  return filled;
 }
 
 /**

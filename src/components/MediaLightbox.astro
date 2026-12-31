@@ -55,6 +55,9 @@ const {
 <script>
   import { sanitizeYoutubeEmbedUrlForIframe } from '@utils/youtube';
 
+  /** Matches ArticleImageFit: a small image is shown at most this much larger than its real size. */
+  const MAX_UPSCALE = 1.25;
+
   class MediaLightbox extends HTMLElement {
     dialog: HTMLDialogElement;
     dialogFrame: HTMLElement;
@@ -247,11 +250,16 @@ const {
       this.figure.scrollTop = 0;
       // `#left` / `#right` / `#center` is an in-article layout hint that global CSS keys on; keep it out of the viewer.
       this.image.src = src.split('#')[0];
-      const applyMode = () =>
+      // Same upscale cap as the article (ArticleImageFit), so zooming never shrinks a small image.
+      this.image.style.width = '';
+      const applyMode = () => {
+        const { naturalWidth } = this.image;
+        if (naturalWidth) this.image.style.width = `${Math.round(naturalWidth * MAX_UPSCALE)}px`;
         this.figure.classList.toggle(
           'is-scrollable',
           scrollable || this.fitsSmallerThanInline(inlineWidth)
         );
+      };
       if (this.image.complete) applyMode();
       else this.image.addEventListener('load', applyMode, { once: true });
       this.image.alt = alt || '';

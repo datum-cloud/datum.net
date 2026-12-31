@@ -11,7 +11,6 @@ import { loadEnv } from 'vite';
 import node from '@astrojs/node';
 
 import compressor from 'astro-compressor';
-import compress from 'astro-compress';
 
 import announcement from './src/plugins/announcement.ts';
 import { mermaidBrandConfig } from './src/plugins/mermaidBrandTheme.mjs';
@@ -230,18 +229,6 @@ export default defineConfig({
       autoTheme: false,
       enableLog: false,
       mermaidConfig: mermaidBrandConfig,
-    }),
-    // csso (astro-compress's alternate CSS minifier) drops MQ Level 4 range
-    // syntax `@media (width >= 40rem)`, used by Tailwind v4's responsive
-    // variants and by src/static/styles/variables-breakpoints.css. Keep
-    // lightningcss, astro-compress's default CSS minifier, instead.
-    compress({
-      CSS: {
-        csso: false,
-        // An object is required: `true` is forwarded as the transform options.
-        // errorRecovery skips the IE star-hack in the font specimen stylesheet.
-        lightningcss: { minify: true, errorRecovery: true },
-      },
     }),
     compressor({
       gzip: true,

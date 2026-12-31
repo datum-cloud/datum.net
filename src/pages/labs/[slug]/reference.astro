@@ -46,9 +46,12 @@ const breadcrumbs = [
   { text: post.title, href: `/labs/${post.slug}` },
   { text: 'Reference', href: path },
 ];
-const tools = post.referenceUrl
-  ? [{ label: 'View on GitHub', href: post.referenceUrl, iconName: 'square-pen' }]
-  : [];
+const tools = [
+  { label: 'Back to article', href: `/labs/${post.slug}`, iconName: 'arrow-left', internal: true },
+  ...(post.referenceUrl
+    ? [{ label: 'View on GitHub', href: post.referenceUrl, iconName: 'square-pen' }]
+    : []),
+];
 ---
 
 <Layout

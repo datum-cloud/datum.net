@@ -20,6 +20,8 @@ export interface SidebarTool {
   icon?: string;
   /** Icon from the site icon set, used when `icon` is not given (default: external-link). */
   iconName?: string;
+  /** A page on this site: opens in the same tab instead of a new one. */
+  internal?: boolean;
 }
 
 interface Props {
@@ -169,8 +171,8 @@ const AuthorTag = authorHref ? 'a' : 'div';
                 <a
                   href={tool.href}
                   class="blog-aside-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={tool.internal ? undefined : '_blank'}
+                  rel={tool.internal ? undefined : 'noopener noreferrer'}
                 >
                   {tool.icon ? (
                     <span class="blog-aside-icon" set:html={tool.icon} />

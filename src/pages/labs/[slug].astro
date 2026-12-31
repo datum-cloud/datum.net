@@ -47,6 +47,16 @@ const breadcrumbs = [
   { text: post.products[0]?.name ?? post.title, href: `/labs/${post.slug}` },
 ];
 const tools = [
+  ...(post.reference
+    ? [
+        {
+          label: 'Technical reference',
+          href: `/labs/${post.slug}/reference`,
+          iconName: 'file-text',
+          internal: true,
+        },
+      ]
+    : []),
   {
     label: 'Have your agents run it',
     href: post.referenceUrl ? `/labs/${post.slug}/reference.md` : post.sourceUrl,

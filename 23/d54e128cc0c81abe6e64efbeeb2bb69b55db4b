@@ -1,0 +1,19 @@
+pnpm-lock.yaml
+  s_1ea3a37b41dffd::t_e7ab437212771a 6291,7667-7668,10731,10733-10734,10970
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "23d54e128cc0c81abe6e64efbeeb2bb69b55db4b",
+  "prompts": {},
+  "sessions": {
+    "s_1ea3a37b41dffd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ad69b20-3201-4c97-b34b-5523ac0b5f10",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "AriaEdo <aria.edo@gmail.com>"
+    }
+  }
+}

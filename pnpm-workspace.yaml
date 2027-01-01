@@ -33,7 +33,7 @@ overrides:
   # GHSA-vfj7-8cjw-p6xm: braces 3.0.3 with a nesting-depth cap, vendored until
   # upstream publishes a fix.
   braces: file:vendor/braces
-  deepmerge-ts: ^8.0.2
+  deepmerge-ts: ^8.0.3
   http-cache-semantics: ^4.3.0
   minimatch@9: ^11.0.10
   minimatch@10: ^11.0.10
@@ -48,7 +48,7 @@ overrides:
   mermaid>katex: 0.18.10
   # GHSA-hrxw-jjj6-2g2j, GHSA-qm7q-q8h9-jg8q: DOMPurify SAFE_FOR_TEMPLATES bypass,
   # reached through mermaid, which allows ^3.3.3.
-  dompurify: ^3.5.1
+  dompurify: ^3.5.2
   micromark-extension-math>katex: 0.18.10
   # GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff: css-what
   # 6.2.2 (cheerio) and 7.0.0 (svgo). 8.x is ESM-only; Node 26 require()s it.

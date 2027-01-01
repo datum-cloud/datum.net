@@ -36,7 +36,7 @@ overrides:
   deepmerge-ts: ^8.0.2
   http-cache-semantics: ^4.3.0
   minimatch@9: ^11.0.10
-  minimatch@10: ^11.0.10
+  minimatch@10: ^11.0.33
   # GHSA-3924-r96c-gp9w: glob@14 resolved minimatch 11.0.9.
   minimatch@11: ^11.0.10
   glob@10: ^14.0.8
